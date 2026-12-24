@@ -420,7 +420,7 @@
             records: Array.isArray(parsed.records) ? parsed.records : [],
             queue: Array.isArray(parsed.queue) ? parsed.queue : [],
             execUrl: parsed.execUrl || '',
-            publicBaseUrl: parsed.publicBaseUrl || window.location.href.split('?')[0].split('#')[0],
+            publicBaseUrl: parsed.publicBaseUrl || 'https://sainscmc-repo.github.io/Network-services-rating/',
             adminPin: parsed.adminPin || '2027',
             totpSecret: parsed.totpSecret || generateBase32Secret(),
             features: { ...DEFAULT_FEATURES, ...(parsed.features || {}) }
@@ -432,7 +432,7 @@
         records: [],
         queue: [],
         execUrl: '',
-        publicBaseUrl: window.location.href.split('?')[0].split('#')[0],
+        publicBaseUrl: 'https://sainscmc-repo.github.io/Network-services-rating/',
         adminPin: '2026',
         totpSecret: generateBase32Secret(),
         features: JSON.parse(JSON.stringify(DEFAULT_FEATURES))
@@ -699,7 +699,10 @@
      * STATIC INDIVIDUAL STAFF QRs (UNCHANGING PER OFFICER)
      *****************************************************************/
     function getStaticQRUrl(staffId) {
-      const base = (state.publicBaseUrl || window.location.href).split('?')[0].split('#')[0];
+      let base = (state.publicBaseUrl || 'https://sainscmc-repo.github.io/Network-services-rating/').trim().split('?')[0].split('#')[0];
+      if (!/^https?:\/\//i.test(base)) {
+        base = 'https://sainscmc-repo.github.io/Network-services-rating/';
+      }
       return `${base}?staff=${encodeURIComponent(staffId)}`;
     }
 
@@ -978,7 +981,7 @@
         state.publicBaseUrl = e.target.value.trim();
         saveState();
         renderQRCards();
-        showToast('Public base URL updated.');
+        showToast('Public base URL updated.', 'success');
       });
 
       document.getElementById('unlock-summary-btn').addEventListener('click', async () => {

@@ -426,7 +426,11 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          const savedBase = String(parsed.publicBaseUrl || '').trim();
+          let savedBase = String(parsed.publicBaseUrl || '').trim();
+          // Auto-migrate old renamed repo URL to the new CDS-Services-Rating URL
+          if (savedBase.includes('Network-services-rating')) {
+            savedBase = fallbackUrl;
+          }
           return {
             staff: parsed.staff?.length ? parsed.staff : [...DEFAULT_STAFF],
             records: Array.isArray(parsed.records) ? parsed.records : [],
@@ -743,8 +747,11 @@
      *****************************************************************/
     function getStaticQRUrl(staffId) {
       let base = (state.publicBaseUrl || 'https://sainscmc-repo.github.io/CDS-Services-Rating/').trim().split('?')[0].split('#')[0];
-      if (!/^https?:\/\//i.test(base)) {
+      if (!/^https?:\/\//i.test(base) || base.includes('Network-services-rating')) {
         base = 'https://sainscmc-repo.github.io/CDS-Services-Rating/';
+      }
+      if (!base.endsWith('/') && !/\.html?$/i.test(base)) {
+        base += '/';
       }
       return `${base}?staff=${encodeURIComponent(staffId)}`;
     }

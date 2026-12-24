@@ -92,7 +92,7 @@
   <div id="toast" class="fixed top-4 right-4 left-4 sm:left-auto z-50 hidden sm:max-w-sm px-4 py-3 rounded-2xl glass text-xs sm:text-sm font-medium shadow-2xl border border-white/15 flex items-center gap-2.5"></div>
 
   <!-- Top Navigation Bar -->
-  <header class="sticky top-0 z-40 glass border-b border-white/10">
+  <header id="app-header" class="sticky top-0 z-40 glass border-b border-white/10">
     <div class="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
       <div class="flex items-center gap-2 sm:gap-3 min-w-0">
         <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-apple-blue to-apple-indigo flex items-center justify-center shadow-lg shrink-0">
@@ -107,7 +107,7 @@
       </div>
 
       <!-- Navigation Pills -->
-      <nav class="flex items-center gap-0.5 sm:gap-1 bg-apple-elevated/80 p-1 rounded-2xl border border-white/10 overflow-x-auto no-scrollbar">
+      <nav id="app-nav" class="flex items-center gap-0.5 sm:gap-1 bg-apple-elevated/80 p-1 rounded-2xl border border-white/10 overflow-x-auto no-scrollbar">
         <button data-tab="rate" class="nav-btn px-2.5 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-sm font-medium transition-all whitespace-nowrap">Rate</button>
         <button data-tab="qrs" class="nav-btn px-2.5 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-sm font-medium transition-all whitespace-nowrap">Staff QRs</button>
         <button data-tab="summary" id="nav-summary" class="nav-btn px-2.5 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-sm font-medium transition-all whitespace-nowrap">Executive</button>
@@ -121,23 +121,31 @@
 
     <!-- ==================== TAB 1: RATE SERVICE ==================== -->
     <section id="tab-rate" class="tab-panel max-w-xl mx-auto">
-      <div class="glass rounded-3xl p-4 sm:p-8 shadow-2xl">
+      <div id="rating-form-card" class="glass rounded-3xl p-4 sm:p-8 shadow-2xl overflow-hidden">
         <div class="text-center mb-4 sm:mb-6">
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-medium bg-apple-blue/15 text-apple-blue border border-apple-blue/30 mb-2.5">
             <span class="w-1.5 h-1.5 rounded-full bg-apple-green"></span>
-            Central Monitoring Centre
+            Cloud and Digital Services
           </span>
-          <h2 class="text-xl sm:text-3xl font-bold tracking-tight">How was your service?</h2>
-          <p class="text-xs sm:text-sm text-apple-muted mt-1">Your feedback helps us maintain world-class support.</p>
+          <h2 class="text-xl sm:text-3xl font-bold tracking-tight">Rate Our Service</h2>
+          <p class="text-xs sm:text-sm text-apple-muted mt-1">Let us know how we assisted you today.</p>
         </div>
 
-        <!-- Officer & Ticket Reference -->
+        <!-- Officer, Service Category & Ticket Reference -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5 sm:mb-6">
           <div>
             <label for="rate-staff" class="block text-xs font-medium text-apple-muted mb-1.5">Support Officer</label>
             <select id="rate-staff" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2.5 text-sm text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-blue"></select>
           </div>
-          <div id="ticket-field-wrap">
+          <div>
+            <label for="rate-category" class="block text-xs font-medium text-apple-muted mb-1.5">Service Category</label>
+            <select id="rate-category" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2.5 text-sm text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-blue">
+              <option value="Network Services">Network Services</option>
+              <option value="Technical Services">Technical Services</option>
+              <option value="Professional Services">Professional Services</option>
+            </select>
+          </div>
+          <div id="ticket-field-wrap" class="sm:col-span-2">
             <label for="rate-ticket" class="block text-xs font-medium text-apple-muted mb-1.5">Ticket Reference <span class="text-apple-muted/70">(Optional)</span></label>
             <input id="rate-ticket" type="text" placeholder="e.g. INC-2026-1042" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2.5 text-sm text-apple-text placeholder-apple-muted/60 focus:outline-none focus:ring-2 focus:ring-apple-blue" />
           </div>
@@ -559,8 +567,8 @@
       const container = document.getElementById('emoji-container');
       container.innerHTML = EMOJIS.map(e => `
         <button type="button" data-val="${e.value}" aria-label="${e.label}"
-          class="emoji-btn w-full min-w-0 flex flex-col items-center gap-1 p-1.5 sm:p-2.5 rounded-2xl bg-apple-elevated/60 border border-white/10 focus:outline-none">
-          <svg viewBox="0 0 50 50" class="w-full max-w-[38px] sm:max-w-[56px] aspect-square">
+          class="emoji-btn w-full min-w-0 overflow-hidden flex flex-col items-center justify-center gap-1 p-1 sm:p-2.5 rounded-2xl bg-apple-elevated/60 border border-white/10 focus:outline-none">
+          <svg viewBox="0 0 50 50" class="w-7 h-7 sm:w-12 sm:h-12 shrink-0">
             <defs>
               <radialGradient id="grad-${e.value}" cx="35%" cy="28%" r="72%">
                 <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.65"/>
@@ -641,6 +649,9 @@
       const ticketParam = params.get('ticket');
       if (staffParam && state.staff.some(s => s.id.toUpperCase() === staffParam.toUpperCase())) {
         sel.value = staffParam.toUpperCase();
+        // Hide navigation tabs in customer QR mode so only the rating form is shown
+        const nav = document.getElementById('app-nav');
+        if (nav) nav.classList.add('hidden');
       }
       if (ticketParam) document.getElementById('rate-ticket').value = ticketParam;
     }
@@ -675,6 +686,7 @@
 
       const staffId = document.getElementById('rate-staff').value;
       const staffObj = state.staff.find(s => s.id === staffId) || { id: staffId, name: staffId };
+      const serviceCategory = document.getElementById('rate-category').value || 'Network Services';
       const ticket = state.features.ticketReference.enabled
         ? (document.getElementById('rate-ticket').value.trim() || 'N/A')
         : 'N/A';
@@ -687,6 +699,7 @@
         month: now.toISOString().slice(0, 7),
         staffId: staffObj.id,
         staffName: staffObj.name,
+        serviceCategory,
         ticket,
         rating: selectedRating,
         clarification,
@@ -706,8 +719,7 @@
       }
 
       document.getElementById('thank-you-meta').textContent =
-        `Ref: ${payload.submissionId} • ${staffObj.name} • ${formatMYTTimestamp(now)}`;
-      document.getElementById('thank-you-card').classList.remove('hidden');
+        `Ref: ${payload.submissionId} • ${staffObj.name} • ${serviceCategory} • ${formatMYTTimestamp(now)}`;
       btn.disabled = false;
       btn.textContent = 'Submit Feedback';
       showToast(synced ? 'Feedback saved & synced to Drive!' : 'Feedback recorded locally.', 'success');
@@ -721,6 +733,7 @@
       document.getElementById('rate-clarification').value = '';
       document.getElementById('rate-ticket').value = '';
       document.getElementById('thank-you-card').classList.add('hidden');
+      document.getElementById('rating-form-card').classList.remove('hidden');
       document.querySelectorAll('.emoji-btn').forEach(b => b.classList.remove('selected', 'border-apple-blue'));
       updateClarificationVisibility();
     }
@@ -943,10 +956,10 @@
     }
 
     function exportCSV() {
-      const headers = ['Submission ID', 'Timestamp (DD/MM/YYYY HH:MM:SS)', 'Month', 'Staff ID', 'Staff Name', 'Ticket', 'Rating', 'Clarification'];
+      const headers = ['Submission ID', 'Timestamp (DD/MM/YYYY HH:MM:SS)', 'Month', 'Staff ID', 'Staff Name', 'Service Category', 'Ticket', 'Rating', 'Clarification'];
       const lines = [headers.join(',')];
       state.records.forEach(r => {
-        lines.push([r.submissionId, formatMYTTimestamp(r.submittedAt), r.month, r.staffId, `"${(r.staffName || '').replace(/"/g, '""')}"`, r.ticket, r.rating, `"${(r.clarification || '').replace(/"/g, '""')}"`].join(','));
+        lines.push([r.submissionId, formatMYTTimestamp(r.submittedAt), r.month, r.staffId, `"${(r.staffName || '').replace(/"/g, '""')}"`, `"${(r.serviceCategory || 'N/A').replace(/"/g, '""')}"`, r.ticket, r.rating, `"${(r.clarification || '').replace(/"/g, '""')}"`].join(','));
       });
       const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');

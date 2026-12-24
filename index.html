@@ -387,7 +387,7 @@
      * SAINS CMC SERVICE RATING SYSTEM — CORE STATE & CONFIG
      *****************************************************************/
     const STORAGE_KEY = 'sains_cmc_v2_state';
-    // Paste your deployed Google Apps Script /exec Web App URL below so every mobile device syncs automatically
+    // Paste your deployed Google Apps Script /exec Web App URL between the quotes below:
     const MASTER_EXEC_URL = '';
     const DEFAULT_STAFF = [
       { id: 'CMC-01', name: 'Irman Bin Zaini', role: 'Team Lead' },
@@ -429,7 +429,6 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           let savedBase = String(parsed.publicBaseUrl || '').trim();
-          // Auto-migrate old renamed repo URL to the new CDS-Services-Rating URL
           if (savedBase.includes('Network-services-rating')) {
             savedBase = fallbackUrl;
           }
@@ -655,7 +654,6 @@
       const ticketParam = params.get('ticket');
       if (staffParam && state.staff.some(s => s.id.toUpperCase() === staffParam.toUpperCase())) {
         sel.value = staffParam.toUpperCase();
-        // Hide navigation tabs in customer QR mode so only the rating form is shown
         const nav = document.getElementById('app-nav');
         if (nav) nav.classList.add('hidden');
       }
@@ -672,7 +670,7 @@
         }
         await fetch(state.execUrl, {
           method: 'POST',
-          mode: 'no-cors', // Prevents GAS CORS preflight blocks on mobile browsers
+          mode: 'no-cors',
           keepalive: true,
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: bodyStr
@@ -909,7 +907,6 @@
       document.getElementById('kpi-met').textContent = leaderboard.filter(s => s.met).length;
       document.getElementById('kpi-low').textContent = lows.length;
 
-      // Low ratings list
       document.getElementById('low-ratings-list').innerHTML = lows.length
         ? lows.map(l => `
             <div class="p-3 rounded-2xl bg-apple-elevated/80 border border-apple-orange/25">
@@ -919,7 +916,6 @@
             </div>`).join('')
         : `<p class="text-apple-muted text-center py-8">No low ratings for this period.</p>`;
 
-      // Leaderboard
       document.getElementById('leaderboard-body').innerHTML = leaderboard.length
         ? leaderboard.map(s => {
             const pct = Math.min(100, Math.round((s.count / 10) * 100));
@@ -940,7 +936,6 @@
           }).join('')
         : `<tr><td colspan="5" class="py-8 text-center text-apple-muted">No submissions recorded for ${month}.</td></tr>`;
 
-      // Chart.js Distribution
       const ctx = document.getElementById('distributionChart').getContext('2d');
       if (chartInstance) chartInstance.destroy();
       chartInstance = new Chart(ctx, {

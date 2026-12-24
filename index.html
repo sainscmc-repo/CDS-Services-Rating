@@ -432,11 +432,12 @@
           if (savedBase.includes('Network-services-rating')) {
             savedBase = fallbackUrl;
           }
+          const savedExec = String(parsed.execUrl || '').trim();
           return {
             staff: parsed.staff?.length ? parsed.staff : [...DEFAULT_STAFF],
             records: Array.isArray(parsed.records) ? parsed.records : [],
             queue: Array.isArray(parsed.queue) ? parsed.queue : [],
-            execUrl: parsed.execUrl || MASTER_EXEC_URL,
+            execUrl: (/^https:\/\/script\.google\.com\/.+\/exec/i.test(parsed.execUrl || '') ? parsed.execUrl : MASTER_EXEC_URL),
             publicBaseUrl: /^https?:\/\//i.test(savedBase) ? savedBase : fallbackUrl,
             adminPin: parsed.adminPin || '2026',
             totpSecret: parsed.totpSecret || generateBase32Secret(),

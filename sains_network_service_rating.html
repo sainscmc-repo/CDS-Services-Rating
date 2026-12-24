@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAINS CMC Service Rating System</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js for Executive Summary -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- QRCode.js for static officer QR generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- Inter Font (Apple SF-like feel) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'sans-serif'] },
+          colors: {
+            apple: {
+              bg: '#000000',
+              surface: '#1C1C1E',
+              elevated: '#2C2C2E',
+              border: 'rgba(255,255,255,0.10)',
+              blue: '#0A84FF',
+              green: '#30D158',
+              indigo: '#5E5CE6',
+              orange: '#FF9F0A',
+              red: '#FF453A',
+              yellow: '#FFD60A',
+              text: '#F5F5F7',
+              muted: '#8E8E93'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #000000;
+      color: #F5F5F7;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .glass {
+      background: rgba(28, 28, 30, 0.78);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+    }
+    .emoji-btn {
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease, box-shadow 0.2s ease;
+    }
+    .emoji-btn:hover { transform: translateY(-4px) scale(1.06); }
+    .emoji-btn.selected {
+      transform: scale(1.12);
+      filter: drop-shadow(0 0 18px rgba(10, 132, 255, 0.55));
+    }
+    /* Apple iOS Switch */
+    .ios-switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+    .ios-switch input { opacity: 0; width: 0; height: 0; }
+    .ios-slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background-color: #39393D; transition: .25s; border-radius: 9999px;
+    }
+    .ios-slider:before {
+      position: absolute; content: ""; height: 22px; width: 22px; left: 3px; bottom: 3px;
+      background-color: #fff; transition: .25s; border-radius: 50%;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.35);
+    }
+    input:checked + .ios-slider { background-color: #30D158; }
+    input:checked + .ios-slider:before { transform: translateX(20px); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-apple-blue/40">
+
+  <!-- Toast Message Container (never uses alert()) -->
+  <div id="toast" class="fixed top-5 right-5 z-50 hidden max-w-sm px-4 py-3 rounded-2xl glass text-sm font-medium shadow-2xl border border-white/15 flex items-center gap-2.5"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 glass border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-apple-blue to-apple-indigo flex items-center justify-center shadow-lg shrink-0">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-semibold tracking-tight text-apple-text truncate">SAINS CMC Service Rating</h1>
+          <p class="text-[11px] text-apple-muted truncate">Sarawak Information Systems Sdn. Bhd.</p>
+        </div>
+      </div>
+
+      <!-- Navigation Pills -->
+      <nav class="flex items-center gap-1 bg-apple-elevated/80 p-1 rounded-2xl border border-white/10 overflow-x-auto no-scrollbar">
+        <button data-tab="rate" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap">Rate</button>
+        <button data-tab="qrs" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap">Staff QRs</button>
+        <button data-tab="summary" id="nav-summary" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap">Executive</button>
+        <button data-tab="settings" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap">Settings</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+    <!-- ==================== TAB 1: RATE SERVICE ==================== -->
+    <section id="tab-rate" class="tab-panel max-w-xl mx-auto">
+      <div class="glass rounded-3xl p-6 sm:p-8 shadow-2xl">
+        <div class="text-center mb-6">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium bg-apple-blue/15 text-apple-blue border border-apple-blue/30 mb-3">
+            <span class="w-1.5 h-1.5 rounded-full bg-apple-green"></span>
+            Central Monitoring Centre
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">How was your service?</h2>
+          <p class="text-sm text-apple-muted mt-1.5">Your feedback helps us maintain world-class support.</p>
+        </div>
+
+        <!-- Officer & Ticket Reference -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+          <div>
+            <label for="rate-staff" class="block text-xs font-medium text-apple-muted mb-1.5">Support Officer</label>
+            <select id="rate-staff" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2.5 text-sm text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-blue"></select>
+          </div>
+          <div id="ticket-field-wrap">
+            <label for="rate-ticket" class="block text-xs font-medium text-apple-muted mb-1.5">Ticket Reference <span class="text-apple-muted/70">(Optional)</span></label>
+            <input id="rate-ticket" type="text" placeholder="e.g. INC-2026-1042" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2.5 text-sm text-apple-text placeholder-apple-muted/60 focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+          </div>
+        </div>
+
+        <!-- 3D Apple-Style SVG Emoji Rating Scale -->
+        <div class="mb-6">
+          <p class="text-center text-xs font-medium text-apple-muted mb-4">Tap an emoji to rate your experience</p>
+          <div id="emoji-container" class="flex items-center justify-between gap-2 sm:gap-3"></div>
+          <p id="rating-label" class="text-center text-sm font-semibold mt-4 text-apple-text min-h-[1.25rem]"></p>
+        </div>
+
+        <!-- Conditional Clarification (Shown for Rating 1–2) -->
+        <div id="clarification-wrap" class="hidden mb-6 transition-all">
+          <label for="rate-clarification" class="block text-xs font-medium text-apple-orange mb-1.5">
+            Please share what went wrong so we can improve *
+          </label>
+          <textarea id="rate-clarification" rows="3" placeholder="Briefly describe the issue..." class="w-full rounded-2xl bg-apple-elevated border border-apple-orange/40 px-4 py-3 text-sm text-apple-text placeholder-apple-muted/60 focus:outline-none focus:ring-2 focus:ring-apple-orange"></textarea>
+        </div>
+
+        <!-- Timestamp Preview -->
+        <div class="flex items-center justify-between text-[11px] text-apple-muted mb-5 px-1">
+          <span>Session ID: <span id="session-id-preview" class="font-mono text-apple-text/80">—</span></span>
+          <span id="live-clock" class="font-mono"></span>
+        </div>
+
+        <button id="submit-rating-btn" class="w-full py-3.5 rounded-2xl bg-apple-blue hover:bg-apple-blue/90 active:scale-[0.99] text-white font-semibold text-sm shadow-lg shadow-apple-blue/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+          Submit Feedback
+        </button>
+
+        <p id="sync-status-hint" class="text-center text-[11px] text-apple-muted mt-3"></p>
+      </div>
+
+      <!-- Thank You Confirmation Card -->
+      <div id="thank-you-card" class="hidden glass rounded-3xl p-8 text-center shadow-2xl mt-4">
+        <div class="w-16 h-16 mx-auto rounded-full bg-apple-green/15 border border-apple-green/30 flex items-center justify-center mb-4">
+          <svg class="w-8 h-8 text-apple-green" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+          </svg>
+        </div>
+        <h3 class="text-xl font-bold">Thank you for your feedback!</h3>
+        <p id="thank-you-meta" class="text-xs text-apple-muted mt-2"></p>
+        <button id="rate-another-btn" class="mt-6 px-5 py-2.5 rounded-xl bg-apple-elevated hover:bg-white/15 border border-white/10 text-sm font-medium transition-all">
+          Submit Another Rating
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: STATIC STAFF QRs ==================== -->
+    <section id="tab-qrs" class="tab-panel hidden space-y-6">
+      <div class="glass rounded-3xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold tracking-tight">Individual Static Staff QRs</h2>
+          <p class="text-xs sm:text-sm text-apple-muted mt-1">
+            Each QR code is <span class="text-apple-green font-medium">permanent</span> and never changes—even when ticket numbers differ every time.
+          </p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+          <div class="flex-1 sm:w-64">
+            <label for="public-base-url" class="block text-[11px] font-medium text-apple-muted mb-1">Public Hosted Base URL</label>
+            <input id="public-base-url" type="url" placeholder="https://your-host.com/index.html" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3 py-2 text-xs text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+          </div>
+          <div class="flex items-end">
+            <button id="add-staff-btn" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-apple-blue hover:bg-apple-blue/90 text-white text-xs font-semibold transition-all whitespace-nowrap">
+              + Add Personnel
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- QR Cards Grid -->
+      <div id="qr-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ==================== TAB 3: EXECUTIVE SUMMARY (ADMIN/MGMT ONLY) ==================== -->
+    <section id="tab-summary" class="tab-panel hidden space-y-6">
+      <!-- Auth Gate -->
+      <div id="summary-lock-screen" class="max-w-md mx-auto glass rounded-3xl p-8 text-center shadow-2xl">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-apple-indigo/20 border border-apple-indigo/40 flex items-center justify-center mb-4">
+          <svg class="w-7 h-7 text-apple-indigo" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+          </svg>
+        </div>
+        <h2 class="text-lg font-bold">Executive Summary Access</h2>
+        <p class="text-xs text-apple-muted mt-1 mb-5">Restricted to Admin &amp; Designated Management Team.</p>
+        <input id="admin-pin-input" type="password" placeholder="Enter Admin / Management PIN" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-4 py-2.5 text-sm text-center tracking-widest focus:outline-none focus:ring-2 focus:ring-apple-indigo mb-3" />
+        <div id="totp-login-wrap" class="hidden mb-3">
+          <input id="admin-totp-input" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit Google Authenticator code" class="w-full rounded-xl bg-apple-elevated border border-apple-green/40 px-4 py-2.5 text-sm text-center font-mono tracking-[0.3em] focus:outline-none focus:ring-2 focus:ring-apple-green" />
+        </div>
+        <button id="unlock-summary-btn" class="w-full py-2.5 rounded-xl bg-apple-indigo hover:bg-apple-indigo/90 text-white text-sm font-semibold transition-all">
+          Unlock Report
+        </button>
+        <p class="text-[11px] text-apple-muted mt-3">Default demo PIN: <code class="text-apple-text">2026</code> (change in Settings / Code.gs)</p>
+      </div>
+
+      <!-- Unlocked Dashboard -->
+      <div id="summary-dashboard" class="hidden space-y-6">
+        <div class="glass rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-bold tracking-tight">Executive Summary Report</h2>
+            <p id="summary-subtitle" class="text-xs text-apple-muted mt-0.5">Live statistics • December 2026</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <input id="summary-month" type="month" value="2026-12" class="rounded-xl bg-apple-elevated border border-white/10 px-3 py-2 text-xs text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+            <button id="refresh-stats-btn" class="px-3.5 py-2 rounded-xl bg-apple-elevated hover:bg-white/15 border border-white/10 text-xs font-medium transition-all">Refresh</button>
+            <button id="export-csv-btn" class="px-3.5 py-2 rounded-xl bg-apple-green/20 hover:bg-apple-green/30 text-apple-green border border-apple-green/30 text-xs font-semibold transition-all">Export CSV</button>
+            <button id="lock-summary-btn" class="px-3.5 py-2 rounded-xl bg-apple-red/15 hover:bg-apple-red/25 text-apple-red border border-apple-red/30 text-xs font-medium transition-all">Lock</button>
+          </div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="glass rounded-2xl p-4 sm:p-5">
+            <p class="text-xs text-apple-muted">Total Submissions</p>
+            <p id="kpi-total" class="text-2xl sm:text-3xl font-bold mt-1">0</p>
+          </div>
+          <div class="glass rounded-2xl p-4 sm:p-5">
+            <p class="text-xs text-apple-muted">Average Rating</p>
+            <p id="kpi-avg" class="text-2xl sm:text-3xl font-bold mt-1 text-apple-yellow">0.00</p>
+          </div>
+          <div class="glass rounded-2xl p-4 sm:p-5">
+            <p class="text-xs text-apple-muted">Met KPI (≥10/mo)</p>
+            <p id="kpi-met" class="text-2xl sm:text-3xl font-bold mt-1 text-apple-green">0</p>
+          </div>
+          <div class="glass rounded-2xl p-4 sm:p-5">
+            <p class="text-xs text-apple-muted">Low Ratings (1–2)</p>
+            <p id="kpi-low" class="text-2xl sm:text-3xl font-bold mt-1 text-apple-red">0</p>
+          </div>
+        </div>
+
+        <!-- Charts & Low Rating Panel -->
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-5">
+          <div class="lg:col-span-3 glass rounded-3xl p-5 sm:p-6">
+            <h3 class="text-sm font-semibold mb-4">Rating Distribution</h3>
+            <div class="relative h-64">
+              <canvas id="distributionChart"></canvas>
+            </div>
+          </div>
+          <div class="lg:col-span-2 glass rounded-3xl p-5 sm:p-6 flex flex-col">
+            <h3 class="text-sm font-semibold mb-3 text-apple-orange">Low-Rating Clarifications (1–2)</h3>
+            <div id="low-ratings-list" class="space-y-3 overflow-y-auto max-h-64 pr-1 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Staff Leaderboard -->
+        <div class="glass rounded-3xl p-5 sm:p-6 overflow-x-auto">
+          <h3 class="text-sm font-semibold mb-4">Staff Performance Leaderboard</h3>
+          <table class="w-full text-left text-xs sm:text-sm min-w-[520px]">
+            <thead>
+              <tr class="text-apple-muted border-b border-white/10">
+                <th class="pb-3 font-medium">Officer</th>
+                <th class="pb-3 font-medium">Submissions</th>
+                <th class="pb-3 font-medium">Avg Score</th>
+                <th class="pb-3 font-medium">KPI Progress (Target: 10)</th>
+                <th class="pb-3 font-medium text-right">Status</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-body" class="divide-y divide-white/5"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: SETTINGS & FEATURE TOGGLES ==================== -->
+    <section id="tab-settings" class="tab-panel hidden max-w-3xl mx-auto space-y-6">
+      <!-- Drive Bridge Config -->
+      <div class="glass rounded-3xl p-6 space-y-4">
+        <div>
+          <h2 class="text-lg font-bold">Google Drive Bridge (`Code.gs`)</h2>
+          <p class="text-xs text-apple-muted mt-0.5">Single `/exec` Web App URL stores all ratings securely in your designated Drive.</p>
+        </div>
+        <div>
+          <label for="exec-url-input" class="block text-xs font-medium text-apple-muted mb-1.5">Master `/exec` Web App URL</label>
+          <input id="exec-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="new-pin-input" class="block text-xs font-medium text-apple-muted mb-1.5">Local Admin PIN</label>
+            <input id="new-pin-input" type="password" placeholder="Update PIN (default: 2026)" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+          </div>
+          <div class="flex items-end">
+            <button id="save-settings-btn" class="w-full py-2.5 rounded-xl bg-apple-blue hover:bg-apple-blue/90 text-white text-sm font-semibold transition-all">Save Configuration</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Button Toggles to Add/Remove System Functions -->
+      <div class="glass rounded-3xl p-6 space-y-4">
+        <div>
+          <h2 class="text-lg font-bold">Feature Toggles</h2>
+          <p class="text-xs text-apple-muted mt-0.5">Enable or disable system functions instantly with one tap.</p>
+        </div>
+        <div id="feature-toggles-list" class="divide-y divide-white/10"></div>
+      </div>
+
+      <!-- Google Authenticator (2FA / TOTP) Setup -->
+      <div class="glass rounded-3xl p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold">Google Authenticator (2FA)</h2>
+            <p class="text-xs text-apple-muted mt-0.5">Scan this QR code with Google Authenticator to require a 6-digit code on login.</p>
+          </div>
+          <button id="regen-totp-btn" class="px-3.5 py-2 rounded-xl bg-apple-elevated hover:bg-white/15 border border-white/10 text-xs font-medium whitespace-nowrap">New Secret Key</button>
+        </div>
+        <div class="flex flex-col sm:flex-row items-center gap-5 pt-2">
+          <div id="totp-qr-box" class="bg-white p-3 rounded-2xl shadow-inner shrink-0"></div>
+          <div class="flex-1 w-full space-y-2.5">
+            <div>
+              <p class="text-[11px] text-apple-muted mb-1">Base32 Secret Key (manual entry)</p>
+              <code id="totp-secret-display" class="block w-full rounded-xl bg-apple-elevated border border-white/10 px-3 py-2 text-xs font-mono text-apple-green break-all"></code>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="totp-verify-input" type="text" inputmode="numeric" maxlength="6" placeholder="Test 6-digit code" class="flex-1 rounded-xl bg-apple-elevated border border-white/10 px-3 py-2 text-xs font-mono tracking-widest focus:outline-none focus:ring-2 focus:ring-apple-green" />
+              <button id="totp-verify-btn" class="px-4 py-2 rounded-xl bg-apple-green/20 hover:bg-apple-green/30 text-apple-green border border-apple-green/30 text-xs font-semibold">Verify</button>
+            </div>
+            <p class="text-[11px] text-apple-muted">Toggle <strong>Google Authenticator 2FA</strong> above to enforce it on Executive Summary unlock.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Security & Data Utilities -->
+      <div class="glass rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h3 class="text-sm font-semibold">Local Cache Management</h3>
+          <p class="text-xs text-apple-muted mt-0.5">Clear browser cache or retry queued offline submissions.</p>
+        </div>
+        <div class="flex gap-2">
+          <button id="flush-queue-btn" class="px-4 py-2 rounded-xl bg-apple-elevated hover:bg-white/15 border border-white/10 text-xs font-medium">Sync Queue (<span id="queue-count">0</span>)</button>
+          <button id="reset-local-btn" class="px-4 py-2 rounded-xl bg-apple-red/15 hover:bg-apple-red/25 text-apple-red border border-apple-red/30 text-xs font-medium">Reset Local Data</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /*****************************************************************
+     * SAINS CMC SERVICE RATING SYSTEM — CORE STATE & CONFIG
+     *****************************************************************/
+    const STORAGE_KEY = 'sains_cmc_v2_state';
+    const DEFAULT_STAFF = [
+      { id: 'CMC-01', name: 'Irman Bin Zaini', role: 'Team Lead' },
+      { id: 'CMC-02', name: 'Cleveland Manggie', role: 'Support Officer' },
+      { id: 'CMC-03', name: 'Gabriel Beliang Anak John', role: 'Support Officer' },
+      { id: 'CMC-04', name: 'Gwendolyn Ria Fam', role: 'Support Officer' },
+      { id: 'CMC-05', name: 'Mohammad Helmi Bin Saadi', role: 'Support Officer' },
+      { id: 'CMC-06', name: 'Mohammad Nasharudin Bin Sabtu', role: 'Support Officer' },
+      { id: 'CMC-07', name: 'Khairulnizan Bin Kushairi', role: 'Support Officer' },
+      { id: 'CMC-08', name: 'Rizuan Bin Tapar', role: 'Support Officer' },
+      { id: 'CMC-09', name: 'Siti Nur Azizah Binti Atan', role: 'Support Officer' },
+      { id: 'CMC-10', name: 'Zuliza Binti Mahdi', role: 'Support Officer' },
+      { id: 'CMC-11', name: 'Zakri Bin Besri', role: 'Support Officer' },
+      { id: 'CMC-12', name: 'Wan Mohamad Edruce Bin Wan Abdullah', role: 'Support Officer' }
+    ];
+
+    const DEFAULT_FEATURES = {
+      ticketReference: { label: 'Ticket Reference Field', desc: 'Allow personnel or customers to record a ticket ID per rating.', enabled: true },
+      requireClarification: { label: 'Mandatory Low-Rating Clarification', desc: 'Require a written reason for ratings 1 or 2.', enabled: true },
+      cloudSync: { label: 'Google Drive Cloud Sync', desc: 'Automatically POST submissions to Code.gs /exec endpoint.', enabled: true },
+      executiveTab: { label: 'Show Executive Summary Tab', desc: 'Toggle visibility of the Executive Summary report in navigation.', enabled: true },
+      lowRatingEmail: { label: 'Low-Rating Email Alerts', desc: 'Include alert flag for ratings 1–2 sent to sainscmc@gmail.com.', enabled: true },
+      require2FA: { label: 'Google Authenticator 2FA', desc: 'Require a 6-digit TOTP code when unlocking Executive Summary.', enabled: false }
+    };
+
+    const BASE32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+
+    const state = loadState();
+    let selectedRating = 0;
+    let currentSessionId = generateUUID();
+    let summaryUnlocked = false;
+    let chartInstance = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            staff: parsed.staff?.length ? parsed.staff : [...DEFAULT_STAFF],
+            records: Array.isArray(parsed.records) ? parsed.records : [],
+            queue: Array.isArray(parsed.queue) ? parsed.queue : [],
+            execUrl: parsed.execUrl || '',
+            publicBaseUrl: parsed.publicBaseUrl || window.location.href.split('?')[0].split('#')[0],
+            adminPin: parsed.adminPin || '2027',
+            totpSecret: parsed.totpSecret || generateBase32Secret(),
+            features: { ...DEFAULT_FEATURES, ...(parsed.features || {}) }
+          };
+        }
+      } catch (_) {}
+      return {
+        staff: [...DEFAULT_STAFF],
+        records: [],
+        queue: [],
+        execUrl: '',
+        publicBaseUrl: window.location.href.split('?')[0].split('#')[0],
+        adminPin: '2026',
+        totpSecret: generateBase32Secret(),
+        features: JSON.parse(JSON.stringify(DEFAULT_FEATURES))
+      };
+    }
+
+    /*****************************************************************
+     * GOOGLE AUTHENTICATOR (RFC 6238 TOTP) UTILITIES
+     *****************************************************************/
+    function generateBase32Secret(length = 16) {
+      const bytes = new Uint8Array(length);
+      if (window.crypto && crypto.getRandomValues) {
+        crypto.getRandomValues(bytes);
+      } else {
+        for (let i = 0; i < length; i++) bytes[i] = Math.floor(Math.random() * 256);
+      }
+      let out = '';
+      for (let i = 0; i < length; i++) out += BASE32_ALPHABET[bytes[i] % 32];
+      return out;
+    }
+
+    function base32ToBytes(base32) {
+      const clean = String(base32 || '').toUpperCase().replace(/[^A-Z2-7]/g, '');
+      let bits = '';
+      for (let i = 0; i < clean.length; i++) {
+        bits += BASE32_ALPHABET.indexOf(clean[i]).toString(2).padStart(5, '0');
+      }
+      const bytes = [];
+      for (let i = 0; i + 8 <= bits.length; i += 8) {
+        bytes.push(parseInt(bits.slice(i, i + 8), 2));
+      }
+      return new Uint8Array(bytes);
+    }
+
+    async function computeTOTP(secret, windowOffset = 0) {
+      const keyBytes = base32ToBytes(secret);
+      const epoch = Math.floor(Date.now() / 1000);
+      const counter = Math.floor(epoch / 30) + windowOffset;
+      const counterBytes = new Uint8Array(8);
+      let tmp = counter;
+      for (let i = 7; i >= 0; i--) {
+        counterBytes[i] = tmp & 0xff;
+        tmp = Math.floor(tmp / 256);
+      }
+      const cryptoKey = await crypto.subtle.importKey('raw', keyBytes, { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
+      const sig = new Uint8Array(await crypto.subtle.sign('HMAC', cryptoKey, counterBytes));
+      const offset = sig[sig.length - 1] & 0x0f;
+      const bin = ((sig[offset] & 0x7f) << 24) |
+                  ((sig[offset + 1] & 0xff) << 16) |
+                  ((sig[offset + 2] & 0xff) << 8) |
+                  (sig[offset + 3] & 0xff);
+      return String(bin % 1000000).padStart(6, '0');
+    }
+
+    async function verifyTOTP(secret, inputCode) {
+      const code = String(inputCode || '').replace(/\s+/g, '');
+      if (!/^\d{6}$/.test(code)) return false;
+      for (const offset of [-1, 0, 1]) {
+        if ((await computeTOTP(secret, offset)) === code) return true;
+      }
+      return false;
+    }
+
+    function renderTotpQR() {
+      const box = document.getElementById('totp-qr-box');
+      if (!box) return;
+      box.innerHTML = '';
+      document.getElementById('totp-secret-display').textContent = state.totpSecret;
+      const otpAuthUrl = `otpauth://totp/SAINS%20CMC%20Rating:Admin?secret=${encodeURIComponent(state.totpSecret)}&issuer=SAINS%20CMC`;
+      new QRCode(box, { text: otpAuthUrl, width: 132, height: 132, colorDark: '#000000', colorLight: '#FFFFFF', correctLevel: QRCode.CorrectLevel.M });
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function generateUUID() {
+      if (crypto && crypto.randomUUID) return crypto.randomUUID().slice(0, 8).toUpperCase();
+      return 'ID-' + Math.random().toString(36).substring(2, 10).toUpperCase();
+    }
+
+    function showToast(msg, type = 'info') {
+      const el = document.getElementById('toast');
+      const color = type === 'success' ? 'text-apple-green' : type === 'error' ? 'text-apple-red' : 'text-apple-blue';
+      el.innerHTML = `<span class="${color} font-bold">●</span><span>${msg}</span>`;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    /*****************************************************************
+     * 3D APPLE-STYLE SVG EMOJIS (1–5)
+     *****************************************************************/
+    const EMOJIS = [
+      { value: 1, label: 'Very Poor', bg: ['#FF6B61', '#FF3B30'], face: 'M18 42c3-5 11-5 14 0', eyes: 'angry' },
+      { value: 2, label: 'Poor',      bg: ['#FFB340', '#FF9500'], face: 'M19 41c4-3 8-3 12 0', eyes: 'normal' },
+      { value: 3, label: 'Average',   bg: ['#FFE066', '#FFD60A'], face: 'M19 39h12', eyes: 'normal' },
+      { value: 4, label: 'Good',      bg: ['#70E088', '#30D158'], face: 'M18 36c4 5 10 5 14 0', eyes: 'happy' },
+      { value: 5, label: 'Excellent', bg: ['#64D2FF', '#0A84FF'], face: 'M17 35c4 7 12 7 16 0Z', eyes: 'star' }
+    ];
+
+    function renderEmojis() {
+      const container = document.getElementById('emoji-container');
+      container.innerHTML = EMOJIS.map(e => `
+        <button type="button" data-val="${e.value}" aria-label="${e.label}"
+          class="emoji-btn flex-1 flex flex-col items-center gap-1.5 p-2 rounded-2xl bg-apple-elevated/60 border border-white/10 focus:outline-none">
+          <svg viewBox="0 0 50 50" class="w-12 h-12 sm:w-14 sm:h-14">
+            <defs>
+              <radialGradient id="grad-${e.value}" cx="35%" cy="28%" r="72%">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.65"/>
+                <stop offset="35%" stop-color="${e.bg[0]}"/>
+                <stop offset="100%" stop-color="${e.bg[1]}"/>
+              </radialGradient>
+            </defs>
+            <circle cx="25" cy="25" r="22" fill="url(#grad-${e.value})" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+            <ellipse cx="18" cy="14" rx="7" ry="3.5" fill="rgba(255,255,255,0.35)" transform="rotate(-20 18 14)"/>
+            ${e.eyes === 'angry' ? `
+              <path d="M14 21l7 3M36 21l-7 3" stroke="#1C1C1E" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="18" cy="26" r="2.2" fill="#1C1C1E"/><circle cx="32" cy="26" r="2.2" fill="#1C1C1E"/>
+            ` : e.eyes === 'star' ? `
+              <path d="M18 19l1.4 3 3.2.4-2.3 2.2.6 3.2-2.9-1.6-2.9 1.6.6-3.2-2.3-2.2 3.2-.4Z" fill="#FFF"/>
+              <path d="M32 19l1.4 3 3.2.4-2.3 2.2.6 3.2-2.9-1.6-2.9 1.6.6-3.2-2.3-2.2 3.2-.4Z" fill="#FFF"/>
+            ` : `
+              <circle cx="18" cy="23" r="2.7" fill="#1C1C1E"/><circle cx="32" cy="23" r="2.7" fill="#1C1C1E"/>
+            `}
+            <path d="${e.face}" stroke="#1C1C1E" stroke-width="2.8" stroke-linecap="round" fill="${e.value === 5 ? '#1C1C1E' : 'none'}"/>
+          </svg>
+          <span class="text-[10px] sm:text-xs font-medium text-apple-muted">${e.value}</span>
+        </button>
+      `).join('');
+
+      container.querySelectorAll('.emoji-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedRating = Number(btn.dataset.val);
+          container.querySelectorAll('.emoji-btn').forEach(b => b.classList.remove('selected', 'border-apple-blue'));
+          btn.classList.add('selected', 'border-apple-blue');
+          document.getElementById('rating-label').textContent = `${selectedRating} / 5 — ${EMOJIS[selectedRating - 1].label}`;
+          updateClarificationVisibility();
+        });
+      });
+    }
+
+    function updateClarificationVisibility() {
+      const wrap = document.getElementById('clarification-wrap');
+      const mustShow = state.features.requireClarification.enabled && selectedRating > 0 && selectedRating <= 2;
+      wrap.classList.toggle('hidden', !mustShow);
+    }
+
+    /*****************************************************************
+     * NAVIGATION & FEATURE TOGGLES
+     *****************************************************************/
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        const active = b.dataset.tab === tabId;
+        b.className = `nav-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap ${
+          active ? 'bg-apple-blue text-white shadow' : 'text-apple-muted hover:text-apple-text'
+        }`;
+      });
+      if (tabId === 'qrs') renderQRCards();
+      if (tabId === 'summary' && summaryUnlocked) renderSummary();
+      if (tabId === 'settings') renderSettings();
+    }
+
+    function applyFeatureVisibility() {
+      document.getElementById('ticket-field-wrap').classList.toggle('hidden', !state.features.ticketReference.enabled);
+      document.getElementById('nav-summary').classList.toggle('hidden', !state.features.executiveTab.enabled);
+      document.getElementById('totp-login-wrap').classList.toggle('hidden', !state.features.require2FA?.enabled);
+      document.getElementById('sync-status-hint').textContent = state.features.cloudSync.enabled && state.execUrl
+        ? 'Connected to Google Drive bridge'
+        : 'Offline / Local backup mode (configure Drive URL in Settings)';
+      updateClarificationVisibility();
+    }
+
+    /*****************************************************************
+     * RATE VIEW LOGIC + URL PARSING (STATIC QR SUPPORT)
+     *****************************************************************/
+    function populateStaffDropdown() {
+      const sel = document.getElementById('rate-staff');
+      sel.innerHTML = state.staff.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      const params = new URLSearchParams(window.location.search);
+      const staffParam = params.get('staff');
+      const ticketParam = params.get('ticket');
+      if (staffParam && state.staff.some(s => s.id.toUpperCase() === staffParam.toUpperCase())) {
+        sel.value = staffParam.toUpperCase();
+      }
+      if (ticketParam) document.getElementById('rate-ticket').value = ticketParam;
+    }
+
+    async function postToDrive(payload) {
+      if (!state.features.cloudSync.enabled || !state.execUrl) return false;
+      try {
+        await fetch(state.execUrl, {
+          method: 'POST',
+          mode: 'no-cors', // Prevents GAS CORS preflight blocks on mobile browsers
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    async function handleSubmitRating() {
+      if (!selectedRating) return showToast('Please select a rating emoji (1–5).', 'error');
+      const clarification = document.getElementById('rate-clarification').value.trim();
+      if (state.features.requireClarification.enabled && selectedRating <= 2 && !clarification) {
+        return showToast('Please provide a brief clarification for low ratings.', 'error');
+      }
+
+      const staffId = document.getElementById('rate-staff').value;
+      const staffObj = state.staff.find(s => s.id === staffId) || { id: staffId, name: staffId };
+      const ticket = state.features.ticketReference.enabled
+        ? (document.getElementById('rate-ticket').value.trim() || 'N/A')
+        : 'N/A';
+
+      const now = new Date();
+      const payload = {
+        submissionId: currentSessionId,
+        submittedAt: now.toISOString(),
+        month: now.toISOString().slice(0, 7),
+        staffId: staffObj.id,
+        staffName: staffObj.name,
+        ticket,
+        rating: selectedRating,
+        clarification,
+        sendAlert: state.features.lowRatingEmail.enabled && selectedRating <= 2
+      };
+
+      const btn = document.getElementById('submit-rating-btn');
+      btn.disabled = true;
+      btn.textContent = 'Recording...';
+
+      state.records.push(payload);
+      const synced = await postToDrive(payload);
+      if (!synced && state.features.cloudSync.enabled && state.execUrl) {
+        state.queue.push(payload);
+      }
+      saveState();
+
+      document.getElementById('thank-you-meta').textContent =
+        `Ref: ${payload.submissionId} • ${staffObj.name} • ${now.toLocaleString('en-MY', { timeZone: 'Asia/Kuching' })} MYT`;
+      document.getElementById('thank-you-card').classList.remove('hidden');
+      btn.disabled = false;
+      btn.textContent = 'Submit Feedback';
+      showToast(synced ? 'Feedback saved & synced to Drive!' : 'Feedback recorded locally.', 'success');
+    }
+
+    function resetRatingForm() {
+      selectedRating = 0;
+      currentSessionId = generateUUID();
+      document.getElementById('session-id-preview').textContent = currentSessionId;
+      document.getElementById('rating-label').textContent = '';
+      document.getElementById('rate-clarification').value = '';
+      document.getElementById('rate-ticket').value = '';
+      document.getElementById('thank-you-card').classList.add('hidden');
+      document.querySelectorAll('.emoji-btn').forEach(b => b.classList.remove('selected', 'border-apple-blue'));
+      updateClarificationVisibility();
+    }
+
+    /*****************************************************************
+     * STATIC INDIVIDUAL STAFF QRs (UNCHANGING PER OFFICER)
+     *****************************************************************/
+    function getStaticQRUrl(staffId) {
+      const base = (state.publicBaseUrl || window.location.href).split('?')[0].split('#')[0];
+      return `${base}?staff=${encodeURIComponent(staffId)}`;
+    }
+
+    function renderQRCards() {
+      document.getElementById('public-base-url').value = state.publicBaseUrl;
+      const grid = document.getElementById('qr-grid');
+      grid.innerHTML = '';
+
+      state.staff.forEach((s, idx) => {
+        const url = getStaticQRUrl(s.id);
+        const card = document.createElement('div');
+        card.className = 'glass rounded-3xl p-5 flex flex-col items-center text-center gap-3';
+        card.innerHTML = `
+          <div class="w-full flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-full bg-apple-blue/15 text-apple-blue text-[11px] font-semibold">${s.id}</span>
+            <button data-remove="${idx}" class="text-apple-muted hover:text-apple-red text-xs px-2 py-1 rounded-lg transition-colors" title="Remove">Remove</button>
+          </div>
+          <div class="bg-white p-3 rounded-2xl shadow-inner" id="qr-box-${s.id}"></div>
+          <div class="w-full">
+            <input data-name-idx="${idx}" value="${s.name}" class="w-full bg-transparent text-center font-semibold text-sm border-b border-transparent hover:border-white/20 focus:border-apple-blue focus:outline-none py-0.5" />
+            <p class="text-[11px] text-apple-muted">${s.role || 'Support Officer'}</p>
+          </div>
+          <div class="w-full grid grid-cols-2 gap-2 pt-1">
+            <button data-copy="${url}" class="py-2 rounded-xl bg-apple-elevated hover:bg-white/15 border border-white/10 text-xs font-medium">Copy Link</button>
+            <button data-download="${s.id}" class="py-2 rounded-xl bg-apple-blue/20 hover:bg-apple-blue/30 text-apple-blue border border-apple-blue/30 text-xs font-semibold">Download PNG</button>
+          </div>
+        `;
+        grid.appendChild(card);
+
+        new QRCode(document.getElementById(`qr-box-${s.id}`), {
+          text: url, width: 148, height: 148, colorDark: '#000000', colorLight: '#FFFFFF', correctLevel: QRCode.CorrectLevel.H
+        });
+      });
+
+      grid.querySelectorAll('[data-name-idx]').forEach(inp => {
+        inp.addEventListener('change', () => {
+          state.staff[inp.dataset.nameIdx].name = inp.value.trim() || state.staff[inp.dataset.nameIdx].id;
+          saveState();
+          populateStaffDropdown();
+          showToast('Officer name updated.');
+        });
+      });
+      grid.querySelectorAll('[data-remove]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.staff.splice(Number(btn.dataset.remove), 1);
+          saveState();
+          populateStaffDropdown();
+          renderQRCards();
+          showToast('Personnel removed.');
+        });
+      });
+      grid.querySelectorAll('[data-copy]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ta = document.createElement('textarea');
+          ta.value = btn.dataset.copy;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('Static QR link copied!', 'success');
+        });
+      });
+      grid.querySelectorAll('[data-download]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.download;
+          const staff = state.staff.find(x => x.id === id);
+          const canvas = document.querySelector(`#qr-box-${id} canvas`);
+          if (!canvas) return showToast('QR canvas not ready.', 'error');
+          const out = document.createElement('canvas');
+          out.width = 480; out.height = 580;
+          const ctx = out.getContext('2d');
+          ctx.fillStyle = '#1C1C1E'; ctx.fillRect(0, 0, out.width, out.height);
+          ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 26px Inter, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('SAINS Services Feedback', 240, 58);
+          ctx.fillStyle = '#8E8E93'; ctx.font = '16px Inter, sans-serif';
+          ctx.fillText(staff.name, 240, 90);
+          ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.roundRect(90, 120, 300, 300, 24); ctx.fill();
+          ctx.drawImage(canvas, 115, 145, 250, 250);
+          ctx.fillStyle = '#0A84FF'; ctx.font = 'bold 15px Inter, sans-serif';
+          ctx.fillText('Scan to rate our service', 240, 475);
+          ctx.fillStyle = '#8E8E93'; ctx.font = '12px Inter, sans-serif';
+          ctx.fillText('Permanent Static QR • Ticket entered on form', 240, 505);
+          const a = document.createElement('a');
+          a.download = `SAINS_CMC_QR_${staff.id}.png`;
+          a.href = out.toDataURL('image/png');
+          a.click();
+          showToast(`Downloaded QR for ${staff.id}`, 'success');
+        });
+      });
+    }
+
+    /*****************************************************************
+     * EXECUTIVE SUMMARY (LOCAL + LIVE GOOGLE DRIVE SYNC)
+     *****************************************************************/
+    async function renderSummary() {
+      const month = document.getElementById('summary-month').value || '2026-12';
+      let rows = state.records.filter(r => (r.month || '').startsWith(month));
+
+      if (state.execUrl && state.features.cloudSync.enabled) {
+        try {
+          const res = await fetch(`${state.execUrl}?action=stats&month=${encodeURIComponent(month)}&pin=${encodeURIComponent(state.adminPin)}`);
+          if (res.ok) {
+            const json = await res.json();
+            if (json.ok && Array.isArray(json.rows)) {
+              rows = json.rows;
+              document.getElementById('summary-subtitle').textContent = `Live Drive Sync • ${month}`;
+            }
+          }
+        } catch (_) {
+          document.getElementById('summary-subtitle').textContent = `Local Cache View • ${month}`;
+        }
+      }
+
+      const dist = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+      const byStaff = {};
+      const lows = [];
+      let sum = 0;
+
+      rows.forEach(r => {
+        const score = Number(r.rating) || 0;
+        if (dist[score] !== undefined) dist[score]++;
+        sum += score;
+        if (!byStaff[r.staffId]) byStaff[r.staffId] = { staffId: r.staffId, staffName: r.staffName || r.staffId, count: 0, total: 0 };
+        byStaff[r.staffId].count++;
+        byStaff[r.staffId].total += score;
+        if (score <= 2) lows.push(r);
+      });
+
+      const leaderboard = Object.values(byStaff).map(s => ({
+        ...s, avg: s.count ? (s.total / s.count) : 0, met: s.count >= 10
+      })).sort((a, b) => b.count - a.count || b.avg - a.avg);
+
+      document.getElementById('kpi-total').textContent = rows.length;
+      document.getElementById('kpi-avg').textContent = rows.length ? (sum / rows.length).toFixed(2) : '0.00';
+      document.getElementById('kpi-met').textContent = leaderboard.filter(s => s.met).length;
+      document.getElementById('kpi-low').textContent = lows.length;
+
+      // Low ratings list
+      document.getElementById('low-ratings-list').innerHTML = lows.length
+        ? lows.map(l => `
+            <div class="p-3 rounded-2xl bg-apple-elevated/80 border border-apple-orange/25">
+              <div class="flex justify-between font-semibold"><span>${l.staffName || l.staffId}</span><span class="text-apple-red">${l.rating}/5</span></div>
+              <p class="text-apple-text/90 mt-1">${l.clarification || 'No clarification provided.'}</p>
+              <p class="text-[10px] text-apple-muted mt-1">Ticket: ${l.ticket || 'N/A'}</p>
+            </div>`).join('')
+        : `<p class="text-apple-muted text-center py-8">No low ratings for this period.</p>`;
+
+      // Leaderboard
+      document.getElementById('leaderboard-body').innerHTML = leaderboard.length
+        ? leaderboard.map(s => {
+            const pct = Math.min(100, Math.round((s.count / 10) * 100));
+            return `
+              <tr>
+                <td class="py-3 font-medium">${s.staffName}</td>
+                <td class="py-3">${s.count}</td>
+                <td class="py-3 font-semibold text-apple-yellow">${s.avg.toFixed(2)}</td>
+                <td class="py-3 w-48">
+                  <div class="h-2 rounded-full bg-apple-elevated overflow-hidden">
+                    <div class="h-full ${s.met ? 'bg-apple-green' : 'bg-apple-orange'}" style="width:${pct}%"></div>
+                  </div>
+                </td>
+                <td class="py-3 text-right">
+                  <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${s.met ? 'bg-apple-green/15 text-apple-green' : 'bg-apple-orange/15 text-apple-orange'}">${s.met ? 'Met' : 'Below'}</span>
+                </td>
+              </tr>`;
+          }).join('')
+        : `<tr><td colspan="5" class="py-8 text-center text-apple-muted">No submissions recorded for ${month}.</td></tr>`;
+
+      // Chart.js Distribution
+      const ctx = document.getElementById('distributionChart').getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['1 ★', '2 ★', '3 ★', '4 ★', '5 ★'],
+          datasets: [{
+            label: 'Submissions',
+            data: [dist[1], dist[2], dist[3], dist[4], dist[5]],
+            backgroundColor: ['#FF453A', '#FF9F0A', '#FFD60A', '#30D158', '#0A84FF'],
+            borderRadius: 10
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#8E8E93' }, grid: { display: false } },
+            y: { beginAtZero: true, ticks: { stepSize: 1, color: '#8E8E93' }, grid: { color: 'rgba(255,255,255,0.06)' } }
+          }
+        }
+      });
+    }
+
+    function exportCSV() {
+      const headers = ['Submission ID', 'Timestamp', 'Month', 'Staff ID', 'Staff Name', 'Ticket', 'Rating', 'Clarification'];
+      const lines = [headers.join(',')];
+      state.records.forEach(r => {
+        lines.push([r.submissionId, r.submittedAt, r.month, r.staffId, `"${(r.staffName || '').replace(/"/g, '""')}"`, r.ticket, r.rating, `"${(r.clarification || '').replace(/"/g, '""')}"`].join(','));
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `SAINS_CMC_Report_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      showToast('CSV report exported.', 'success');
+    }
+
+    /*****************************************************************
+     * SETTINGS & FEATURE TOGGLES
+     *****************************************************************/
+    function renderSettings() {
+      document.getElementById('exec-url-input').value = state.execUrl;
+      document.getElementById('queue-count').textContent = state.queue.length;
+      const list = document.getElementById('feature-toggles-list');
+      list.innerHTML = Object.entries(state.features).map(([key, f]) => `
+        <div class="py-3.5 flex items-center justify-between gap-4">
+          <div>
+            <p class="text-sm font-medium">${f.label}</p>
+            <p class="text-xs text-apple-muted">${f.desc}</p>
+          </div>
+          <label class="ios-switch">
+            <input type="checkbox" data-feature="${key}" ${f.enabled ? 'checked' : ''} />
+            <span class="ios-slider"></span>
+          </label>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-feature]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          state.features[cb.dataset.feature].enabled = cb.checked;
+          saveState();
+          applyFeatureVisibility();
+          showToast(`${state.features[cb.dataset.feature].label} ${cb.checked ? 'enabled' : 'disabled'}.`);
+        });
+      });
+
+      renderTotpQR();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('session-id-preview').textContent = currentSessionId;
+      document.getElementById('live-clock').textContent = new Date().toLocaleTimeString('en-MY', { timeZone: 'Asia/Kuching' });
+      setInterval(() => {
+        const el = document.getElementById('live-clock');
+        if (el) el.textContent = new Date().toLocaleTimeString('en-MY', { timeZone: 'Asia/Kuching' });
+      }, 1000);
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      populateStaffDropdown();
+      renderEmojis();
+      applyFeatureVisibility();
+      switchTab('rate');
+
+      document.getElementById('submit-rating-btn').addEventListener('click', handleSubmitRating);
+      document.getElementById('rate-another-btn').addEventListener('click', resetRatingForm);
+
+      document.getElementById('public-base-url').addEventListener('change', (e) => {
+        state.publicBaseUrl = e.target.value.trim();
+        saveState();
+        renderQRCards();
+        showToast('Public base URL updated.');
+      });
+
+      document.getElementById('unlock-summary-btn').addEventListener('click', async () => {
+        if (document.getElementById('admin-pin-input').value !== state.adminPin) {
+          return showToast('Invalid Admin / Management PIN.', 'error');
+        }
+        if (state.features.require2FA?.enabled) {
+          const code = document.getElementById('admin-totp-input').value.trim();
+          const valid = await verifyTOTP(state.totpSecret, code);
+          if (!valid) return showToast('Invalid 6-digit Google Authenticator code.', 'error');
+        }
+        summaryUnlocked = true;
+        document.getElementById('admin-totp-input').value = '';
+        document.getElementById('summary-lock-screen').classList.add('hidden');
+        document.getElementById('summary-dashboard').classList.remove('hidden');
+        renderSummary();
+      });
+
+      document.getElementById('regen-totp-btn').addEventListener('click', () => {
+        state.totpSecret = generateBase32Secret();
+        saveState();
+        renderTotpQR();
+        showToast('New Google Authenticator secret generated. Re-scan QR!', 'success');
+      });
+
+      document.getElementById('totp-verify-btn').addEventListener('click', async () => {
+        const ok = await verifyTOTP(state.totpSecret, document.getElementById('totp-verify-input').value);
+        showToast(ok ? '2FA code verified!' : 'Code does not match. Check device clock.', ok ? 'success' : 'error');
+      });
+
+      document.getElementById('add-staff-btn').addEventListener('click', () => {
+        const nextNum = String(state.staff.length + 1).padStart(2, '0');
+        const newId = `CMC-${nextNum}`;
+        state.staff.push({ id: newId, name: 'New Officer', role: 'Support Officer' });
+        saveState();
+        populateStaffDropdown();
+        renderQRCards();
+        showToast('Added new officer — tap their name on the card to edit!', 'success');
+      });
+
+      document.getElementById('lock-summary-btn').addEventListener('click', () => {
+        summaryUnlocked = false;
+        document.getElementById('admin-pin-input').value = '';
+        document.getElementById('summary-dashboard').classList.add('hidden');
+        document.getElementById('summary-lock-screen').classList.remove('hidden');
+      });
+
+      document.getElementById('refresh-stats-btn').addEventListener('click', renderSummary);
+      document.getElementById('summary-month').addEventListener('change', renderSummary);
+      document.getElementById('export-csv-btn').addEventListener('click', exportCSV);
+
+      document.getElementById('save-settings-btn').addEventListener('click', () => {
+        state.execUrl = document.getElementById('exec-url-input').value.trim();
+        const newPin = document.getElementById('new-pin-input').value.trim();
+        if (newPin) state.adminPin = newPin;
+        saveState();
+        applyFeatureVisibility();
+        showToast('Configuration saved.', 'success');
+      });
+
+      document.getElementById('flush-queue-btn').addEventListener('click', async () => {
+        if (!state.queue.length) return showToast('Offline queue is empty.');
+        let synced = 0;
+        const remaining = [];
+        for (const item of state.queue) {
+          if (await postToDrive(item)) synced++; else remaining.push(item);
+        }
+        state.queue = remaining;
+        saveState();
+        document.getElementById('queue-count').textContent = state.queue.length;
+        showToast(`Synced ${synced} queued record(s).`, 'success');
+      });
+
+      document.getElementById('reset-local-btn').addEventListener('click', () => {
+        state.records = [];
+        state.queue = [];
+        saveState();
+        showToast('Local cache cleared.', 'info');
+      });
+    });
+  </script>
+</body>
+</html>

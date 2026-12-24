@@ -735,11 +735,25 @@
       });
 
       grid.querySelectorAll('[data-name-idx]').forEach(inp => {
-        inp.addEventListener('change', () => {
-          state.staff[inp.dataset.nameIdx].name = inp.value.trim() || state.staff[inp.dataset.nameIdx].id;
-          saveState();
-          populateStaffDropdown();
-          showToast('Officer name updated.');
+        const commitName = () => {
+          const idx = Number(inp.dataset.nameIdx);
+          if (!state.staff[idx]) return;
+          const nextName = inp.value.trim() || state.staff[idx].name || state.staff[idx].id;
+          if (state.staff[idx].name !== nextName) {
+            state.staff[idx].name = nextName;
+            inp.value = nextName;
+            saveState();
+            populateStaffDropdown();
+            showToast('Officer name updated.', 'success');
+          }
+        };
+        inp.addEventListener('change', commitName);
+        inp.addEventListener('blur', commitName);
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            inp.blur();
+          }
         });
       });
       grid.querySelectorAll('[data-remove]').forEach(btn => {
@@ -1002,7 +1016,13 @@
         saveState();
         populateStaffDropdown();
         renderQRCards();
-        showToast('Added new officer — tap their name on the card to edit!', 'success');
+        const inputs = document.querySelectorAll('[data-name-idx]');
+        const lastInput = inputs[inputs.length - 1];
+        if (lastInput) {
+          lastInput.focus();
+          lastInput.select();
+        }
+        showToast('Added new officer — type their name and press Enter!', 'success');
       });
 
       document.getElementById('lock-summary-btn').addEventListener('click', () => {

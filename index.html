@@ -387,6 +387,8 @@
      * SAINS CMC SERVICE RATING SYSTEM — CORE STATE & CONFIG
      *****************************************************************/
     const STORAGE_KEY = 'sains_cmc_v2_state';
+    // Paste your deployed Google Apps Script /exec Web App URL below so every mobile device syncs automatically
+    const MASTER_EXEC_URL = '';
     const DEFAULT_STAFF = [
       { id: 'CMC-01', name: 'Irman Bin Zaini', role: 'Team Lead' },
       { id: 'CMC-02', name: 'Cleveland Manggie', role: 'Support Officer' },
@@ -435,9 +437,9 @@
             staff: parsed.staff?.length ? parsed.staff : [...DEFAULT_STAFF],
             records: Array.isArray(parsed.records) ? parsed.records : [],
             queue: Array.isArray(parsed.queue) ? parsed.queue : [],
-            execUrl: parsed.execUrl || '',
+            execUrl: parsed.execUrl || MASTER_EXEC_URL,
             publicBaseUrl: /^https?:\/\//i.test(savedBase) ? savedBase : fallbackUrl,
-            adminPin: parsed.adminPin || '2027',
+            adminPin: parsed.adminPin || '2026',
             totpSecret: parsed.totpSecret || generateBase32Secret(),
             features: { ...DEFAULT_FEATURES, ...(parsed.features || {}) }
           };
@@ -447,7 +449,7 @@
         staff: [...DEFAULT_STAFF],
         records: [],
         queue: [],
-        execUrl: '',
+        execUrl: MASTER_EXEC_URL,
         publicBaseUrl: fallbackUrl,
         adminPin: '2026',
         totpSecret: generateBase32Secret(),
@@ -724,6 +726,8 @@
 
       document.getElementById('thank-you-meta').textContent =
         `Ref: ${payload.submissionId} • ${staffObj.name} • ${serviceCategory} • ${formatMYTTimestamp(now)}`;
+      document.getElementById('rating-form-card').classList.add('hidden');
+      document.getElementById('thank-you-card').classList.remove('hidden');
       btn.disabled = false;
       btn.textContent = 'Submit Feedback';
       showToast(synced ? 'Feedback saved & synced to Drive!' : 'Feedback recorded locally.', 'success');

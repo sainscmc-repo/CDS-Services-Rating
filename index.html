@@ -411,16 +411,18 @@
     let chartInstance = null;
 
     function loadState() {
+      const fallbackUrl = 'https://sainscmc-repo.github.io/Network-services-rating/';
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
+          const savedBase = String(parsed.publicBaseUrl || '').trim();
           return {
             staff: parsed.staff?.length ? parsed.staff : [...DEFAULT_STAFF],
             records: Array.isArray(parsed.records) ? parsed.records : [],
             queue: Array.isArray(parsed.queue) ? parsed.queue : [],
             execUrl: parsed.execUrl || '',
-            publicBaseUrl: parsed.publicBaseUrl || 'https://sainscmc-repo.github.io/Network-services-rating/',
+            publicBaseUrl: /^https?:\/\//i.test(savedBase) ? savedBase : fallbackUrl,
             adminPin: parsed.adminPin || '2027',
             totpSecret: parsed.totpSecret || generateBase32Secret(),
             features: { ...DEFAULT_FEATURES, ...(parsed.features || {}) }
@@ -432,7 +434,7 @@
         records: [],
         queue: [],
         execUrl: '',
-        publicBaseUrl: 'https://sainscmc-repo.github.io/Network-services-rating/',
+        publicBaseUrl: fallbackUrl,
         adminPin: '2026',
         totpSecret: generateBase32Secret(),
         features: JSON.parse(JSON.stringify(DEFAULT_FEATURES))
@@ -724,6 +726,7 @@
           <div class="w-full">
             <input data-name-idx="${idx}" value="${s.name}" class="w-full bg-transparent text-center font-semibold text-sm border-b border-transparent hover:border-white/20 focus:border-apple-blue focus:outline-none py-0.5" />
             <p class="text-[11px] text-apple-muted">${s.role || 'Support Officer'}</p>
+            <p class="text-[10px] font-mono text-apple-blue/90 truncate mt-1" title="${url}">${url}</p>
           </div>
           <div class="w-full grid grid-cols-2 gap-2 pt-1">
             <button data-copy="${url}" class="py-2 rounded-xl bg-apple-elevated hover:bg-white/15 border border-white/10 text-xs font-medium">Copy Link</button>

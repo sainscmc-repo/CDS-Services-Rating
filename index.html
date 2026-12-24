@@ -421,7 +421,7 @@
     let chartInstance = null;
 
     function loadState() {
-      const fallbackUrl = 'https://sainscmc-repo.github.io/Network-services-rating/';
+      const fallbackUrl = 'https://sainscmc-repo.github.io/CDS-Services-Rating/';
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
@@ -742,9 +742,9 @@
      * STATIC INDIVIDUAL STAFF QRs (UNCHANGING PER OFFICER)
      *****************************************************************/
     function getStaticQRUrl(staffId) {
-      let base = (state.publicBaseUrl || 'https://sainscmc-repo.github.io/Network-services-rating/').trim().split('?')[0].split('#')[0];
+      let base = (state.publicBaseUrl || 'https://sainscmc-repo.github.io/CDS-Services-Rating/').trim().split('?')[0].split('#')[0];
       if (!/^https?:\/\//i.test(base)) {
-        base = 'https://sainscmc-repo.github.io/Network-services-rating/';
+        base = 'https://sainscmc-repo.github.io/CDS-Services-Rating/';
       }
       return `${base}?staff=${encodeURIComponent(staffId)}`;
     }

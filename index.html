@@ -91,6 +91,45 @@
   <!-- Toast Message Container (never uses alert()) -->
   <div id="toast" class="fixed top-4 right-4 left-4 sm:left-auto z-50 hidden sm:max-w-sm px-4 py-3 rounded-2xl glass text-xs sm:text-sm font-medium shadow-2xl border border-white/15 flex items-center gap-2.5"></div>
 
+  <!-- Global Staff Login Gate (Bypassed automatically when customer scans a QR link with ?staff=...) -->
+  <div id="global-login-overlay" class="fixed inset-0 z-50 bg-black/95 backdrop-blur-2xl flex items-center justify-center p-4">
+    <div class="w-full max-w-md glass rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5 text-center">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-apple-blue to-apple-indigo flex items-center justify-center shadow-lg">
+        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+        </svg>
+      </div>
+      <div>
+        <h2 class="text-xl font-bold tracking-tight">OSS Customer Service Feedback</h2>
+        <p class="text-xs text-apple-muted mt-1">Sign in with your password or thumbprint + 2FA code.</p>
+      </div>
+
+      <div class="space-y-3 text-left">
+        <div>
+          <label class="block text-[11px] font-medium text-apple-muted mb-1">Password / PIN</label>
+          <input id="global-login-pin" type="password" placeholder="Enter password / PIN" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-4 py-2.5 text-sm text-center tracking-widest focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+        </div>
+        <div id="global-2fa-wrap">
+          <label class="block text-[11px] font-medium text-apple-green mb-1">2FA Code (Google Authenticator) *</label>
+          <input id="global-login-totp" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit code" class="w-full rounded-xl bg-apple-elevated border border-apple-green/40 px-4 py-2.5 text-sm text-center font-mono tracking-[0.3em] focus:outline-none focus:ring-2 focus:ring-apple-green" />
+        </div>
+      </div>
+
+      <div class="space-y-2.5 pt-1">
+        <button id="global-login-btn" class="w-full py-3 rounded-2xl bg-apple-blue hover:bg-apple-blue/90 text-white text-sm font-semibold shadow-lg shadow-apple-blue/25 transition-all">
+          Sign In with Password + 2FA
+        </button>
+        <button id="global-biometric-btn" class="w-full py-3 rounded-2xl bg-apple-elevated hover:bg-white/15 border border-white/15 text-apple-text text-sm font-semibold flex items-center justify-center gap-2 transition-all">
+          <svg class="w-5 h-5 text-apple-green" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7.864 4.243A7.5 7.5 0 0119.5 10.5c0 2.92-.556 5.709-1.568 8.268M5.742 6.364A7.465 7.465 0 004.5 10.5a7.464 7.464 0 01-1.15 3.993m1.989 3.559A11.209 11.209 0 008.25 10.5a3.75 3.75 0 117.5 0c0 .527-.021 1.049-.064 1.565M12 10.5a14.94 14.94 0 01-3.6 9.75m6.633-4.596a18.666 18.666 0 01-2.485 5.33" />
+          </svg>
+          Use Thumbprint / Biometric + 2FA
+        </button>
+      </div>
+      <p class="text-[11px] text-apple-muted">Default Password/PIN: <code class="text-apple-text">2026</code> • Register thumbprint in <strong>Settings</strong> after login.</p>
+    </div>
+  </div>
+
   <!-- Top Navigation Bar -->
   <header id="app-header" class="sticky top-0 z-40 glass border-b border-white/10">
     <div class="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
@@ -112,6 +151,7 @@
         <button data-tab="qrs" class="nav-btn px-2.5 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-sm font-medium transition-all whitespace-nowrap">Staff QRs</button>
         <button data-tab="summary" id="nav-summary" class="nav-btn px-2.5 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-sm font-medium transition-all whitespace-nowrap">Executive</button>
         <button data-tab="settings" class="nav-btn px-2.5 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-sm font-medium transition-all whitespace-nowrap">Settings</button>
+        <button id="global-logout-btn" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-sm font-medium text-apple-red hover:bg-apple-red/15 transition-all whitespace-nowrap">Logout</button>
       </nav>
     </div>
   </header>
@@ -190,6 +230,31 @@
         </button>
 
         <p id="sync-status-hint" class="text-center text-[11px] text-apple-muted mt-3"></p>
+      </div>
+
+      <!-- Support Officer: Auto-Generate Shareable QR (WhatsApp / Text) -->
+      <div id="officer-qr-generator" class="glass rounded-3xl p-5 sm:p-6 shadow-2xl mt-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold">Shareable Customer QR Code</h3>
+            <p class="text-[11px] text-apple-muted">Select Service &amp; enter Ticket / WO / Project Code above, then generate a QR to share via WhatsApp.</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="gen-share-qr-btn" class="flex-1 min-w-[160px] py-2.5 px-4 rounded-xl bg-apple-indigo hover:bg-apple-indigo/90 text-white text-xs font-semibold transition-all">
+            Generate QR Code
+          </button>
+          <button type="button" id="download-share-qr-btn" class="hidden py-2.5 px-4 rounded-xl bg-apple-blue/20 hover:bg-apple-blue/30 text-apple-blue border border-apple-blue/30 text-xs font-semibold transition-all">
+            Download PNG
+          </button>
+          <button type="button" id="whatsapp-share-btn" class="hidden py-2.5 px-4 rounded-xl bg-apple-green/20 hover:bg-apple-green/30 text-apple-green border border-apple-green/30 text-xs font-semibold transition-all">
+            Share via WhatsApp
+          </button>
+        </div>
+        <div id="share-qr-preview-wrap" class="hidden flex flex-col items-center gap-2 pt-2">
+          <div id="share-qr-canvas-box" class="bg-white p-3 rounded-2xl shadow-inner"></div>
+          <p id="share-qr-meta" class="text-[11px] text-apple-muted text-center"></p>
+        </div>
       </div>
 
       <!-- Thank You Confirmation Card -->
@@ -415,6 +480,17 @@
         </div>
       </div>
 
+      <!-- Biometric / Thumbprint Enrollment -->
+      <div class="glass rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold">Thumbprint / Biometric Login</h2>
+          <p class="text-xs text-apple-muted mt-0.5">Enroll this device's fingerprint scanner (Touch ID / Face ID / Android Biometrics) for faster sign-in.</p>
+        </div>
+        <button id="register-biometric-btn" class="px-4 py-2.5 rounded-xl bg-apple-green/20 hover:bg-apple-green/30 text-apple-green border border-apple-green/30 text-xs font-semibold whitespace-nowrap">
+          Enroll Thumbprint
+        </button>
+      </div>
+
       <!-- Security & Data Utilities -->
       <div class="glass rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -461,7 +537,7 @@
       executiveTab: { label: 'Show Executive Summary Tab', desc: 'Toggle visibility of the Executive Summary report in navigation.', enabled: true },
       clearReportBtn: { label: 'Enable Clear Report Button', desc: 'Show a button in Executive Summary to clear local report records.', enabled: false },
       lowRatingEmail: { label: 'Low-Rating Email Alerts', desc: 'Include alert flag for ratings 1–2 sent to sainscmc@gmail.com.', enabled: true },
-      require2FA: { label: 'Google Authenticator 2FA', desc: 'Require a 6-digit TOTP code when unlocking Executive Summary.', enabled: false }
+      require2FA: { label: 'Google Authenticator 2FA', desc: 'Require a 6-digit TOTP code on every login.', enabled: true }
     };
 
     const BASE32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
@@ -687,29 +763,67 @@
     }
     function populateStaffDropdown() {
       const sel = document.getElementById('rate-staff');
-      sel.innerHTML = state.staff.map(s => `<option value="${s.name}">${s.name}</option>`).join('');
       const catSel = document.getElementById('rate-category');
-      if (catSel) {
-        catSel.innerHTML = [
-          'Network Services',
-          'Technical Services',
-          'Professional Services',
-          'Work Order',
-          'Project'
-        ].map(c => `<option value="${c}">${c}</option>`).join('');
-      }
+      const ticketEl = document.getElementById('rate-ticket');
       const params = new URLSearchParams(window.location.search);
       const staffParam = params.get('staff') || params.get('name');
+      const serviceParam = params.get('service');
+      const teamParam = params.get('team');
       const ticketParam = params.get('ticket');
+
+      // 1) If a specific Support Officer link is opened (?staff=Name), lock dropdown strictly to THAT officer only
       if (staffParam) {
         const match = state.staff.find(s => s.name.toLowerCase() === staffParam.trim().toLowerCase());
-        if (match) {
-          sel.value = match.name;
-          const nav = document.getElementById('app-nav');
-          if (nav) nav.classList.add('hidden');
+        const lockedName = match ? match.name : staffParam.trim();
+        sel.innerHTML = `<option value="${lockedName}">${lockedName}</option>`;
+        sel.value = lockedName;
+        sel.disabled = true;
+
+        if (serviceParam && catSel) {
+          catSel.value = serviceParam;
+          catSel.disabled = true;
         }
+        if (ticketParam && ticketEl) {
+          ticketEl.value = ticketParam;
+          ticketEl.readOnly = true;
+        }
+
+        const nav = document.getElementById('app-nav');
+        if (nav) nav.classList.add('hidden');
+        // Hide generator when customer scanned a pre-filled ticket link
+        const genCard = document.getElementById('officer-qr-generator');
+        if (genCard && ticketParam) genCard.classList.add('hidden');
+        return;
       }
-      if (ticketParam) document.getElementById('rate-ticket').value = ticketParam;
+
+      sel.disabled = false;
+      if (catSel && !catSel.dataset.boundTeamFilter) {
+        catSel.dataset.boundTeamFilter = '1';
+        catSel.addEventListener('change', () => {
+          filterStaffBySelectedTeam(catSel.value);
+        });
+      }
+
+      // 2) If logged in as Supervisor / Team Lead (admin), strictly show only their subordinate team members
+      let activeTeam = teamParam || (currentRole === 'admin' && currentAdminTeam ? currentAdminTeam : '');
+      filterStaffBySelectedTeam(activeTeam || (catSel ? catSel.value : ''));
+
+      if (serviceParam && catSel) catSel.value = serviceParam;
+      if (ticketParam && ticketEl) ticketEl.value = ticketParam;
+    }
+
+    function filterStaffBySelectedTeam(selectedTeam) {
+      const sel = document.getElementById('rate-staff');
+      if (!sel) return;
+      const effectiveTeam = (currentRole === 'admin' && currentAdminTeam) ? currentAdminTeam : selectedTeam;
+      const isActualTeam = state.teams.includes(effectiveTeam);
+      const filtered = isActualTeam
+        ? state.staff.filter(s => s.team === effectiveTeam)
+        : state.staff;
+
+      sel.innerHTML = filtered.length
+        ? filtered.map(s => `<option value="${s.name}">${s.name}</option>`).join('')
+        : `<option value="">No members in this team</option>`;
     }
     async function handleSubmitRating() {
       const ticketInput = document.getElementById('rate-ticket').value.trim();
@@ -796,7 +910,13 @@
       const grid = document.getElementById('qr-grid');
       grid.innerHTML = '';
 
-      state.staff.forEach((s, idx) => {
+      // Supervisors / Team Leads see only their subordinate team members
+      const visibleStaff = (currentRole === 'admin' && currentAdminTeam)
+        ? state.staff.filter(s => s.team === currentAdminTeam)
+        : state.staff;
+
+      visibleStaff.forEach((s, idx) => {
+        const realIdx = state.staff.indexOf(s);
         const url = getStaticQRUrl(s.name);
         const safeId = `qr-box-${idx}`;
         const card = document.createElement('div');
@@ -804,17 +924,17 @@
         card.innerHTML = `
           <div class="w-full flex items-center justify-between">
             <span class="px-2.5 py-1 rounded-full bg-apple-blue/15 text-apple-blue text-[11px] font-semibold truncate max-w-[70%]">${s.team || 'General'}</span>
-            <button data-remove="${idx}" class="text-apple-muted hover:text-apple-red text-xs px-2 py-1 rounded-lg transition-colors" title="Remove">Remove</button>
+            <button data-remove="${realIdx}" class="text-apple-muted hover:text-apple-red text-xs px-2 py-1 rounded-lg transition-colors" title="Remove">Remove</button>
           </div>
           <div class="bg-white p-3 rounded-2xl shadow-inner" id="${safeId}"></div>
           <div class="w-full">
-            <input data-name-idx="${idx}" value="${s.name}" class="w-full bg-transparent text-center font-semibold text-sm border-b border-transparent hover:border-white/20 focus:border-apple-blue focus:outline-none py-0.5" />
+            <input data-name-idx="${realIdx}" value="${s.name}" class="w-full bg-transparent text-center font-semibold text-sm border-b border-transparent hover:border-white/20 focus:border-apple-blue focus:outline-none py-0.5" />
             <p class="text-[11px] text-apple-muted">${s.role || 'Support Officer'}</p>
             <p class="text-[10px] font-mono text-apple-blue/90 truncate mt-1" title="${url}">${url}</p>
           </div>
           <div class="w-full grid grid-cols-2 gap-2 pt-1">
             <button data-copy="${url}" class="py-2 rounded-xl bg-apple-elevated hover:bg-white/15 border border-white/10 text-xs font-medium">Copy Link</button>
-            <button data-download="${idx}" class="py-2 rounded-xl bg-apple-blue/20 hover:bg-apple-blue/30 text-apple-blue border border-apple-blue/30 text-xs font-semibold">Download PNG</button>
+            <button data-download="${idx}" data-staff-idx="${realIdx}" class="py-2 rounded-xl bg-apple-blue/20 hover:bg-apple-blue/30 text-apple-blue border border-apple-blue/30 text-xs font-semibold">Download PNG</button>
           </div>
         `;
         grid.appendChild(card);
@@ -864,7 +984,8 @@
       grid.querySelectorAll('[data-download]').forEach(btn => {
         btn.addEventListener('click', () => {
           const idx = Number(btn.dataset.download);
-          const staff = state.staff[idx];
+          const realIdx = btn.dataset.staffIdx !== undefined ? Number(btn.dataset.staffIdx) : idx;
+          const staff = state.staff[realIdx];
           const canvas = document.querySelector(`#qr-box-${idx} canvas`);
           if (!canvas) return showToast('QR canvas not ready.', 'error');
           const out = document.createElement('canvas');
@@ -1253,8 +1374,159 @@
 
       document.getElementById('submit-rating-btn').addEventListener('click', handleSubmitRating);
 
-      document.getElementById('login-role-select').addEventListener('change', (e) => {
-        document.getElementById('login-team-select').classList.toggle('hidden', e.target.value !== 'admin');
+      // Global Staff Login Gate (bypassed for customer QR scan links ?staff=...)
+      const params = new URLSearchParams(window.location.search);
+      const isCustomerScan = Boolean(params.get('staff') || params.get('name'));
+      const loginOverlay = document.getElementById('global-login-overlay');
+      const global2faWrap = document.getElementById('global-2fa-wrap');
+
+      function updateGlobalLoginGate() {
+        const require2FA = Boolean(state.features.require2FA?.enabled);
+        if (global2faWrap) global2faWrap.classList.toggle('hidden', !require2FA);
+        if (isCustomerScan || sessionStorage.getItem('oss_logged_in') === '1') {
+          loginOverlay.classList.add('hidden');
+        } else {
+          loginOverlay.classList.remove('hidden');
+        }
+      }
+      updateGlobalLoginGate();
+
+      async function verify2FAIfEnabled(codeInputId) {
+        if (!state.features.require2FA?.enabled) return true;
+        const code = document.getElementById(codeInputId).value.trim();
+        const ok = await verifyTOTP(state.totpSecret, code);
+        if (!ok) showToast('Invalid 6-digit Google Authenticator 2FA code.', 'error');
+        return ok;
+      }
+
+      document.getElementById('global-login-btn').addEventListener('click', async () => {
+        const pin = document.getElementById('global-login-pin').value;
+        const expectedPin = state.superAdminPin || state.adminPin || '2026';
+        if (pin !== expectedPin) return showToast('Invalid password / PIN.', 'error');
+        if (!(await verify2FAIfEnabled('global-login-totp'))) return;
+        sessionStorage.setItem('oss_logged_in', '1');
+        document.getElementById('global-login-pin').value = '';
+        document.getElementById('global-login-totp').value = '';
+        loginOverlay.classList.add('hidden');
+        showToast('Signed in successfully!', 'success');
+      });
+
+      document.getElementById('global-biometric-btn').addEventListener('click', async () => {
+        if (!window.PublicKeyCredential) {
+          return showToast('Thumbprint/Biometrics not supported on this browser.', 'error');
+        }
+        if (!(await verify2FAIfEnabled('global-login-totp'))) return;
+        try {
+          const credId = localStorage.getItem('oss_biometric_cred_id');
+          const challenge = crypto.getRandomValues(new Uint8Array(32));
+          if (credId) {
+            const rawId = Uint8Array.from(atob(credId), c => c.charCodeAt(0));
+            await navigator.credentials.get({
+              publicKey: { challenge, allowCredentials: [{ id: rawId, type: 'public-key' }], userVerification: 'required', timeout: 60000 }
+            });
+          } else {
+            return showToast('No thumbprint enrolled yet. Sign in with password and click "Enroll Thumbprint" in Settings.', 'error');
+          }
+          sessionStorage.setItem('oss_logged_in', '1');
+          document.getElementById('global-login-totp').value = '';
+          loginOverlay.classList.add('hidden');
+          showToast('Thumbprint + 2FA verified!', 'success');
+        } catch (_) {
+          showToast('Biometric verification cancelled or failed.', 'error');
+        }
+      });
+
+      document.getElementById('global-logout-btn').addEventListener('click', () => {
+        sessionStorage.removeItem('oss_logged_in');
+        summaryUnlocked = false;
+        updateGlobalLoginGate();
+        showToast('Logged out.', 'info');
+      });
+
+      document.getElementById('register-biometric-btn').addEventListener('click', async () => {
+        if (!window.PublicKeyCredential) {
+          return showToast('Biometrics not supported on this device/browser.', 'error');
+        }
+        try {
+          const challenge = crypto.getRandomValues(new Uint8Array(32));
+          const userId = crypto.getRandomValues(new Uint8Array(16));
+          const cred = await navigator.credentials.create({
+            publicKey: {
+              challenge,
+              rp: { name: 'OSS Customer Service Feedback' },
+              user: { id: userId, name: 'oss-staff', displayName: 'OSS Staff' },
+              pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
+              authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+              timeout: 60000
+            }
+          });
+          const credIdB64 = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
+          localStorage.setItem('oss_biometric_cred_id', credIdB64);
+          showToast('Thumbprint enrolled on this device!', 'success');
+        } catch (_) {
+          showToast('Thumbprint enrollment cancelled or blocked by browser.', 'error');
+        }
+      });
+
+      // Auto-generate shareable QR with Service + compulsory Ticket/WO/Project Code
+      let lastShareUrl = '';
+      document.getElementById('gen-share-qr-btn').addEventListener('click', () => {
+        const officer = document.getElementById('rate-staff').value;
+        const service = document.getElementById('rate-category').value;
+        const ticket = document.getElementById('rate-ticket').value.trim();
+        if (!officer) return showToast('Support Officer name is required.', 'error');
+        if (!ticket) return showToast('Please enter the Ticket / WO / Project Code Reference first.', 'error');
+
+        let base = (state.publicBaseUrl || 'https://sainscmc-repo.github.io/CDS-Services-Rating/').trim().split('?')[0].split('#')[0];
+        if (!base.endsWith('/') && !/\.html?$/i.test(base)) base += '/';
+        lastShareUrl = `${base}?staff=${encodeURIComponent(officer)}&service=${encodeURIComponent(service)}&ticket=${encodeURIComponent(ticket)}`;
+
+        const box = document.getElementById('share-qr-canvas-box');
+        box.innerHTML = '';
+        new QRCode(box, {
+          text: lastShareUrl, width: 170, height: 170, colorDark: '#000000', colorLight: '#FFFFFF', correctLevel: QRCode.CorrectLevel.H
+        });
+        document.getElementById('share-qr-meta').textContent = `${officer} • ${service} • Ref: ${ticket}`;
+        document.getElementById('share-qr-preview-wrap').classList.remove('hidden');
+        document.getElementById('download-share-qr-btn').classList.remove('hidden');
+        document.getElementById('whatsapp-share-btn').classList.remove('hidden');
+        showToast('Shareable QR generated!', 'success');
+      });
+
+      document.getElementById('download-share-qr-btn').addEventListener('click', () => {
+        const officer = document.getElementById('rate-staff').value;
+        const service = document.getElementById('rate-category').value;
+        const ticket = document.getElementById('rate-ticket').value.trim();
+        const canvas = document.querySelector('#share-qr-canvas-box canvas');
+        if (!canvas) return showToast('Generate the QR code first.', 'error');
+        const out = document.createElement('canvas');
+        out.width = 480; out.height = 600;
+        const ctx = out.getContext('2d');
+        ctx.fillStyle = '#1C1C1E'; ctx.fillRect(0, 0, out.width, out.height);
+        ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 22px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('OSS Customer Service Feedback', 240, 52);
+        ctx.fillStyle = '#8E8E93'; ctx.font = '16px Inter, sans-serif';
+        ctx.fillText(officer, 240, 84);
+        ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.roundRect(90, 112, 300, 300, 24); ctx.fill();
+        ctx.drawImage(canvas, 115, 137, 250, 250);
+        ctx.fillStyle = '#0A84FF'; ctx.font = 'bold 15px Inter, sans-serif';
+        ctx.fillText(`${service} • Ref: ${ticket}`, 240, 462);
+        ctx.fillStyle = '#8E8E93'; ctx.font = '13px Inter, sans-serif';
+        ctx.fillText('Scan to rate our service', 240, 496);
+        const a = document.createElement('a');
+        a.download = `OSS_QR_${officer.replace(/\s+/g, '_')}_${ticket.replace(/\s+/g, '_')}.png`;
+        a.href = out.toDataURL('image/png');
+        a.click();
+        showToast('QR PNG downloaded — ready to share on WhatsApp!', 'success');
+      });
+
+      document.getElementById('whatsapp-share-btn').addEventListener('click', () => {
+        if (!lastShareUrl) return showToast('Generate the QR code first.', 'error');
+        const officer = document.getElementById('rate-staff').value;
+        const service = document.getElementById('rate-category').value;
+        const ticket = document.getElementById('rate-ticket').value.trim();
+        const msg = `Hi! Thank you for reaching out to OSS Customer Service.\nPlease rate our service for:\n• Officer: ${officer}\n• Service: ${service}\n• Ref: ${ticket}\n\n${lastShareUrl}`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
       });
 
       document.getElementById('admin-manage-team').addEventListener('change', renderTeamAdminControls);

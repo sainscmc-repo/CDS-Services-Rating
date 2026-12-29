@@ -206,6 +206,20 @@
       </div>
     </section>
 
+    <!-- ==================== TAB 2: STAFF QR CODES ==================== -->
+    <section id="tab-qrs" class="tab-panel hidden space-y-6">
+      <div class="glass rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div class="flex-1">
+          <label for="public-base-url" class="block text-xs font-medium text-apple-muted mb-1.5">Public Hosted Base URL</label>
+          <input id="public-base-url" type="url" placeholder="https://sainscmc-repo.github.io/CDS-Services-Rating/" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2.5 text-sm text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+        </div>
+        <button id="add-staff-btn" class="px-4 py-2.5 rounded-xl bg-apple-blue hover:bg-apple-blue/90 text-white text-xs sm:text-sm font-semibold whitespace-nowrap transition-all">
+          + Add Personnel
+        </button>
+      </div>
+      <div id="qr-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
     <!-- ==================== TAB 3: EXECUTIVE SUMMARY (ADMIN & SUPER-ADMIN) ==================== -->
     <section id="tab-summary" class="tab-panel hidden space-y-6">
       <!-- Auth Gate -->
@@ -325,6 +339,26 @@
     <!-- ==================== TAB 4: SETTINGS & FEATURE TOGGLES ==================== -->
     <section id="tab-settings" class="tab-panel hidden max-w-3xl mx-auto space-y-6">
       <!-- Drive Bridge Config -->
+      <div class="glass rounded-3xl p-6 space-y-4">
+        <div>
+          <h2 class="text-lg font-bold">Google Drive Bridge &amp; Security</h2>
+          <p class="text-xs text-apple-muted mt-0.5">Configure your live Google Apps Script <code class="text-apple-text">/exec</code> URL and Admin PIN.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2">
+            <label for="exec-url-input" class="block text-xs font-medium text-apple-muted mb-1.5">Master /exec Web App URL</label>
+            <input id="exec-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2.5 text-sm text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+          </div>
+          <div>
+            <label for="new-pin-input" class="block text-xs font-medium text-apple-muted mb-1.5">Update Admin PIN</label>
+            <input id="new-pin-input" type="password" placeholder="Update PIN (default: 2026)" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+          </div>
+          <div class="flex items-end">
+            <button id="save-settings-btn" class="w-full py-2.5 rounded-xl bg-apple-blue hover:bg-apple-blue/90 text-white text-sm font-semibold transition-all">Save Configuration</button>
+          </div>
+        </div>
+      </div>
+
       <!-- Team & Member Assignment (Admin / CSV Import) -->
       <div class="glass rounded-3xl p-6 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

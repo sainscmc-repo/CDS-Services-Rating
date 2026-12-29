@@ -112,6 +112,13 @@
         <div id="global-2fa-wrap">
           <label class="block text-[11px] font-medium text-apple-green mb-1">2FA Code (Google Authenticator) *</label>
           <input id="global-login-totp" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit code" class="w-full rounded-xl bg-apple-elevated border border-apple-green/40 px-4 py-2.5 text-sm text-center font-mono tracking-[0.3em] focus:outline-none focus:ring-2 focus:ring-apple-green" />
+          <div class="flex justify-end mt-1">
+            <button type="button" id="toggle-login-2fa-setup" class="text-[11px] text-apple-blue hover:underline">First time? Show 2FA Setup QR</button>
+          </div>
+          <div id="login-totp-setup-box" class="hidden mt-2 p-3 rounded-2xl bg-apple-elevated/80 border border-white/10 flex flex-col items-center gap-2">
+            <div id="login-totp-qr" class="bg-white p-2 rounded-xl"></div>
+            <p class="text-[10px] text-apple-muted text-center">Scan with Google Authenticator, then enter the 6-digit code above.</p>
+          </div>
         </div>
       </div>
 
@@ -1383,13 +1390,30 @@
       function updateGlobalLoginGate() {
         const require2FA = Boolean(state.features.require2FA?.enabled);
         if (global2faWrap) global2faWrap.classList.toggle('hidden', !require2FA);
-        if (isCustomerScan || sessionStorage.getItem('oss_logged_in') === '1') {
+        let isLoggedIn = false;
+        try { isLoggedIn = sessionStorage.getItem('oss_logged_in') === '1'; } catch (_) {}
+        if (isCustomerScan || isLoggedIn) {
           loginOverlay.classList.add('hidden');
         } else {
           loginOverlay.classList.remove('hidden');
         }
       }
       updateGlobalLoginGate();
+
+      const toggle2faSetupBtn = document.getElementById('toggle-login-2fa-setup');
+      if (toggle2faSetupBtn) {
+        toggle2faSetupBtn.addEventListener('click', () => {
+          const box = document.getElementById('login-totp-setup-box');
+          const qr = document.getElementById('login-totp-qr');
+          const willShow = box.classList.contains('hidden');
+          box.classList.toggle('hidden', !willShow);
+          if (willShow && qr) {
+            qr.innerHTML = '';
+            const otpAuthUrl = `otpauth://totp/OSS%20Customer%20Service:Staff?secret=${encodeURIComponent(state.totpSecret)}&issuer=SAINS%20OSS`;
+            new QRCode(qr, { text: otpAuthUrl, width: 120, height: 120, colorDark: '#000000', colorLight: '#FFFFFF', correctLevel: QRCode.CorrectLevel.M });
+          }
+        });
+      }
 
       async function verify2FAIfEnabled(codeInputId) {
         if (!state.features.require2FA?.enabled) return true;

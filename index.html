@@ -388,7 +388,7 @@
      *****************************************************************/
     const STORAGE_KEY = 'sains_cmc_v2_state';
     // Paste your deployed Google Apps Script /exec Web App URL between the quotes below:
-    const MASTER_EXEC_URL = 'https://script.google.com/macros/s/AKfycbxv0r_7tijQYz4vA8StUxRAJwjrRr6U5hyAkQ9R0B4N0W4jODNyTjGDPh5WG5asI_lO0w/exec';
+    const MASTER_EXEC_URL = 'https://script.google.com/macros/s/AKfycbxv0r_7tijQYz4vA8StUxRAJwjrRr6U5hyAkQ9R0B4N0W4jODNyTjGDPh5WG5asI_lOOw/exec';
     const DEFAULT_STAFF = [
       { id: 'CMC-01', name: 'Irman Bin Zaini', role: 'Team Lead' },
       { id: 'CMC-02', name: 'Cleveland Manggie', role: 'Support Officer' },
@@ -663,19 +663,36 @@
 
     async function postToDrive(payload) {
       if (!state.features.cloudSync.enabled || !state.execUrl) return false;
-      const bodyStr = JSON.stringify(payload);
+      const params = new URLSearchParams({
+        action: 'submit',
+        submissionId: payload.submissionId || '',
+        submittedAt: payload.submittedAt || '',
+        month: payload.month || '',
+        staffId: payload.staffId || '',
+        staffName: payload.staffName || '',
+        serviceCategory: payload.serviceCategory || 'Network Services',
+        ticket: payload.ticket || 'N/A',
+        rating: String(payload.rating || ''),
+        clarification: payload.clarification || '',
+        sendAlert: payload.sendAlert ? 'true' : 'false'
+      });
+      const url = `${state.execUrl}${state.execUrl.includes('?') ? '&' : '?'}${params.toString()}`;
       try {
-        await fetch(state.execUrl, {
-          method: 'POST',
+        await fetch(url, {
+          method: 'GET',
           mode: 'no-cors',
           redirect: 'follow',
-          keepalive: true,
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: bodyStr
+          cache: 'no-store'
         });
         return true;
       } catch (_) {
-        return false;
+        try {
+          const img = new Image();
+          img.src = url;
+          return true;
+        } catch (_) {
+          return false;
+        }
       }
     }
 

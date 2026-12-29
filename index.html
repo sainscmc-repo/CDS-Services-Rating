@@ -138,11 +138,13 @@
             <select id="rate-staff" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2.5 text-sm text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-blue"></select>
           </div>
           <div>
-            <label for="rate-category" class="block text-xs font-medium text-apple-muted mb-1.5">Team / Service</label>
+            <label for="rate-category" class="block text-xs font-medium text-apple-muted mb-1.5">Service</label>
             <select id="rate-category" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2.5 text-sm text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-blue">
               <option value="Network Services">Network Services</option>
               <option value="Technical Services">Technical Services</option>
               <option value="Professional Services">Professional Services</option>
+              <option value="Work Order">Work Order</option>
+              <option value="Project">Project</option>
             </select>
           </div>
           <div class="sm:col-span-2">
@@ -157,8 +159,8 @@
             </select>
           </div>
           <div id="ticket-field-wrap" class="sm:col-span-2">
-            <label for="rate-ticket" class="block text-xs font-medium text-apple-muted mb-1.5">Ticket Reference <span class="text-apple-muted/70">(Optional)</span></label>
-            <input id="rate-ticket" type="text" placeholder="e.g. INC-2026-1042" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2.5 text-sm text-apple-text placeholder-apple-muted/60 focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+            <label for="rate-ticket" class="block text-xs font-medium text-apple-muted mb-1.5">Ticket / WO / Project Code Reference <span class="text-apple-red">*</span></label>
+            <input id="rate-ticket" type="text" required placeholder="e.g. INC-2026-1042 / WO-001 / PRJ-01" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2.5 text-sm text-apple-text placeholder-apple-muted/60 focus:outline-none focus:ring-2 focus:ring-apple-blue" />
           </div>
         </div>
 
@@ -169,12 +171,12 @@
           <p id="rating-label" class="text-center text-sm font-semibold mt-4 text-apple-text min-h-[1.25rem]"></p>
         </div>
 
-        <!-- Conditional Clarification (Shown for Rating 1–2) -->
-        <div id="clarification-wrap" class="hidden mb-6 transition-all">
-          <label for="rate-clarification" class="block text-xs font-medium text-apple-orange mb-1.5">
-            Please share what went wrong so we can improve *
+        <!-- Feedback Remarks (Optional for Rating 3–5, Compulsory for Rating 1–2) -->
+        <div id="clarification-wrap" class="mb-6 transition-all">
+          <label id="clarification-label" for="rate-clarification" class="block text-xs font-medium text-apple-muted mb-1.5">
+            Feedback Remarks <span class="text-apple-muted/70">(Optional)</span>
           </label>
-          <textarea id="rate-clarification" rows="3" placeholder="Briefly describe the issue..." class="w-full rounded-2xl bg-apple-elevated border border-apple-orange/40 px-4 py-3 text-sm text-apple-text placeholder-apple-muted/60 focus:outline-none focus:ring-2 focus:ring-apple-orange"></textarea>
+          <textarea id="rate-clarification" rows="3" placeholder="Share any feedback or remarks..." class="w-full rounded-2xl bg-apple-elevated border border-white/10 px-4 py-3 text-sm text-apple-text placeholder-apple-muted/60 focus:outline-none focus:ring-2 focus:ring-apple-blue"></textarea>
         </div>
 
         <!-- Timestamp Preview -->
@@ -667,47 +669,34 @@
 
     function updateClarificationVisibility() {
       const wrap = document.getElementById('clarification-wrap');
-      const mustShow = state.features.requireClarification.enabled && selectedRating > 0 && selectedRating <= 2;
-      wrap.classList.toggle('hidden', !mustShow);
+      const label = document.getElementById('clarification-label');
+      const textarea = document.getElementById('rate-clarification');
+      wrap.classList.remove('hidden');
+      const isLow = selectedRating > 0 && selectedRating <= 2;
+      if (isLow && state.features.requireClarification.enabled) {
+        label.className = 'block text-xs font-medium text-apple-orange mb-1.5';
+        label.innerHTML = 'Feedback Remarks <span class="text-apple-orange">* (Required for ratings 1–2)</span>';
+        textarea.classList.remove('border-white/10', 'focus:ring-apple-blue');
+        textarea.classList.add('border-apple-orange/40', 'focus:ring-apple-orange');
+      } else {
+        label.className = 'block text-xs font-medium text-apple-muted mb-1.5';
+        label.innerHTML = 'Feedback Remarks <span class="text-apple-muted/70">(Optional)</span>';
+        textarea.classList.remove('border-apple-orange/40', 'focus:ring-apple-orange');
+        textarea.classList.add('border-white/10', 'focus:ring-apple-blue');
+      }
     }
-
-    /*****************************************************************
-     * NAVIGATION & FEATURE TOGGLES
-     *****************************************************************/
-    function switchTab(tabId) {
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
-      document.querySelectorAll('.nav-btn').forEach(b => {
-        const active = b.dataset.tab === tabId;
-        b.className = `nav-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap ${
-          active ? 'bg-apple-blue text-white shadow' : 'text-apple-muted hover:text-apple-text'
-        }`;
-      });
-      if (tabId === 'qrs') renderQRCards();
-      if (tabId === 'summary' && summaryUnlocked) renderSummary();
-      if (tabId === 'settings') renderSettings();
-    }
-
-    function applyFeatureVisibility() {
-      document.getElementById('ticket-field-wrap').classList.toggle('hidden', !state.features.ticketReference.enabled);
-      document.getElementById('nav-summary').classList.toggle('hidden', !state.features.executiveTab.enabled);
-      document.getElementById('clear-summary-btn').classList.toggle('hidden', !state.features.clearReportBtn?.enabled);
-      document.getElementById('totp-login-wrap').classList.toggle('hidden', !state.features.require2FA?.enabled);
-      document.getElementById('sync-status-hint').textContent = state.features.cloudSync.enabled && state.execUrl
-        ? 'Connected to Google Drive bridge'
-        : 'Offline / Local backup mode (configure Drive URL in Settings)';
-      updateClarificationVisibility();
-    }
-
-    /*****************************************************************
-     * RATE VIEW LOGIC + URL PARSING (NAME-ONLY STATIC QR SUPPORT)
-     *****************************************************************/
     function populateStaffDropdown() {
       const sel = document.getElementById('rate-staff');
       sel.innerHTML = state.staff.map(s => `<option value="${s.name}">${s.name}</option>`).join('');
       const catSel = document.getElementById('rate-category');
       if (catSel) {
-        catSel.innerHTML = state.teams.map(t => `<option value="${t}">${t}</option>`).join('');
+        catSel.innerHTML = [
+          'Network Services',
+          'Technical Services',
+          'Professional Services',
+          'Work Order',
+          'Project'
+        ].map(c => `<option value="${c}">${c}</option>`).join('');
       }
       const params = new URLSearchParams(window.location.search);
       const staffParam = params.get('staff') || params.get('name');
@@ -716,59 +705,29 @@
         const match = state.staff.find(s => s.name.toLowerCase() === staffParam.trim().toLowerCase());
         if (match) {
           sel.value = match.name;
-          if (catSel && match.team) catSel.value = match.team;
           const nav = document.getElementById('app-nav');
           if (nav) nav.classList.add('hidden');
         }
       }
       if (ticketParam) document.getElementById('rate-ticket').value = ticketParam;
-
-      sel.onchange = () => {
-        const chosen = state.staff.find(s => s.name === sel.value);
-        if (chosen && chosen.team && catSel) catSel.value = chosen.team;
-      };
     }
-
-    async function postToDrive(payload) {
-      if (!state.features.cloudSync.enabled || !state.execUrl) return false;
-      const params = new URLSearchParams({
-        action: 'submit',
-        submissionId: payload.submissionId || '',
-        submittedAt: payload.submittedAt || '',
-        month: payload.month || '',
-        staffId: payload.staffName || '',
-        staffName: payload.staffName || '',
-        team: payload.team || '',
-        serviceCategory: payload.serviceCategory || '',
-        feedbackCategory: payload.feedbackCategory || '',
-        ticket: payload.ticket || 'N/A',
-        rating: String(payload.rating || ''),
-        clarification: payload.clarification || '',
-        sendAlert: payload.sendAlert ? 'true' : 'false'
-      });
-      const url = `${state.execUrl}${state.execUrl.includes('?') ? '&' : '?'}${params.toString()}`;
-      try {
-        await fetch(url, { method: 'GET', mode: 'no-cors', redirect: 'follow', cache: 'no-store' });
-        return true;
-      } catch (_) {
-        try { const img = new Image(); img.src = url; return true; } catch (_) { return false; }
-      }
-    }
-
     async function handleSubmitRating() {
+      const ticketInput = document.getElementById('rate-ticket').value.trim();
+      if (!ticketInput) {
+        return showToast('Please enter the Ticket / WO / Project Code Reference.', 'error');
+      }
       if (!selectedRating) return showToast('Please select a rating emoji (1–5).', 'error');
       const clarification = document.getElementById('rate-clarification').value.trim();
       if (state.features.requireClarification.enabled && selectedRating <= 2 && !clarification) {
-        return showToast('Please provide a brief clarification for low ratings.', 'error');
+        return showToast('Please provide Feedback Remarks for ratings 1–2.', 'error');
       }
 
       const staffName = document.getElementById('rate-staff').value;
       const staffObj = state.staff.find(s => s.name === staffName) || { name: staffName, team: 'General' };
-      const team = document.getElementById('rate-category').value || staffObj.team || 'General';
+      const serviceCategory = document.getElementById('rate-category').value || 'Work Order';
+      const team = staffObj.team || 'General';
       const feedbackCategory = document.getElementById('rate-aspect').value;
-      const ticket = state.features.ticketReference.enabled
-        ? (document.getElementById('rate-ticket').value.trim() || 'N/A')
-        : 'N/A';
+      const ticket = ticketInput;
 
       const now = new Date();
       const payload = {
@@ -778,7 +737,7 @@
         month: now.toISOString().slice(0, 7),
         staffName: staffObj.name,
         team,
-        serviceCategory: team,
+        serviceCategory,
         feedbackCategory,
         ticket,
         rating: selectedRating,
@@ -799,7 +758,7 @@
       }
 
       document.getElementById('thank-you-meta').textContent =
-        `Ref: ${payload.submissionId} • ${staffObj.name} • ${team} • ${formatMYTTimestamp(now)}`;
+        `Ref: ${payload.submissionId} • ${staffObj.name} • ${serviceCategory} • ${formatMYTTimestamp(now)}`;
       document.getElementById('rating-form-card').classList.add('hidden');
       document.getElementById('thank-you-card').classList.remove('hidden');
       btn.disabled = false;
@@ -1203,6 +1162,75 @@
 
       renderTeamAdminControls();
       renderTotpQR();
+    }
+
+    function applyFeatureVisibility() {
+      const f = state.features || {};
+      const navSummary = document.getElementById('nav-summary');
+      if (navSummary) navSummary.classList.toggle('hidden', f.executiveTab && !f.executiveTab.enabled);
+
+      const clearBtn = document.getElementById('clear-summary-btn');
+      if (clearBtn) clearBtn.classList.toggle('hidden', !(f.clearReportBtn && f.clearReportBtn.enabled));
+
+      const totpWrap = document.getElementById('totp-login-wrap');
+      if (totpWrap) totpWrap.classList.toggle('hidden', !(f.require2FA && f.require2FA.enabled));
+
+      const hint = document.getElementById('sync-status-hint');
+      if (hint) {
+        if (state.execUrl && f.cloudSync?.enabled) {
+          hint.textContent = 'Connected to Google Drive bridge';
+          hint.className = 'text-center text-[11px] text-apple-green mt-3';
+        } else {
+          hint.textContent = 'Offline / Local backup mode';
+          hint.className = 'text-center text-[11px] text-apple-muted mt-3';
+        }
+      }
+      updateClarificationVisibility();
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const panel = document.getElementById(`tab-${tab}`);
+      if (panel) panel.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('bg-apple-blue', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('shadow', active);
+        btn.classList.toggle('text-apple-muted', !active);
+      });
+
+      if (tab === 'qrs') renderQRCards();
+      if (tab === 'settings') renderSettings();
+      if (tab === 'summary' && summaryUnlocked) renderSummary();
+    }
+
+    async function postToDrive(payload) {
+      if (!state.execUrl || !(state.features.cloudSync?.enabled)) return false;
+      try {
+        const params = new URLSearchParams({
+          action: 'submit',
+          submissionId: payload.submissionId || '',
+          submittedAt: payload.submittedAt || '',
+          staffName: payload.staffName || '',
+          team: payload.team || '',
+          serviceCategory: payload.serviceCategory || '',
+          feedbackCategory: payload.feedbackCategory || '',
+          ticket: payload.ticket || '',
+          rating: String(payload.rating || ''),
+          clarification: payload.clarification || '',
+          sendAlert: String(Boolean(payload.sendAlert))
+        });
+        await fetch(`${state.execUrl}?${params.toString()}`, {
+          method: 'GET',
+          mode: 'no-cors',
+          redirect: 'follow'
+        });
+        return true;
+      } catch (_) {
+        return false;
+      }
     }
 
     window.addEventListener('DOMContentLoaded', () => {

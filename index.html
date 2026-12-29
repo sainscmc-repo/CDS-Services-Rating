@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SAINS CMC Service Rating System</title>
+  <title>OSS Customer Service Feedback</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Chart.js for Executive Summary -->
@@ -101,7 +101,7 @@
           </svg>
         </div>
         <div class="truncate hidden sm:block">
-          <h1 class="text-xs sm:text-base font-semibold tracking-tight text-apple-text truncate">SAINS CMC Service Rating</h1>
+          <h1 class="text-xs sm:text-base font-semibold tracking-tight text-apple-text truncate">OSS Customer Service Feedback</h1>
           <p class="text-[10px] sm:text-[11px] text-apple-muted truncate">Sarawak Information Systems Sdn. Bhd.</p>
         </div>
       </div>
@@ -125,24 +125,35 @@
         <div class="text-center mb-4 sm:mb-6">
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-medium bg-apple-blue/15 text-apple-blue border border-apple-blue/30 mb-2.5">
             <span class="w-1.5 h-1.5 rounded-full bg-apple-green"></span>
-            Cloud and Digital Services
+            OSS Customer Service Feedback
           </span>
           <h2 class="text-xl sm:text-3xl font-bold tracking-tight">Rate Our Service</h2>
           <p class="text-xs sm:text-sm text-apple-muted mt-1">Let us know how we assisted you today.</p>
         </div>
 
-        <!-- Officer, Service Category & Ticket Reference -->
+        <!-- Officer, Service Category & Feedback Aspect -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5 sm:mb-6">
           <div>
             <label for="rate-staff" class="block text-xs font-medium text-apple-muted mb-1.5">Support Officer</label>
             <select id="rate-staff" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2.5 text-sm text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-blue"></select>
           </div>
           <div>
-            <label for="rate-category" class="block text-xs font-medium text-apple-muted mb-1.5">Service Category</label>
+            <label for="rate-category" class="block text-xs font-medium text-apple-muted mb-1.5">Team / Service</label>
             <select id="rate-category" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2.5 text-sm text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-blue">
               <option value="Network Services">Network Services</option>
               <option value="Technical Services">Technical Services</option>
               <option value="Professional Services">Professional Services</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="rate-aspect" class="block text-xs font-medium text-apple-muted mb-1.5">Feedback Category</label>
+            <select id="rate-aspect" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2.5 text-sm text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-blue">
+              <option value="1. The problem was solved in a timely manner.">1. The problem was solved in a timely manner.</option>
+              <option value="2. The problem was solved efficiently.">2. The problem was solved efficiently.</option>
+              <option value="3. The personnel present themselves professionally.">3. The personnel present themselves professionally.</option>
+              <option value="4. The personnel empathize with the problem encountered.">4. The personnel empathize with the problem encountered.</option>
+              <option value="5. The personnel are helpful and eager to assist.">5. The personnel are helpful and eager to assist.</option>
+              <option value="6. You are satisfied with our overall service." selected>6. You are satisfied with our overall service.</option>
             </select>
           </div>
           <div id="ticket-field-wrap" class="sm:col-span-2">
@@ -188,39 +199,14 @@
         </div>
         <h3 class="text-xl font-bold">Thank you for your feedback!</h3>
         <p id="thank-you-meta" class="text-xs text-apple-muted mt-2"></p>
-        <button id="rate-another-btn" class="mt-6 px-5 py-2.5 rounded-xl bg-apple-elevated hover:bg-white/15 border border-white/10 text-sm font-medium transition-all">
-          Submit Another Rating
-        </button>
+        <p class="mt-5 text-sm text-apple-text/90 leading-relaxed">
+          We sincerely appreciate you taking the time to share your experience with us. Your feedback helps us continuously improve our service.
+        </p>
+        <p class="mt-2 text-xs text-apple-muted">You may now close this page.</p>
       </div>
     </section>
 
-    <!-- ==================== TAB 2: STATIC STAFF QRs ==================== -->
-    <section id="tab-qrs" class="tab-panel hidden space-y-6">
-      <div class="glass rounded-3xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-        <div>
-          <h2 class="text-xl font-bold tracking-tight">Individual Static Staff QRs</h2>
-          <p class="text-xs sm:text-sm text-apple-muted mt-1">
-            Each QR code is <span class="text-apple-green font-medium">permanent</span> and never changes—even when ticket numbers differ every time.
-          </p>
-        </div>
-        <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
-          <div class="flex-1 sm:w-64">
-            <label for="public-base-url" class="block text-[11px] font-medium text-apple-muted mb-1">Public Hosted Base URL</label>
-            <input id="public-base-url" type="url" placeholder="https://your-host.com/index.html" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3 py-2 text-xs text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-blue" />
-          </div>
-          <div class="flex items-end">
-            <button id="add-staff-btn" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-apple-blue hover:bg-apple-blue/90 text-white text-xs font-semibold transition-all whitespace-nowrap">
-              + Add Personnel
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- QR Cards Grid -->
-      <div id="qr-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-    </section>
-
-    <!-- ==================== TAB 3: EXECUTIVE SUMMARY (ADMIN/MGMT ONLY) ==================== -->
+    <!-- ==================== TAB 3: EXECUTIVE SUMMARY (ADMIN & SUPER-ADMIN) ==================== -->
     <section id="tab-summary" class="tab-panel hidden space-y-6">
       <!-- Auth Gate -->
       <div id="summary-lock-screen" class="max-w-md mx-auto glass rounded-3xl p-8 text-center shadow-2xl">
@@ -230,26 +216,52 @@
           </svg>
         </div>
         <h2 class="text-lg font-bold">Executive Summary Access</h2>
-        <p class="text-xs text-apple-muted mt-1 mb-5">Restricted to Admin &amp; Designated Management Team.</p>
-        <input id="admin-pin-input" type="password" placeholder="Enter Admin / Management PIN" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-4 py-2.5 text-sm text-center tracking-widest focus:outline-none focus:ring-2 focus:ring-apple-indigo mb-3" />
+        <p class="text-xs text-apple-muted mt-1 mb-4">Sign in as <strong class="text-apple-text">Team Admin</strong> (own team) or <strong class="text-apple-text">Super-Admin</strong> (overall).</p>
+        <select id="login-role-select" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-4 py-2.5 text-sm text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-indigo mb-3">
+          <option value="superadmin">Super-Admin (Overall Statistics)</option>
+          <option value="admin">Team Admin (Own Team Only)</option>
+        </select>
+        <select id="login-team-select" class="hidden w-full rounded-xl bg-apple-elevated border border-white/10 px-4 py-2.5 text-sm text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-indigo mb-3"></select>
+        <input id="admin-pin-input" type="password" placeholder="Enter PIN" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-4 py-2.5 text-sm text-center tracking-widest focus:outline-none focus:ring-2 focus:ring-apple-indigo mb-3" />
         <div id="totp-login-wrap" class="hidden mb-3">
           <input id="admin-totp-input" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit Google Authenticator code" class="w-full rounded-xl bg-apple-elevated border border-apple-green/40 px-4 py-2.5 text-sm text-center font-mono tracking-[0.3em] focus:outline-none focus:ring-2 focus:ring-apple-green" />
         </div>
         <button id="unlock-summary-btn" class="w-full py-2.5 rounded-xl bg-apple-indigo hover:bg-apple-indigo/90 text-white text-sm font-semibold transition-all">
           Unlock Report
         </button>
-        <p class="text-[11px] text-apple-muted mt-3">Default demo PIN: <code class="text-apple-text">2026</code> (change in Settings / Code.gs)</p>
+        <p class="text-[11px] text-apple-muted mt-3">Default Super-Admin PIN: <code class="text-apple-text">2026</code> • Team Admin PIN: <code class="text-apple-text">2026</code></p>
       </div>
 
       <!-- Unlocked Dashboard -->
       <div id="summary-dashboard" class="hidden space-y-6">
-        <div class="glass rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="glass rounded-3xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <h2 class="text-xl font-bold tracking-tight">Executive Summary Report</h2>
-            <p id="summary-subtitle" class="text-xs text-apple-muted mt-0.5">Live statistics • December 2026</p>
+            <div class="flex items-center gap-2">
+              <h2 class="text-xl font-bold tracking-tight">Executive Summary Report</h2>
+              <span id="role-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-apple-blue/15 text-apple-blue border border-apple-blue/30">Super-Admin</span>
+            </div>
+            <p id="summary-subtitle" class="text-xs text-apple-muted mt-0.5">Live statistics</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <!-- Report Period Selector: Monthly / Quarterly / Yearly -->
+            <select id="summary-period-type" class="rounded-xl bg-apple-elevated border border-white/10 px-3 py-2 text-xs text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-blue">
+              <option value="monthly">Monthly</option>
+              <option value="quarterly">Quarterly</option>
+              <option value="yearly">Yearly</option>
+            </select>
             <input id="summary-month" type="month" value="2026-12" class="rounded-xl bg-apple-elevated border border-white/10 px-3 py-2 text-xs text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+            <select id="summary-quarter" class="hidden rounded-xl bg-apple-elevated border border-white/10 px-3 py-2 text-xs text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-blue">
+              <option value="Q1">Q1 (Jan–Mar)</option>
+              <option value="Q2">Q2 (Apr–Jun)</option>
+              <option value="Q3">Q3 (Jul–Sep)</option>
+              <option value="Q4" selected>Q4 (Oct–Dec)</option>
+            </select>
+            <select id="summary-year" class="hidden rounded-xl bg-apple-elevated border border-white/10 px-3 py-2 text-xs text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-blue">
+              <option value="2025">2025</option>
+              <option value="2026" selected>2026</option>
+              <option value="2027">2027</option>
+            </select>
+            <select id="summary-team-filter" class="rounded-xl bg-apple-elevated border border-white/10 px-3 py-2 text-xs text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-blue"></select>
             <button id="refresh-stats-btn" class="px-3 py-2 rounded-xl bg-apple-elevated hover:bg-white/15 border border-white/10 text-xs font-medium transition-all">Refresh</button>
             <button id="clear-summary-btn" class="hidden px-3 py-2 rounded-xl bg-apple-orange/20 hover:bg-apple-orange/30 text-apple-orange border border-apple-orange/30 text-xs font-semibold transition-all">Clear Report</button>
             <button id="export-csv-btn" class="px-3 py-2 rounded-xl bg-apple-green/20 hover:bg-apple-green/30 text-apple-green border border-apple-green/30 text-xs font-semibold transition-all">Export CSV</button>
@@ -313,24 +325,24 @@
     <!-- ==================== TAB 4: SETTINGS & FEATURE TOGGLES ==================== -->
     <section id="tab-settings" class="tab-panel hidden max-w-3xl mx-auto space-y-6">
       <!-- Drive Bridge Config -->
+      <!-- Team & Member Assignment (Admin / CSV Import) -->
       <div class="glass rounded-3xl p-6 space-y-4">
-        <div>
-          <h2 class="text-lg font-bold">Google Drive Bridge (`Code.gs`)</h2>
-          <p class="text-xs text-apple-muted mt-0.5">Single `/exec` Web App URL stores all ratings securely in your designated Drive.</p>
-        </div>
-        <div>
-          <label for="exec-url-input" class="block text-xs font-medium text-apple-muted mb-1.5">Master `/exec` Web App URL</label>
-          <input id="exec-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue" />
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <label for="new-pin-input" class="block text-xs font-medium text-apple-muted mb-1.5">Local Admin PIN</label>
-            <input id="new-pin-input" type="password" placeholder="Update PIN (default: 2026)" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+            <h2 class="text-lg font-bold">Team Structure &amp; Member Assignment</h2>
+            <p class="text-xs text-apple-muted mt-0.5">Upload your <code class="text-apple-text">CDS-OSS Team Structure.csv</code> to divide teams automatically, or select/deselect members per team.</p>
           </div>
-          <div class="flex items-end">
-            <button id="save-settings-btn" class="w-full py-2.5 rounded-xl bg-apple-blue hover:bg-apple-blue/90 text-white text-sm font-semibold transition-all">Save Configuration</button>
-          </div>
+          <label class="cursor-pointer px-4 py-2 rounded-xl bg-apple-blue/20 hover:bg-apple-blue/30 text-apple-blue border border-apple-blue/30 text-xs font-semibold whitespace-nowrap text-center">
+            Import CSV File
+            <input id="csv-team-upload" type="file" accept=".csv,text/csv" class="hidden" />
+          </label>
         </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="admin-manage-team" class="rounded-xl bg-apple-elevated border border-white/10 px-3 py-2 text-xs text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-blue"></select>
+          <input id="new-team-name" type="text" placeholder="Add new team name" class="flex-1 min-w-[160px] rounded-xl bg-apple-elevated border border-white/10 px-3 py-2 text-xs text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+          <button id="add-team-btn" class="px-3.5 py-2 rounded-xl bg-apple-elevated hover:bg-white/15 border border-white/10 text-xs font-medium">+ Add Team</button>
+        </div>
+        <div id="team-members-checklist" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-1"></div>
       </div>
 
       <!-- Button Toggles to Add/Remove System Functions -->
@@ -384,30 +396,32 @@
 
   <script>
     /*****************************************************************
-     * SAINS CMC SERVICE RATING SYSTEM — CORE STATE & CONFIG
+     * OSS CUSTOMER SERVICE FEEDBACK — CORE STATE & CONFIG
      *****************************************************************/
-    const STORAGE_KEY = 'sains_cmc_v2_state';
+    const STORAGE_KEY = 'oss_csf_v3_state';
     // Paste your deployed Google Apps Script /exec Web App URL between the quotes below:
     const MASTER_EXEC_URL = 'https://script.google.com/macros/s/AKfycbxv0r_7tijQYz4vA8StUxRAJwjrRr6U5hyAkQ9R0B4N0W4jODNyTjGDPh5WG5asI_lOOw/exec';
+
+    const DEFAULT_TEAMS = ['Network Services', 'Technical Services', 'Professional Services'];
     const DEFAULT_STAFF = [
-      { id: 'CMC-01', name: 'Irman Bin Zaini', role: 'Team Lead' },
-      { id: 'CMC-02', name: 'Cleveland Manggie', role: 'Support Officer' },
-      { id: 'CMC-03', name: 'Gabriel Beliang Anak John', role: 'Support Officer' },
-      { id: 'CMC-04', name: 'Gwendolyn Ria Fam', role: 'Support Officer' },
-      { id: 'CMC-05', name: 'Mohammad Helmi Bin Saadi', role: 'Support Officer' },
-      { id: 'CMC-06', name: 'Mohammad Nasharudin Bin Sabtu', role: 'Support Officer' },
-      { id: 'CMC-07', name: 'Khairulnizan Bin Kushairi', role: 'Support Officer' },
-      { id: 'CMC-08', name: 'Rizuan Bin Tapar', role: 'Support Officer' },
-      { id: 'CMC-09', name: 'Siti Nur Azizah Binti Atan', role: 'Support Officer' },
-      { id: 'CMC-10', name: 'Zuliza Binti Mahdi', role: 'Support Officer' },
-      { id: 'CMC-11', name: 'Zakri Bin Besri', role: 'Support Officer' },
-      { id: 'CMC-12', name: 'Wan Mohamad Edruce Bin Wan Abdullah', role: 'Support Officer' }
+      { name: 'Irman Bin Zaini', team: 'Network Services', role: 'Team Lead' },
+      { name: 'Cleveland Manggie', team: 'Network Services', role: 'Support Officer' },
+      { name: 'Gabriel Beliang Anak John', team: 'Network Services', role: 'Support Officer' },
+      { name: 'Gwendolyn Ria Fam', team: 'Network Services', role: 'Support Officer' },
+      { name: 'Mohammad Helmi Bin Saadi', team: 'Technical Services', role: 'Support Officer' },
+      { name: 'Mohammad Nasharudin Bin Sabtu', team: 'Technical Services', role: 'Support Officer' },
+      { name: 'Khairulnizan Bin Kushairi', team: 'Technical Services', role: 'Support Officer' },
+      { name: 'Rizuan Bin Tapar', team: 'Technical Services', role: 'Support Officer' },
+      { name: 'Siti Nur Azizah Binti Atan', team: 'Professional Services', role: 'Support Officer' },
+      { name: 'Zuliza Binti Mahdi', team: 'Professional Services', role: 'Support Officer' },
+      { name: 'Zakri Bin Besri', team: 'Professional Services', role: 'Support Officer' },
+      { name: 'Wan Mohamad Edruce Bin Wan Abdullah', team: 'Professional Services', role: 'Support Officer' }
     ];
 
     const DEFAULT_FEATURES = {
       ticketReference: { label: 'Ticket Reference Field', desc: 'Allow personnel or customers to record a ticket ID per rating.', enabled: true },
       requireClarification: { label: 'Mandatory Low-Rating Clarification', desc: 'Require a written reason for ratings 1 or 2.', enabled: true },
-      cloudSync: { label: 'Google Drive Cloud Sync', desc: 'Automatically POST submissions to Code.gs /exec endpoint.', enabled: true },
+      cloudSync: { label: 'Google Drive Cloud Sync', desc: 'Automatically send submissions to Code.gs /exec endpoint.', enabled: true },
       executiveTab: { label: 'Show Executive Summary Tab', desc: 'Toggle visibility of the Executive Summary report in navigation.', enabled: true },
       clearReportBtn: { label: 'Enable Clear Report Button', desc: 'Show a button in Executive Summary to clear local report records.', enabled: false },
       lowRatingEmail: { label: 'Low-Rating Email Alerts', desc: 'Include alert flag for ratings 1–2 sent to sainscmc@gmail.com.', enabled: true },
@@ -420,6 +434,8 @@
     let selectedRating = 0;
     let currentSessionId = generateUUID();
     let summaryUnlocked = false;
+    let currentRole = 'superadmin'; // 'superadmin' | 'admin'
+    let currentAdminTeam = '';
     let chartInstance = null;
 
     function loadState() {
@@ -429,29 +445,34 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           let savedBase = String(parsed.publicBaseUrl || '').trim();
-          if (savedBase.includes('Network-services-rating')) {
-            savedBase = fallbackUrl;
-          }
-          const savedExec = String(parsed.execUrl || '').trim();
+          if (savedBase.includes('Network-services-rating')) savedBase = fallbackUrl;
+          const staff = Array.isArray(parsed.staff) && parsed.staff.length
+            ? parsed.staff.map(s => ({ name: s.name, team: s.team || 'Network Services', role: s.role || 'Support Officer' }))
+            : [...DEFAULT_STAFF];
+          const teams = Array.isArray(parsed.teams) && parsed.teams.length ? parsed.teams : [...DEFAULT_TEAMS];
           return {
-            staff: parsed.staff?.length ? parsed.staff : [...DEFAULT_STAFF],
+            teams,
+            staff,
             records: Array.isArray(parsed.records) ? parsed.records : [],
             queue: Array.isArray(parsed.queue) ? parsed.queue : [],
             execUrl: (/^https:\/\/script\.google\.com\/.+\/exec/i.test(parsed.execUrl || '') ? parsed.execUrl : MASTER_EXEC_URL),
             publicBaseUrl: /^https?:\/\//i.test(savedBase) ? savedBase : fallbackUrl,
             adminPin: parsed.adminPin || '2026',
+            superAdminPin: parsed.superAdminPin || parsed.adminPin || '2026',
             totpSecret: parsed.totpSecret || generateBase32Secret(),
             features: { ...DEFAULT_FEATURES, ...(parsed.features || {}) }
           };
         }
       } catch (_) {}
       return {
+        teams: [...DEFAULT_TEAMS],
         staff: [...DEFAULT_STAFF],
         records: [],
         queue: [],
         execUrl: MASTER_EXEC_URL,
         publicBaseUrl: fallbackUrl,
         adminPin: '2026',
+        superAdminPin: '2026',
         totpSecret: generateBase32Secret(),
         features: JSON.parse(JSON.stringify(DEFAULT_FEATURES))
       };
@@ -645,20 +666,33 @@
     }
 
     /*****************************************************************
-     * RATE VIEW LOGIC + URL PARSING (STATIC QR SUPPORT)
+     * RATE VIEW LOGIC + URL PARSING (NAME-ONLY STATIC QR SUPPORT)
      *****************************************************************/
     function populateStaffDropdown() {
       const sel = document.getElementById('rate-staff');
-      sel.innerHTML = state.staff.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      sel.innerHTML = state.staff.map(s => `<option value="${s.name}">${s.name}</option>`).join('');
+      const catSel = document.getElementById('rate-category');
+      if (catSel) {
+        catSel.innerHTML = state.teams.map(t => `<option value="${t}">${t}</option>`).join('');
+      }
       const params = new URLSearchParams(window.location.search);
-      const staffParam = params.get('staff');
+      const staffParam = params.get('staff') || params.get('name');
       const ticketParam = params.get('ticket');
-      if (staffParam && state.staff.some(s => s.id.toUpperCase() === staffParam.toUpperCase())) {
-        sel.value = staffParam.toUpperCase();
-        const nav = document.getElementById('app-nav');
-        if (nav) nav.classList.add('hidden');
+      if (staffParam) {
+        const match = state.staff.find(s => s.name.toLowerCase() === staffParam.trim().toLowerCase());
+        if (match) {
+          sel.value = match.name;
+          if (catSel && match.team) catSel.value = match.team;
+          const nav = document.getElementById('app-nav');
+          if (nav) nav.classList.add('hidden');
+        }
       }
       if (ticketParam) document.getElementById('rate-ticket').value = ticketParam;
+
+      sel.onchange = () => {
+        const chosen = state.staff.find(s => s.name === sel.value);
+        if (chosen && chosen.team && catSel) catSel.value = chosen.team;
+      };
     }
 
     async function postToDrive(payload) {
@@ -668,9 +702,11 @@
         submissionId: payload.submissionId || '',
         submittedAt: payload.submittedAt || '',
         month: payload.month || '',
-        staffId: payload.staffId || '',
+        staffId: payload.staffName || '',
         staffName: payload.staffName || '',
-        serviceCategory: payload.serviceCategory || 'Network Services',
+        team: payload.team || '',
+        serviceCategory: payload.serviceCategory || '',
+        feedbackCategory: payload.feedbackCategory || '',
         ticket: payload.ticket || 'N/A',
         rating: String(payload.rating || ''),
         clarification: payload.clarification || '',
@@ -678,21 +714,10 @@
       });
       const url = `${state.execUrl}${state.execUrl.includes('?') ? '&' : '?'}${params.toString()}`;
       try {
-        await fetch(url, {
-          method: 'GET',
-          mode: 'no-cors',
-          redirect: 'follow',
-          cache: 'no-store'
-        });
+        await fetch(url, { method: 'GET', mode: 'no-cors', redirect: 'follow', cache: 'no-store' });
         return true;
       } catch (_) {
-        try {
-          const img = new Image();
-          img.src = url;
-          return true;
-        } catch (_) {
-          return false;
-        }
+        try { const img = new Image(); img.src = url; return true; } catch (_) { return false; }
       }
     }
 
@@ -703,9 +728,10 @@
         return showToast('Please provide a brief clarification for low ratings.', 'error');
       }
 
-      const staffId = document.getElementById('rate-staff').value;
-      const staffObj = state.staff.find(s => s.id === staffId) || { id: staffId, name: staffId };
-      const serviceCategory = document.getElementById('rate-category').value || 'Network Services';
+      const staffName = document.getElementById('rate-staff').value;
+      const staffObj = state.staff.find(s => s.name === staffName) || { name: staffName, team: 'General' };
+      const team = document.getElementById('rate-category').value || staffObj.team || 'General';
+      const feedbackCategory = document.getElementById('rate-aspect').value;
       const ticket = state.features.ticketReference.enabled
         ? (document.getElementById('rate-ticket').value.trim() || 'N/A')
         : 'N/A';
@@ -716,9 +742,10 @@
         submittedAt: now.toISOString(),
         timestampMYT: formatMYTTimestamp(now),
         month: now.toISOString().slice(0, 7),
-        staffId: staffObj.id,
         staffName: staffObj.name,
-        serviceCategory,
+        team,
+        serviceCategory: team,
+        feedbackCategory,
         ticket,
         rating: selectedRating,
         clarification,
@@ -738,7 +765,7 @@
       }
 
       document.getElementById('thank-you-meta').textContent =
-        `Ref: ${payload.submissionId} • ${staffObj.name} • ${serviceCategory} • ${formatMYTTimestamp(now)}`;
+        `Ref: ${payload.submissionId} • ${staffObj.name} • ${team} • ${formatMYTTimestamp(now)}`;
       document.getElementById('rating-form-card').classList.add('hidden');
       document.getElementById('thank-you-card').classList.remove('hidden');
       btn.disabled = false;
@@ -760,17 +787,15 @@
     }
 
     /*****************************************************************
-     * STATIC INDIVIDUAL STAFF QRs (UNCHANGING PER OFFICER)
+     * STATIC INDIVIDUAL STAFF QRs (NAMES ONLY, NO CMC-XX IDs)
      *****************************************************************/
-    function getStaticQRUrl(staffId) {
+    function getStaticQRUrl(staffName) {
       let base = (state.publicBaseUrl || 'https://sainscmc-repo.github.io/CDS-Services-Rating/').trim().split('?')[0].split('#')[0];
       if (!/^https?:\/\//i.test(base) || base.includes('Network-services-rating')) {
         base = 'https://sainscmc-repo.github.io/CDS-Services-Rating/';
       }
-      if (!base.endsWith('/') && !/\.html?$/i.test(base)) {
-        base += '/';
-      }
-      return `${base}?staff=${encodeURIComponent(staffId)}`;
+      if (!base.endsWith('/') && !/\.html?$/i.test(base)) base += '/';
+      return `${base}?staff=${encodeURIComponent(staffName)}`;
     }
 
     function renderQRCards() {
@@ -779,15 +804,16 @@
       grid.innerHTML = '';
 
       state.staff.forEach((s, idx) => {
-        const url = getStaticQRUrl(s.id);
+        const url = getStaticQRUrl(s.name);
+        const safeId = `qr-box-${idx}`;
         const card = document.createElement('div');
         card.className = 'glass rounded-3xl p-5 flex flex-col items-center text-center gap-3';
         card.innerHTML = `
           <div class="w-full flex items-center justify-between">
-            <span class="px-2.5 py-1 rounded-full bg-apple-blue/15 text-apple-blue text-[11px] font-semibold">${s.id}</span>
+            <span class="px-2.5 py-1 rounded-full bg-apple-blue/15 text-apple-blue text-[11px] font-semibold truncate max-w-[70%]">${s.team || 'General'}</span>
             <button data-remove="${idx}" class="text-apple-muted hover:text-apple-red text-xs px-2 py-1 rounded-lg transition-colors" title="Remove">Remove</button>
           </div>
-          <div class="bg-white p-3 rounded-2xl shadow-inner" id="qr-box-${s.id}"></div>
+          <div class="bg-white p-3 rounded-2xl shadow-inner" id="${safeId}"></div>
           <div class="w-full">
             <input data-name-idx="${idx}" value="${s.name}" class="w-full bg-transparent text-center font-semibold text-sm border-b border-transparent hover:border-white/20 focus:border-apple-blue focus:outline-none py-0.5" />
             <p class="text-[11px] text-apple-muted">${s.role || 'Support Officer'}</p>
@@ -795,12 +821,12 @@
           </div>
           <div class="w-full grid grid-cols-2 gap-2 pt-1">
             <button data-copy="${url}" class="py-2 rounded-xl bg-apple-elevated hover:bg-white/15 border border-white/10 text-xs font-medium">Copy Link</button>
-            <button data-download="${s.id}" class="py-2 rounded-xl bg-apple-blue/20 hover:bg-apple-blue/30 text-apple-blue border border-apple-blue/30 text-xs font-semibold">Download PNG</button>
+            <button data-download="${idx}" class="py-2 rounded-xl bg-apple-blue/20 hover:bg-apple-blue/30 text-apple-blue border border-apple-blue/30 text-xs font-semibold">Download PNG</button>
           </div>
         `;
         grid.appendChild(card);
 
-        new QRCode(document.getElementById(`qr-box-${s.id}`), {
+        new QRCode(document.getElementById(safeId), {
           text: url, width: 148, height: 148, colorDark: '#000000', colorLight: '#FFFFFF', correctLevel: QRCode.CorrectLevel.H
         });
       });
@@ -809,7 +835,7 @@
         const commitName = () => {
           const idx = Number(inp.dataset.nameIdx);
           if (!state.staff[idx]) return;
-          const nextName = inp.value.trim() || state.staff[idx].name || state.staff[idx].id;
+          const nextName = inp.value.trim() || state.staff[idx].name;
           if (state.staff[idx].name !== nextName) {
             state.staff[idx].name = nextName;
             inp.value = nextName;
@@ -820,12 +846,7 @@
         };
         inp.addEventListener('change', commitName);
         inp.addEventListener('blur', commitName);
-        inp.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            inp.blur();
-          }
-        });
+        inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
       });
       grid.querySelectorAll('[data-remove]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -849,54 +870,105 @@
       });
       grid.querySelectorAll('[data-download]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const id = btn.dataset.download;
-          const staff = state.staff.find(x => x.id === id);
-          const canvas = document.querySelector(`#qr-box-${id} canvas`);
+          const idx = Number(btn.dataset.download);
+          const staff = state.staff[idx];
+          const canvas = document.querySelector(`#qr-box-${idx} canvas`);
           if (!canvas) return showToast('QR canvas not ready.', 'error');
           const out = document.createElement('canvas');
           out.width = 480; out.height = 580;
           const ctx = out.getContext('2d');
           ctx.fillStyle = '#1C1C1E'; ctx.fillRect(0, 0, out.width, out.height);
-          ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 26px Inter, sans-serif'; ctx.textAlign = 'center';
-          ctx.fillText('SAINS Services Feedback', 240, 58);
+          ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 24px Inter, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('OSS Customer Service Feedback', 240, 56);
           ctx.fillStyle = '#8E8E93'; ctx.font = '16px Inter, sans-serif';
-          ctx.fillText(staff.name, 240, 90);
+          ctx.fillText(staff.name, 240, 88);
           ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.roundRect(90, 120, 300, 300, 24); ctx.fill();
           ctx.drawImage(canvas, 115, 145, 250, 250);
           ctx.fillStyle = '#0A84FF'; ctx.font = 'bold 15px Inter, sans-serif';
           ctx.fillText('Scan to rate our service', 240, 475);
           ctx.fillStyle = '#8E8E93'; ctx.font = '12px Inter, sans-serif';
-          ctx.fillText('Permanent Static QR • Ticket entered on form', 240, 505);
+          ctx.fillText(staff.team || 'OSS Customer Service', 240, 505);
           const a = document.createElement('a');
-          a.download = `SAINS_CMC_QR_${staff.id}.png`;
+          a.download = `OSS_Feedback_QR_${staff.name.replace(/\s+/g, '_')}.png`;
           a.href = out.toDataURL('image/png');
           a.click();
-          showToast(`Downloaded QR for ${staff.id}`, 'success');
+          showToast(`Downloaded QR for ${staff.name}`, 'success');
         });
       });
     }
 
     /*****************************************************************
-     * EXECUTIVE SUMMARY (LOCAL + LIVE GOOGLE DRIVE SYNC)
+     * EXECUTIVE SUMMARY (MONTHLY / QUARTERLY / YEARLY + TEAM ADMIN / SUPER-ADMIN)
      *****************************************************************/
+    function getFilteredPeriodRows(allRows) {
+      const pType = document.getElementById('summary-period-type').value;
+      const monthVal = document.getElementById('summary-month').value || '2026-12';
+      const qVal = document.getElementById('summary-quarter').value || 'Q4';
+      const yearVal = document.getElementById('summary-year').value || '2026';
+
+      return allRows.filter(r => {
+        const m = String(r.month || (r.submittedAt || '').slice(0, 7));
+        if (pType === 'monthly') return m.startsWith(monthVal);
+        if (pType === 'yearly') return m.startsWith(yearVal);
+        const y = m.slice(0, 4);
+        const mo = Number(m.slice(5, 7));
+        if (y !== yearVal || !mo) return false;
+        const q = mo <= 3 ? 'Q1' : mo <= 6 ? 'Q2' : mo <= 9 ? 'Q3' : 'Q4';
+        return q === qVal;
+      });
+    }
+
+    function updatePeriodInputs() {
+      const pType = document.getElementById('summary-period-type').value;
+      document.getElementById('summary-month').classList.toggle('hidden', pType !== 'monthly');
+      document.getElementById('summary-quarter').classList.toggle('hidden', pType !== 'quarterly');
+      document.getElementById('summary-year').classList.toggle('hidden', pType === 'monthly');
+    }
+
     async function renderSummary() {
-      const month = document.getElementById('summary-month').value || '2026-12';
-      let rows = state.records.filter(r => (r.month || '').startsWith(month));
+      updatePeriodInputs();
+      const teamFilterEl = document.getElementById('summary-team-filter');
+      if (currentRole === 'admin') {
+        teamFilterEl.innerHTML = `<option value="${currentAdminTeam}">${currentAdminTeam} (My Team)</option>`;
+        teamFilterEl.disabled = true;
+      } else {
+        const prev = teamFilterEl.value;
+        teamFilterEl.innerHTML = `<option value="ALL">All Teams (Overall)</option>` +
+          state.teams.map(t => `<option value="${t}">${t}</option>`).join('');
+        teamFilterEl.value = state.teams.includes(prev) ? prev : 'ALL';
+        teamFilterEl.disabled = false;
+      }
+
+      const activeTeam = currentRole === 'admin' ? currentAdminTeam : teamFilterEl.value;
+      let rows = [...state.records];
 
       if (state.execUrl && state.features.cloudSync.enabled) {
         try {
-          const res = await fetch(`${state.execUrl}?action=stats&month=${encodeURIComponent(month)}&pin=${encodeURIComponent(state.adminPin)}`);
+          const pType = document.getElementById('summary-period-type').value;
+          const periodKey = pType === 'monthly'
+            ? document.getElementById('summary-month').value
+            : document.getElementById('summary-year').value;
+          const res = await fetch(`${state.execUrl}?action=stats&period=${encodeURIComponent(pType)}&month=${encodeURIComponent(periodKey)}&pin=${encodeURIComponent(state.adminPin)}`);
           if (res.ok) {
             const json = await res.json();
-            if (json.ok && Array.isArray(json.rows)) {
-              rows = json.rows;
-              document.getElementById('summary-subtitle').textContent = `Live Drive Sync • ${month}`;
-            }
+            if (json.ok && Array.isArray(json.rows)) rows = json.rows;
           }
-        } catch (_) {
-          document.getElementById('summary-subtitle').textContent = `Local Cache View • ${month}`;
-        }
+        } catch (_) {}
       }
+
+      rows = getFilteredPeriodRows(rows);
+      if (activeTeam && activeTeam !== 'ALL') {
+        const allowedNames = new Set(state.staff.filter(s => s.team === activeTeam).map(s => s.name));
+        rows = rows.filter(r => (r.team === activeTeam) || allowedNames.has(r.staffName || r.staffId));
+      }
+
+      const pLabel = document.getElementById('summary-period-type').value === 'monthly'
+        ? document.getElementById('summary-month').value
+        : document.getElementById('summary-period-type').value === 'quarterly'
+          ? `${document.getElementById('summary-quarter').value} ${document.getElementById('summary-year').value}`
+          : document.getElementById('summary-year').value;
+      document.getElementById('role-badge').textContent = currentRole === 'superadmin' ? 'Super-Admin' : `Team Admin • ${currentAdminTeam}`;
+      document.getElementById('summary-subtitle').textContent = `${activeTeam === 'ALL' ? 'Overall All Teams' : activeTeam} • ${pLabel}`;
 
       const dist = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
       const byStaff = {};
@@ -905,16 +977,18 @@
 
       rows.forEach(r => {
         const score = Number(r.rating) || 0;
+        const name = r.staffName || r.staffId || 'Unknown';
         if (dist[score] !== undefined) dist[score]++;
         sum += score;
-        if (!byStaff[r.staffId]) byStaff[r.staffId] = { staffId: r.staffId, staffName: r.staffName || r.staffId, count: 0, total: 0 };
-        byStaff[r.staffId].count++;
-        byStaff[r.staffId].total += score;
+        if (!byStaff[name]) byStaff[name] = { name, count: 0, total: 0 };
+        byStaff[name].count++;
+        byStaff[name].total += score;
         if (score <= 2) lows.push(r);
       });
 
+      const target = document.getElementById('summary-period-type').value === 'monthly' ? 10 : document.getElementById('summary-period-type').value === 'quarterly' ? 30 : 120;
       const leaderboard = Object.values(byStaff).map(s => ({
-        ...s, avg: s.count ? (s.total / s.count) : 0, met: s.count >= 10
+        ...s, avg: s.count ? (s.total / s.count) : 0, met: s.count >= target
       })).sort((a, b) => b.count - a.count || b.avg - a.avg);
 
       document.getElementById('kpi-total').textContent = rows.length;
@@ -926,6 +1000,7 @@
         ? lows.map(l => `
             <div class="p-3 rounded-2xl bg-apple-elevated/80 border border-apple-orange/25">
               <div class="flex justify-between font-semibold"><span>${l.staffName || l.staffId}</span><span class="text-apple-red">${l.rating}/5</span></div>
+              <p class="text-[10px] text-apple-blue mt-0.5">${l.feedbackCategory || ''}</p>
               <p class="text-apple-text/90 mt-1">${l.clarification || 'No clarification provided.'}</p>
               <p class="text-[10px] text-apple-muted mt-1">Ticket: ${l.ticket || 'N/A'} • ${formatMYTTimestamp(l.submittedAt)}</p>
             </div>`).join('')
@@ -933,10 +1008,10 @@
 
       document.getElementById('leaderboard-body').innerHTML = leaderboard.length
         ? leaderboard.map(s => {
-            const pct = Math.min(100, Math.round((s.count / 10) * 100));
+            const pct = Math.min(100, Math.round((s.count / target) * 100));
             return `
               <tr>
-                <td class="py-3 font-medium">${s.staffName}</td>
+                <td class="py-3 font-medium">${s.name}</td>
                 <td class="py-3">${s.count}</td>
                 <td class="py-3 font-semibold text-apple-yellow">${s.avg.toFixed(2)}</td>
                 <td class="py-3 w-48">
@@ -949,7 +1024,7 @@
                 </td>
               </tr>`;
           }).join('')
-        : `<tr><td colspan="5" class="py-8 text-center text-apple-muted">No submissions recorded for ${month}.</td></tr>`;
+        : `<tr><td colspan="5" class="py-8 text-center text-apple-muted">No submissions recorded for ${pLabel}.</td></tr>`;
 
       const ctx = document.getElementById('distributionChart').getContext('2d');
       if (chartInstance) chartInstance.destroy();
@@ -977,17 +1052,90 @@
     }
 
     function exportCSV() {
-      const headers = ['Submission ID', 'Timestamp (DD/MM/YYYY HH:MM:SS)', 'Month', 'Staff ID', 'Staff Name', 'Service Category', 'Ticket', 'Rating', 'Clarification'];
+      const headers = ['Submission ID', 'Timestamp (DD/MM/YYYY HH:MM:SS)', 'Month', 'Officer Name', 'Team', 'Feedback Category', 'Ticket', 'Rating', 'Clarification'];
       const lines = [headers.join(',')];
       state.records.forEach(r => {
-        lines.push([r.submissionId, formatMYTTimestamp(r.submittedAt), r.month, r.staffId, `"${(r.staffName || '').replace(/"/g, '""')}"`, `"${(r.serviceCategory || 'N/A').replace(/"/g, '""')}"`, r.ticket, r.rating, `"${(r.clarification || '').replace(/"/g, '""')}"`].join(','));
+        lines.push([
+          r.submissionId, formatMYTTimestamp(r.submittedAt), r.month,
+          `"${(r.staffName || '').replace(/"/g, '""')}"`,
+          `"${(r.team || r.serviceCategory || '').replace(/"/g, '""')}"`,
+          `"${(r.feedbackCategory || '').replace(/"/g, '""')}"`,
+          r.ticket, r.rating, `"${(r.clarification || '').replace(/"/g, '""')}"`
+        ].join(','));
       });
       const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `SAINS_CMC_Report_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `OSS_Customer_Service_Feedback_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
       showToast('CSV report exported.', 'success');
+    }
+
+    /*****************************************************************
+     * TEAM MANAGEMENT & CSV IMPORTER (ADMIN FUNCTION)
+     *****************************************************************/
+    function renderTeamAdminControls() {
+      const sel = document.getElementById('admin-manage-team');
+      const loginTeamSel = document.getElementById('login-team-select');
+      if (loginTeamSel) loginTeamSel.innerHTML = state.teams.map(t => `<option value="${t}">${t}</option>`).join('');
+      if (!sel) return;
+      const current = state.teams.includes(sel.value) ? sel.value : (state.teams[0] || 'General');
+      sel.innerHTML = state.teams.map(t => `<option value="${t}">${t}</option>`).join('');
+      sel.value = current;
+
+      const list = document.getElementById('team-members-checklist');
+      list.innerHTML = state.staff.map((s, idx) => {
+        const checked = s.team === current;
+        return `
+          <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-apple-elevated/70 border border-white/10 text-xs cursor-pointer hover:border-apple-blue/50">
+            <span class="flex items-center gap-2 truncate">
+              <input type="checkbox" data-member-idx="${idx}" ${checked ? 'checked' : ''} class="accent-apple-blue w-4 h-4 rounded" />
+              <span class="truncate">${s.name}</span>
+            </span>
+            <span class="text-[10px] text-apple-muted shrink-0">${s.team || 'Unassigned'}</span>
+          </label>`;
+      }).join('');
+
+      list.querySelectorAll('[data-member-idx]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const idx = Number(cb.dataset.memberIdx);
+          state.staff[idx].team = cb.checked ? current : 'Unassigned';
+          saveState();
+          populateStaffDropdown();
+          renderTeamAdminControls();
+          showToast(`${state.staff[idx].name} ${cb.checked ? `assigned to ${current}` : 'removed from team'}.`);
+        });
+      });
+    }
+
+    function importTeamsFromCSV(text) {
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (lines.length < 2) return showToast('CSV file appears empty.', 'error');
+      const header = lines[0].toLowerCase().split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+      const nameIdx = header.findIndex(h => h.includes('name') || h.includes('officer') || h.includes('staff') || h.includes('member'));
+      const teamIdx = header.findIndex(h => h.includes('team') || h.includes('unit') || h.includes('group') || h.includes('department'));
+      const roleIdx = header.findIndex(h => h.includes('role') || h.includes('position'));
+      if (nameIdx === -1) return showToast('CSV must contain a Name column.', 'error');
+
+      const importedStaff = [];
+      const teamSet = new Set();
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(',').map(c => c.trim().replace(/^"|"$/g, ''));
+        const name = cols[nameIdx];
+        if (!name) continue;
+        const team = (teamIdx !== -1 && cols[teamIdx]) ? cols[teamIdx] : 'General';
+        const role = (roleIdx !== -1 && cols[roleIdx]) ? cols[roleIdx] : 'Support Officer';
+        teamSet.add(team);
+        importedStaff.push({ name, team, role });
+      }
+      if (!importedStaff.length) return showToast('No valid rows found in CSV.', 'error');
+      state.staff = importedStaff;
+      state.teams = Array.from(teamSet);
+      saveState();
+      populateStaffDropdown();
+      renderTeamAdminControls();
+      renderQRCards();
+      showToast(`Imported ${importedStaff.length} staff across ${state.teams.length} team(s)!`, 'success');
     }
 
     /*****************************************************************
@@ -1019,6 +1167,7 @@
         });
       });
 
+      renderTeamAdminControls();
       renderTotpQR();
     }
 
@@ -1035,12 +1184,43 @@
       });
 
       populateStaffDropdown();
+      renderTeamAdminControls();
       renderEmojis();
       applyFeatureVisibility();
       switchTab('rate');
 
       document.getElementById('submit-rating-btn').addEventListener('click', handleSubmitRating);
-      document.getElementById('rate-another-btn').addEventListener('click', resetRatingForm);
+
+      document.getElementById('login-role-select').addEventListener('change', (e) => {
+        document.getElementById('login-team-select').classList.toggle('hidden', e.target.value !== 'admin');
+      });
+
+      document.getElementById('admin-manage-team').addEventListener('change', renderTeamAdminControls);
+
+      document.getElementById('add-team-btn').addEventListener('click', () => {
+        const name = document.getElementById('new-team-name').value.trim();
+        if (!name) return showToast('Enter a team name.', 'error');
+        if (!state.teams.includes(name)) state.teams.push(name);
+        document.getElementById('new-team-name').value = '';
+        saveState();
+        populateStaffDropdown();
+        renderTeamAdminControls();
+        showToast(`Team "${name}" added.`, 'success');
+      });
+
+      document.getElementById('csv-team-upload').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => importTeamsFromCSV(String(reader.result || ''));
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('summary-period-type').addEventListener('change', renderSummary);
+      document.getElementById('summary-quarter').addEventListener('change', renderSummary);
+      document.getElementById('summary-year').addEventListener('change', renderSummary);
+      document.getElementById('summary-team-filter').addEventListener('change', renderSummary);
 
       document.getElementById('public-base-url').addEventListener('change', (e) => {
         state.publicBaseUrl = e.target.value.trim();
@@ -1050,14 +1230,19 @@
       });
 
       document.getElementById('unlock-summary-btn').addEventListener('click', async () => {
-        if (document.getElementById('admin-pin-input').value !== state.adminPin) {
-          return showToast('Invalid Admin / Management PIN.', 'error');
+        const role = document.getElementById('login-role-select').value;
+        const pin = document.getElementById('admin-pin-input').value;
+        const expectedPin = role === 'superadmin' ? (state.superAdminPin || state.adminPin) : state.adminPin;
+        if (pin !== expectedPin) {
+          return showToast('Invalid PIN.', 'error');
         }
         if (state.features.require2FA?.enabled) {
           const code = document.getElementById('admin-totp-input').value.trim();
           const valid = await verifyTOTP(state.totpSecret, code);
           if (!valid) return showToast('Invalid 6-digit Google Authenticator code.', 'error');
         }
+        currentRole = role;
+        currentAdminTeam = role === 'admin' ? document.getElementById('login-team-select').value : '';
         summaryUnlocked = true;
         document.getElementById('admin-totp-input').value = '';
         document.getElementById('summary-lock-screen').classList.add('hidden');
@@ -1078,18 +1263,13 @@
       });
 
       document.getElementById('add-staff-btn').addEventListener('click', () => {
-        const nextNum = String(state.staff.length + 1).padStart(2, '0');
-        const newId = `CMC-${nextNum}`;
-        state.staff.push({ id: newId, name: 'New Officer', role: 'Support Officer' });
+        state.staff.push({ name: 'New Officer', team: state.teams[0] || 'General', role: 'Support Officer' });
         saveState();
         populateStaffDropdown();
         renderQRCards();
         const inputs = document.querySelectorAll('[data-name-idx]');
         const lastInput = inputs[inputs.length - 1];
-        if (lastInput) {
-          lastInput.focus();
-          lastInput.select();
-        }
+        if (lastInput) { lastInput.focus(); lastInput.select(); }
         showToast('Added new officer — type their name and press Enter!', 'success');
       });
 

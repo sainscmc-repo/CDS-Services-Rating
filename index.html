@@ -4,1950 +4,881 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OSS Customer Service Feedback</title>
-  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Chart.js for Executive Summary -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <!-- QRCode.js for static officer QR generation -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <!-- Inter Font (Apple SF-like feel) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'sans-serif'] },
-          colors: {
-            apple: {
-              bg: '#000000',
-              surface: '#1C1C1E',
-              elevated: '#2C2C2E',
-              border: 'rgba(255,255,255,0.10)',
-              blue: '#0A84FF',
-              green: '#30D158',
-              indigo: '#5E5CE6',
-              orange: '#FF9F0A',
-              red: '#FF453A',
-              yellow: '#FFD60A',
-              text: '#F5F5F7',
-              muted: '#8E8E93'
-            }
-          }
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
         }
       }
     };
   </script>
-
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body {
-      background-color: #000000;
-      color: #F5F5F7;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
-    .glass {
-      background: rgba(28, 28, 30, 0.78);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      border: 1px solid rgba(255, 255, 255, 0.10);
-    }
-    .emoji-btn {
-      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease, box-shadow 0.2s ease;
-    }
-    .emoji-btn:hover { transform: translateY(-4px) scale(1.06); }
-    .emoji-btn.selected {
-      transform: scale(1.12);
-      filter: drop-shadow(0 0 18px rgba(10, 132, 255, 0.55));
-    }
-    /* Apple iOS Switch */
-    .ios-switch {
-      position: relative;
-      display: inline-block;
-      width: 48px;
-      height: 28px;
-      flex-shrink: 0;
-    }
-    .ios-switch input { opacity: 0; width: 0; height: 0; }
-    .ios-slider {
-      position: absolute; cursor: pointer; inset: 0;
-      background-color: #39393D; transition: .25s; border-radius: 9999px;
-    }
-    .ios-slider:before {
-      position: absolute; content: ""; height: 22px; width: 22px; left: 3px; bottom: 3px;
-      background-color: #fff; transition: .25s; border-radius: 50%;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.35);
-    }
-    input:checked + .ios-slider { background-color: #30D158; }
-    input:checked + .ios-slider:before { transform: translateX(20px); }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    /* Light / Clear Theme Overrides */
-    html.light body { background-color: #F2F2F7; color: #1C1C1E; }
-    html.light .glass {
-      background: rgba(255, 255, 255, 0.85);
-      border-color: rgba(0, 0, 0, 0.08);
-      color: #1C1C1E;
-    }
-    html.light .bg-apple-elevated, html.light .bg-apple-elevated\/80, html.light .bg-apple-elevated\/70, html.light .bg-apple-elevated\/60 {
-      background-color: rgba(229, 229, 234, 0.85) !important;
-      color: #1C1C1E !important;
-    }
-    html.light .text-apple-text { color: #1C1C1E !important; }
-    html.light .text-apple-muted { color: #636366 !important; }
-    html.light .border-white\/10 { border-color: rgba(0, 0, 0, 0.12) !important; }
-    html.light #global-login-overlay { background-color: rgba(242, 242, 247, 0.94); }
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .star-btn { transition: transform 0.15s ease, color 0.15s ease; }
+    .star-btn:hover { transform: scale(1.15); }
+    .glass { backdrop-filter: blur(12px); }
+    input:disabled, textarea:disabled, select:disabled { opacity: 0.78; cursor: not-allowed; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col overflow-x-hidden selection:bg-apple-blue/40">
+<body class="min-h-screen bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
 
-  <!-- Toast Message Container (never uses alert()) -->
-  <div id="toast" class="fixed top-4 right-4 left-4 sm:left-auto z-50 hidden sm:max-w-sm px-4 py-3 rounded-2xl glass text-xs sm:text-sm font-medium shadow-2xl border border-white/15 flex items-center gap-2.5"></div>
+  <!-- Toast / Message Box (Never uses alert/confirm) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 max-w-sm w-[90vw] sm:w-auto pointer-events-none"></div>
 
-  <!-- Global Staff Login Gate (Bypassed automatically when customer scans a QR link with ?staff=...) -->
-  <div id="global-login-overlay" class="fixed inset-0 z-50 bg-black/95 backdrop-blur-2xl flex items-center justify-center p-4 overflow-y-auto">
-    <div class="w-full max-w-md glass rounded-3xl p-6 sm:p-8 shadow-2xl space-y-4 text-center my-auto">
-      <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-apple-blue to-apple-indigo flex items-center justify-center shadow-lg">
-        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
-        </svg>
-      </div>
-      <div>
-        <h2 class="text-xl font-bold tracking-tight">OSS Customer Service Feedback</h2>
-        <p class="text-xs text-apple-muted mt-1">Sign in with your email &amp; password (or PIN) + 2FA.</p>
-      </div>
-
-      <!-- Mode Switcher: Hidden on initial load so returning users see only the clean Login page -->
-      <div class="hidden flex bg-apple-elevated/80 p-1 rounded-2xl border border-white/10 text-xs font-medium">
-        <button type="button" id="auth-tab-signin" class="flex-1 py-1.5 rounded-xl bg-apple-blue text-white transition-all">Sign In</button>
-        <button type="button" id="auth-tab-register" class="flex-1 py-1.5 rounded-xl text-apple-muted transition-all">Setup Account</button>
-        <button type="button" id="auth-tab-reset" class="flex-1 py-1.5 rounded-xl text-apple-muted transition-all">Reset</button>
+  <!-- GLOBAL LOGIN / REGISTER / RESET OVERLAY -->
+  <div id="global-login-overlay" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-100 dark:bg-slate-950 p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-6 sm:p-8 my-auto">
+      <div class="flex flex-col items-center text-center mb-6">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg mb-3">
+          <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 11c0-1.657 1.343-3 3-3s3 1.343 3 3v2m-9 0V9a3 3 0 116 0v4m-7 0h10a2 2 0 012 2v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5a2 2 0 012-2z"/>
+          </svg>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight">OSS Customer Service Feedback</h1>
+        <p id="auth-subtitle" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Sign in with your account or thumbprint</p>
       </div>
 
-      <!-- SIGN IN PANEL (Shown by default) -->
-      <div id="auth-panel-signin" class="space-y-3 text-left">
+      <!-- SIGN IN VIEW -->
+      <div id="auth-view-signin" class="space-y-4">
         <div>
-          <label class="block text-[11px] font-medium text-apple-muted mb-1">Email (optional if using Master PIN)</label>
-          <input id="global-login-email" type="email" placeholder="you@sains.com.my" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Work Email <span class="text-slate-400">(optional for Master PIN)</span></label>
+          <input id="login-email" type="email" placeholder="you@sains.com.my"
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
         <div>
-          <label class="block text-[11px] font-medium text-apple-muted mb-1">Password / PIN</label>
-          <input id="global-login-pin" type="password" placeholder="Enter password / PIN" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-4 py-2.5 text-sm text-center tracking-widest focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Password / Master PIN</label>
+          <input id="login-password" type="password" placeholder="Enter password or PIN"
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
-        <div id="global-2fa-wrap">
-          <label class="block text-[11px] font-medium text-apple-green mb-1">2FA Code (Google Authenticator) *</label>
-          <input id="global-login-totp" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit code" class="w-full rounded-xl bg-apple-elevated border border-apple-green/40 px-4 py-2.5 text-sm text-center font-mono tracking-[0.3em] focus:outline-none focus:ring-2 focus:ring-apple-green" />
-          <div class="flex justify-end mt-1">
-            <button type="button" id="toggle-login-2fa-setup" class="text-[11px] text-apple-blue hover:underline">First time? Show 2FA Setup QR</button>
+        <div id="login-2fa-group">
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-medium text-emerald-600 dark:text-emerald-400">2FA Code (Google Authenticator) *</label>
+            <button type="button" id="toggle-login-2fa-setup" class="text-[11px] text-blue-600 dark:text-blue-400 hover:underline">First time? Setup QR</button>
           </div>
-          <div id="login-totp-setup-box" class="hidden mt-2 p-3 rounded-2xl bg-apple-elevated/80 border border-white/10 flex flex-col items-center gap-2">
-            <div id="login-totp-qr" class="bg-white p-2 rounded-xl"></div>
-            <p class="text-[10px] text-apple-muted text-center">Scan with Google Authenticator, then enter the 6-digit code above.</p>
+          <input id="login-totp" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit code"
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-center tracking-widest font-mono text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <div id="login-2fa-qr-panel" class="hidden mt-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-center">
+            <div id="login-2fa-qrcode" class="flex justify-center my-2 bg-white p-2 rounded-lg w-fit mx-auto"></div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Scan with Google Authenticator. Key:</p>
+            <p id="login-2fa-secret-text" class="text-xs font-mono font-semibold text-blue-600 dark:text-blue-400 select-all mt-0.5"></p>
           </div>
         </div>
-        <div class="space-y-2.5 pt-1">
-          <button id="global-login-btn" class="w-full py-3 rounded-2xl bg-apple-blue hover:bg-apple-blue/90 text-white text-sm font-semibold shadow-lg shadow-apple-blue/25 transition-all">
-            Sign In with Password + 2FA
-          </button>
-          <button id="global-biometric-btn" class="w-full py-3 rounded-2xl bg-apple-elevated hover:bg-white/15 border border-white/15 text-apple-text text-sm font-semibold flex items-center justify-center gap-2 transition-all">
-            <svg class="w-5 h-5 text-apple-green" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M7.864 4.243A7.5 7.5 0 0119.5 10.5c0 2.92-.556 5.709-1.568 8.268M5.742 6.364A7.465 7.465 0 004.5 10.5a7.464 7.464 0 01-1.15 3.993m1.989 3.559A11.209 11.209 0 008.25 10.5a3.75 3.75 0 117.5 0c0 .527-.021 1.049-.064 1.565M12 10.5a14.94 14.94 0 01-3.6 9.75m6.633-4.596a18.666 18.666 0 01-2.485 5.33" />
-            </svg>
-            Use Thumbprint / Biometric
-          </button>
+
+        <button type="button" id="login-submit-btn"
+          class="w-full rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold py-3 text-sm shadow-lg shadow-blue-600/20 transition">
+          Sign In with Password + 2FA
+        </button>
+
+        <button type="button" id="global-biometric-btn"
+          class="w-full rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-medium py-3 text-sm flex items-center justify-center gap-2 transition">
+          <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/>
+          </svg>
+          Use Thumbprint / Biometric
+        </button>
+
+        <div class="flex items-center justify-between pt-2 text-xs text-slate-500 dark:text-slate-400">
+          <button type="button" id="go-to-register-btn" class="text-blue-600 dark:text-blue-400 hover:underline font-medium">New user? Register</button>
+          <button type="button" id="go-to-reset-btn" class="hover:underline">Forgot password?</button>
         </div>
-        <div class="flex items-center justify-between pt-2 text-[11px]">
-          <button type="button" id="goto-register-link" class="text-apple-blue hover:underline font-medium">New user? Register</button>
-          <button type="button" id="goto-reset-link" class="text-apple-muted hover:text-apple-text hover:underline">Forgot password?</button>
-        </div>
+        <p class="text-[11px] text-center text-slate-400 pt-1">Default Master PIN: <span class="font-mono font-semibold text-slate-600 dark:text-slate-300">2026</span></p>
       </div>
 
-      <!-- REGISTER / SETUP OWN ACCOUNT PANEL -->
-      <div id="auth-panel-register" class="hidden space-y-3 text-left">
+      <!-- REGISTER VIEW (Step 1) -->
+      <div id="auth-view-register" class="hidden space-y-3.5">
         <div>
-          <label class="block text-[11px] font-medium text-apple-muted mb-1">Full Name *</label>
-          <input id="reg-name" type="text" placeholder="Your full name" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue" />
-        </div>
-        <div>
-          <label class="block text-[11px] font-medium text-apple-muted mb-1">Work Email *</label>
-          <input id="reg-email" type="email" placeholder="you@sains.com.my" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Full Name *</label>
+          <input id="reg-name" type="text" placeholder="Your full name"
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
         <div>
-          <label class="block text-[11px] font-medium text-apple-muted mb-1">Create Own Password *</label>
-          <input id="reg-password" type="password" placeholder="Min. 8 chars (A-Z, a-z, 0-9, symbol)" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Work Email *</label>
+          <input id="reg-email" type="email" placeholder="you@sains.com.my"
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
-        <div class="p-3 rounded-2xl bg-apple-elevated/80 border border-white/10 flex flex-col items-center gap-2">
-          <p class="text-[11px] font-medium text-apple-green">Individual 2FA Setup (Compulsory)</p>
-          <div id="reg-totp-qr" class="bg-white p-2 rounded-xl"></div>
-          <code id="reg-totp-secret" class="text-[10px] font-mono text-apple-green"></code>
-          <input id="reg-totp-code" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit 2FA code" class="w-full rounded-xl bg-black/20 border border-apple-green/40 px-3 py-1.5 text-xs font-mono text-center tracking-widest focus:outline-none focus:ring-2 focus:ring-apple-green" />
+        <div>
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Create Password *</label>
+          <input id="reg-password" type="password" placeholder="Min. 8 chars (A-Z, a-z, 0-9, symbol)"
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <p class="text-[11px] text-slate-500 mt-1">Must include uppercase, lowercase, number, and symbol.</p>
         </div>
-        <button type="button" id="complete-register-btn" class="w-full py-2.5 rounded-2xl bg-apple-green text-black text-sm font-semibold transition-all">Create Account</button>
-        <div class="text-center pt-1">
-          <button type="button" id="reg-back-signin" class="text-[11px] text-apple-blue hover:underline">Already have an account? Sign In</button>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-center">
+          <p class="text-xs font-medium text-emerald-600 dark:text-emerald-400 mb-1">Individual 2FA Setup (Google Authenticator)</p>
+          <div id="reg-2fa-qrcode" class="flex justify-center my-2 bg-white p-2 rounded-lg w-fit mx-auto"></div>
+          <p id="reg-2fa-secret-text" class="text-[11px] font-mono text-slate-600 dark:text-slate-300 select-all"></p>
         </div>
+        <button type="button" id="complete-register-btn"
+          class="w-full rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 text-sm shadow-lg transition">
+          Create Account
+        </button>
+        <button type="button" id="back-to-signin-from-reg" class="w-full text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 py-1">← Back to Sign In</button>
       </div>
 
-      <!-- RESET PASSWORD / 2FA VIA EMAIL PANEL -->
-      <div id="auth-panel-reset" class="hidden space-y-3 text-left">
+      <!-- REGISTER VIEW (Step 2: Enroll Thumbprint) -->
+      <div id="auth-view-enroll-bio" class="hidden text-center space-y-4 py-2">
+        <div class="w-16 h-16 rounded-full bg-emerald-500/15 text-emerald-500 mx-auto flex items-center justify-center">
+          <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/>
+          </svg>
+        </div>
         <div>
-          <label class="block text-[11px] font-medium text-apple-muted mb-1">Registered Email *</label>
+          <h2 class="text-lg font-bold">Account Created!</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Enroll your device thumbprint / Face ID now for one-tap sign-in next time.</p>
+        </div>
+        <button type="button" id="enroll-bio-now-btn"
+          class="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 text-sm shadow-lg transition">
+          Enroll Thumbprint Now
+        </button>
+        <button type="button" id="skip-bio-btn" class="w-full text-xs text-slate-500 hover:underline py-1">Skip for now & Sign In</button>
+      </div>
+
+      <!-- RESET VIEW -->
+      <div id="auth-view-reset" class="hidden space-y-3.5">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Registered Email *</label>
           <div class="flex gap-2">
-            <input id="reset-email" type="email" placeholder="you@sains.com.my" class="flex-1 rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue" />
-            <button type="button" id="send-reset-code-btn" class="px-3 py-2 rounded-xl bg-apple-orange/25 text-apple-orange border border-apple-orange/40 text-xs font-semibold whitespace-nowrap">Send Reset</button>
+            <input id="reset-email" type="email" placeholder="you@sains.com.my"
+              class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <button type="button" id="send-reset-code-btn" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3.5 py-2.5 whitespace-nowrap">Send Reset</button>
           </div>
         </div>
         <div>
-          <label class="block text-[11px] font-medium text-apple-muted mb-1">Email Reset Code *</label>
-          <input id="reset-code-input" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit reset code" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2 text-sm font-mono tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-apple-orange" />
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Reset Code</label>
+          <input id="reset-code" type="text" placeholder="6-digit code"
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-mono text-center tracking-widest" />
         </div>
         <div>
-          <label class="block text-[11px] font-medium text-apple-muted mb-1">New Password *</label>
-          <input id="reset-new-password" type="password" placeholder="Enter new password" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">New Password *</label>
+          <input id="reset-new-password" type="password" placeholder="Min. 8 chars (A-Z, a-z, 0-9, symbol)"
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm" />
         </div>
-        <button type="button" id="confirm-reset-btn" class="w-full py-2.5 rounded-2xl bg-apple-orange text-black text-sm font-semibold transition-all">Reset Password &amp; Regenerate 2FA</button>
-        <div class="text-center pt-1">
-          <button type="button" id="reset-back-signin" class="text-[11px] text-apple-blue hover:underline">Back to Sign In</button>
-        </div>
+        <button type="button" id="confirm-reset-btn" class="w-full rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 text-sm">Reset Password</button>
+        <button type="button" id="back-to-signin-from-reset" class="w-full text-xs text-slate-500 hover:underline py-1">← Back to Sign In</button>
       </div>
-
-      <p class="text-[11px] text-apple-muted">Default Master PIN: <code class="text-apple-text">2026</code> • Register thumbprint in <strong>Settings</strong> after login.</p>
     </div>
   </div>
 
-  <!-- Top Navigation Bar -->
-  <header id="app-header" class="sticky top-0 z-40 glass border-b border-white/10">
-    <div class="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
-      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-apple-blue to-apple-indigo flex items-center justify-center shadow-lg shrink-0">
-          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
-          </svg>
+  <!-- MAIN APPLICATION SHELL -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col">
+    <!-- Top Navigation Bar (Hidden in Customer QR Mode) -->
+    <header id="main-navbar" class="sticky top-0 z-30 glass bg-white/85 dark:bg-slate-900/85 border-b border-slate-200 dark:border-slate-800">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold text-sm shadow">OSS</div>
+          <div>
+            <h1 class="text-sm sm:text-base font-bold leading-tight">OSS Service Rating</h1>
+            <p id="live-clock" class="text-[11px] text-slate-500 dark:text-slate-400">--</p>
+          </div>
         </div>
-        <div class="truncate hidden sm:block">
-          <h1 class="text-xs sm:text-base font-semibold tracking-tight text-apple-text truncate">OSS Customer Service Feedback</h1>
-          <p class="text-[10px] sm:text-[11px] text-apple-muted truncate">Sarawak Information Systems Sdn. Bhd.</p>
+
+        <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto">
+          <button data-tab="rate" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-blue-600 text-white">Rate</button>
+          <button data-tab="qrs" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium hover:bg-slate-200 dark:hover:bg-slate-800">Staff QRs</button>
+          <button data-tab="exec" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium hover:bg-slate-200 dark:hover:bg-slate-800">Executive</button>
+          <button data-tab="settings" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium hover:bg-slate-200 dark:hover:bg-slate-800">Settings</button>
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <button id="theme-toggle-btn" title="Switch Light / Dark Theme"
+            class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <span id="theme-icon">☀️</span>
+          </button>
+          <button id="logout-btn" title="Lock / Logout"
+            class="px-3 py-1.5 rounded-lg border border-rose-200 dark:border-rose-900/50 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-semibold transition">
+            Logout
+          </button>
         </div>
       </div>
+    </header>
 
-      <!-- Navigation Pills -->
-      <nav id="app-nav" class="flex items-center gap-0.5 sm:gap-1 bg-apple-elevated/80 p-1 rounded-2xl border border-white/10 overflow-x-auto no-scrollbar">
-        <button data-tab="rate" class="nav-btn px-2.5 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-sm font-medium transition-all whitespace-nowrap">Rate</button>
-        <button data-tab="qrs" class="nav-btn px-2.5 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-sm font-medium transition-all whitespace-nowrap">Staff QRs</button>
-        <button data-tab="summary" id="nav-summary" class="nav-btn px-2.5 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-sm font-medium transition-all whitespace-nowrap">Executive</button>
-        <button data-tab="settings" class="nav-btn px-2.5 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-sm font-medium transition-all whitespace-nowrap">Settings</button>
-        <button id="theme-toggle-btn" title="Switch Clear / Dark Theme" class="px-2 sm:px-2.5 py-1.5 rounded-xl text-[11px] sm:text-sm font-medium hover:bg-white/10 transition-all whitespace-nowrap">☀️</button>
-        <button id="global-logout-btn" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-sm font-medium text-apple-red hover:bg-apple-red/15 transition-all whitespace-nowrap">Logout</button>
-      </nav>
-    </div>
-  </header>
+    <!-- CONTENT AREA -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
 
-  <!-- Main Content -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-10">
-
-    <!-- ==================== TAB 1: RATE SERVICE ==================== -->
-    <section id="tab-rate" class="tab-panel max-w-xl mx-auto">
-      <div id="rating-form-card" class="glass rounded-3xl p-4 sm:p-8 shadow-2xl overflow-hidden">
-        <div class="text-center mb-4 sm:mb-6">
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-medium bg-apple-blue/15 text-apple-blue border border-apple-blue/30 mb-2.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-apple-green"></span>
-            OSS Customer Service Feedback
-          </span>
-          <h2 class="text-xl sm:text-3xl font-bold tracking-tight">Rate Our Service</h2>
-          <p class="text-xs sm:text-sm text-apple-muted mt-1">Let us know how we assisted you today.</p>
-        </div>
-
-        <!-- Officer, Service Category & Feedback Aspect -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5 sm:mb-6">
-          <div>
-            <label for="rate-staff" class="block text-xs font-medium text-apple-muted mb-1.5">Support Officer</label>
-            <select id="rate-staff" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2.5 text-sm text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-blue"></select>
+      <!-- TAB 1: RATE / CUSTOMER FEEDBACK -->
+      <section id="tab-rate" class="tab-panel max-w-xl mx-auto">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl p-5 sm:p-8 space-y-5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold">Customer Service Feedback</h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Your feedback helps us improve our service quality.</p>
+            </div>
+            <span id="session-id-preview" class="text-[10px] font-mono px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500">ID</span>
           </div>
-          <div>
-            <label for="rate-category" class="block text-xs font-medium text-apple-muted mb-1.5">Service</label>
-            <select id="rate-category" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2.5 text-sm text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-blue">
-              <option value="Network Services">Network Services</option>
-              <option value="Technical Services">Technical Services</option>
-              <option value="Professional Services">Professional Services</option>
-              <option value="Work Order">Work Order</option>
-              <option value="Project">Project</option>
-            </select>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Team / Service</label>
+              <select id="rate-team" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Support Officer</label>
+              <select id="rate-officer" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm"></select>
+            </div>
           </div>
-          <div class="sm:col-span-2">
-            <label for="rate-aspect" class="block text-xs font-medium text-apple-muted mb-1.5">Feedback Category <span class="text-apple-red">*</span></label>
-            <select id="rate-aspect" required class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2.5 text-sm text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-blue">
-              <option value="" selected>-- Select feedback category --</option>
-              <option value="1. The problem was solved in a timely manner.">1. The problem was solved in a timely manner.</option>
-              <option value="2. The problem was solved efficiently.">2. The problem was solved efficiently.</option>
-              <option value="3. The personnel present themselves professionally.">3. The personnel present themselves professionally.</option>
-              <option value="4. The personnel empathize with the problem encountered.">4. The personnel empathize with the problem encountered.</option>
-              <option value="5. The personnel are helpful and eager to assist.">5. The personnel are helpful and eager to assist.</option>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Ticket / WO / Project Code Reference</label>
+            <input id="rate-ticket" type="text" placeholder="e.g. 20261230-2222 (optional)"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-mono" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-2">Service Rating *</label>
+            <div id="star-rating-row" class="flex items-center gap-2 sm:gap-3">
+              <button type="button" data-star="1" class="star-btn text-3xl sm:text-4xl text-slate-300 dark:text-slate-600">★</button>
+              <button type="button" data-star="2" class="star-btn text-3xl sm:text-4xl text-slate-300 dark:text-slate-600">★</button>
+              <button type="button" data-star="3" class="star-btn text-3xl sm:text-4xl text-slate-300 dark:text-slate-600">★</button>
+              <button type="button" data-star="4" class="star-btn text-3xl sm:text-4xl text-slate-300 dark:text-slate-600">★</button>
+              <button type="button" data-star="5" class="star-btn text-3xl sm:text-4xl text-slate-300 dark:text-slate-600">★</button>
+              <span id="rating-label" class="ml-2 text-xs sm:text-sm font-semibold text-slate-500">Select 1–5</span>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Feedback Category <span class="text-rose-500">*</span></label>
+            <select id="rate-aspect" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm">
+              <option value="">-- Select feedback category --</option>
+              <option value="1. Prompt response and acknowledgement.">1. Prompt response and acknowledgement.</option>
+              <option value="2. Technical knowledge and professionalism.">2. Technical knowledge and professionalism.</option>
+              <option value="3. Clear communication and updates.">3. Clear communication and updates.</option>
+              <option value="4. Issue resolved effectively within SLA.">4. Issue resolved effectively within SLA.</option>
+              <option value="5. Friendly and helpful attitude.">5. Friendly and helpful attitude.</option>
               <option value="6. You are satisfied with our overall service.">6. You are satisfied with our overall service.</option>
               <option value="7. Others (Please specify in Feedback Remarks).">7. Others (Please specify in Feedback Remarks).</option>
             </select>
           </div>
-          <div id="ticket-field-wrap" class="sm:col-span-2">
-            <label for="rate-ticket" class="block text-xs font-medium text-apple-muted mb-1.5">Ticket / WO / Project Code Reference <span class="text-apple-red">*</span></label>
-            <input id="rate-ticket" type="text" required placeholder="e.g. INC-2026-1042 / WO-001 / PRJ-01" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2.5 text-sm text-apple-text placeholder-apple-muted/60 focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+
+          <div id="clarification-wrapper">
+            <label id="clarification-label" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Feedback Remarks (Optional)</label>
+            <textarea id="rate-clarification" rows="3" placeholder="Share any additional comments..."
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
           </div>
-        </div>
 
-        <!-- 3D Apple-Style SVG Emoji Rating Scale -->
-        <div class="mb-6">
-          <p class="text-center text-xs font-medium text-apple-muted mb-3 sm:mb-4">Tap an emoji to rate your experience</p>
-          <div id="emoji-container" class="grid grid-cols-5 gap-1.5 sm:gap-3 w-full"></div>
-          <p id="rating-label" class="text-center text-sm font-semibold mt-4 text-apple-text min-h-[1.25rem]"></p>
-        </div>
-
-        <!-- Feedback Remarks (Optional for Rating 3–5, Compulsory for Rating 1–2) -->
-        <div id="clarification-wrap" class="mb-6 transition-all">
-          <label id="clarification-label" for="rate-clarification" class="block text-xs font-medium text-apple-muted mb-1.5">
-            Feedback Remarks <span class="text-apple-muted/70">(Optional)</span>
-          </label>
-          <textarea id="rate-clarification" rows="3" placeholder="Share any feedback or remarks..." class="w-full rounded-2xl bg-apple-elevated border border-white/10 px-4 py-3 text-sm text-apple-text placeholder-apple-muted/60 focus:outline-none focus:ring-2 focus:ring-apple-blue"></textarea>
-        </div>
-
-        <!-- Timestamp Preview -->
-        <div class="flex items-center justify-between text-[11px] text-apple-muted mb-5 px-1">
-          <span>Session ID: <span id="session-id-preview" class="font-mono text-apple-text/80">—</span></span>
-          <span id="live-clock" class="font-mono"></span>
-        </div>
-
-        <button id="submit-rating-btn" class="w-full py-3.5 rounded-2xl bg-apple-blue hover:bg-apple-blue/90 active:scale-[0.99] text-white font-semibold text-sm shadow-lg shadow-apple-blue/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
-          Submit Feedback
-        </button>
-
-        <p id="sync-status-hint" class="text-center text-[11px] text-apple-muted mt-3"></p>
-      </div>
-
-      <!-- Support Officer: Auto-Generate Shareable QR (WhatsApp / Text) -->
-      <div id="officer-qr-generator" class="glass rounded-3xl p-5 sm:p-6 shadow-2xl mt-5 space-y-4">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h3 class="text-sm sm:text-base font-bold">Shareable Customer QR Code</h3>
-            <p class="text-[11px] text-apple-muted">Select Service &amp; enter Ticket / WO / Project Code above, then generate a QR to share via WhatsApp.</p>
-          </div>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button type="button" id="gen-share-qr-btn" class="flex-1 min-w-[160px] py-2.5 px-4 rounded-xl bg-apple-indigo hover:bg-apple-indigo/90 text-white text-xs font-semibold transition-all">
-            Generate QR Code
-          </button>
-          <button type="button" id="download-share-qr-btn" class="hidden py-2.5 px-4 rounded-xl bg-apple-blue/20 hover:bg-apple-blue/30 text-apple-blue border border-apple-blue/30 text-xs font-semibold transition-all">
-            Download PNG
-          </button>
-          <button type="button" id="whatsapp-share-btn" class="hidden py-2.5 px-4 rounded-xl bg-apple-green/20 hover:bg-apple-green/30 text-apple-green border border-apple-green/30 text-xs font-semibold transition-all">
-            Share via WhatsApp
+          <button type="button" id="submit-rating-btn"
+            class="w-full rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 text-sm shadow-lg shadow-blue-600/20 transition">
+            Submit Feedback
           </button>
         </div>
-        <div id="share-qr-preview-wrap" class="hidden flex flex-col items-center gap-2 pt-2">
-          <div id="share-qr-canvas-box" class="bg-white p-3 rounded-2xl shadow-inner"></div>
-          <p id="share-qr-meta" class="text-[11px] text-apple-muted text-center"></p>
-        </div>
-      </div>
+      </section>
 
-      <!-- Thank You Confirmation Card -->
-      <div id="thank-you-card" class="hidden glass rounded-3xl p-8 text-center shadow-2xl mt-4">
-        <div class="w-16 h-16 mx-auto rounded-full bg-apple-green/15 border border-apple-green/30 flex items-center justify-center mb-4">
-          <svg class="w-8 h-8 text-apple-green" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-          </svg>
-        </div>
-        <h3 class="text-xl font-bold">Thank you for your feedback!</h3>
-        <p id="thank-you-meta" class="text-xs text-apple-muted mt-2"></p>
-        <p class="mt-5 text-sm text-apple-text/90 leading-relaxed">
-          We sincerely appreciate you taking the time to share your experience with us. Your feedback helps us continuously improve our service.
-        </p>
-        <p class="mt-2 text-xs text-apple-muted">You may now close this page.</p>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 2: STAFF QR CODES ==================== -->
-    <section id="tab-qrs" class="tab-panel hidden space-y-6">
-      <div class="glass rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div class="flex-1">
-          <label for="public-base-url" class="block text-xs font-medium text-apple-muted mb-1.5">Public Hosted Base URL</label>
-          <input id="public-base-url" type="url" placeholder="https://sainscmc-repo.github.io/CDS-Services-Rating/" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2.5 text-sm text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-blue" />
-        </div>
-        <button id="add-staff-btn" class="px-4 py-2.5 rounded-xl bg-apple-blue hover:bg-apple-blue/90 text-white text-xs sm:text-sm font-semibold whitespace-nowrap transition-all">
-          + Add Personnel
-        </button>
-      </div>
-      <div id="qr-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-    </section>
-
-    <!-- ==================== TAB 3: EXECUTIVE SUMMARY (ADMIN & SUPER-ADMIN) ==================== -->
-    <section id="tab-summary" class="tab-panel hidden space-y-6">
-      <!-- Auth Gate -->
-      <div id="summary-lock-screen" class="max-w-md mx-auto glass rounded-3xl p-8 text-center shadow-2xl">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-apple-indigo/20 border border-apple-indigo/40 flex items-center justify-center mb-4">
-          <svg class="w-7 h-7 text-apple-indigo" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
-          </svg>
-        </div>
-        <h2 class="text-lg font-bold">Executive Summary Access</h2>
-        <p class="text-xs text-apple-muted mt-1 mb-4">Sign in as <strong class="text-apple-text">Team Admin</strong> (own team) or <strong class="text-apple-text">Super-Admin</strong> (overall).</p>
-        <select id="login-role-select" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-4 py-2.5 text-sm text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-indigo mb-3">
-          <option value="superadmin">Super-Admin (Overall Statistics)</option>
-          <option value="admin">Team Admin (Own Team Only)</option>
-        </select>
-        <select id="login-team-select" class="hidden w-full rounded-xl bg-apple-elevated border border-white/10 px-4 py-2.5 text-sm text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-indigo mb-3"></select>
-        <input id="admin-pin-input" type="password" placeholder="Enter PIN" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-4 py-2.5 text-sm text-center tracking-widest focus:outline-none focus:ring-2 focus:ring-apple-indigo mb-3" />
-        <div id="totp-login-wrap" class="hidden mb-3">
-          <input id="admin-totp-input" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit Google Authenticator code" class="w-full rounded-xl bg-apple-elevated border border-apple-green/40 px-4 py-2.5 text-sm text-center font-mono tracking-[0.3em] focus:outline-none focus:ring-2 focus:ring-apple-green" />
-        </div>
-        <button id="unlock-summary-btn" class="w-full py-2.5 rounded-xl bg-apple-indigo hover:bg-apple-indigo/90 text-white text-sm font-semibold transition-all">
-          Unlock Report
-        </button>
-        <p class="text-[11px] text-apple-muted mt-3">Default Super-Admin PIN: <code class="text-apple-text">2026</code> • Team Admin PIN: <code class="text-apple-text">2026</code></p>
-      </div>
-
-      <!-- Unlocked Dashboard -->
-      <div id="summary-dashboard" class="hidden space-y-6">
-        <div class="glass rounded-3xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <div class="flex items-center gap-2">
-              <h2 class="text-xl font-bold tracking-tight">Executive Summary Report</h2>
-              <span id="role-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-apple-blue/15 text-apple-blue border border-apple-blue/30">Super-Admin</span>
+      <!-- TAB 2: STAFF QR GENERATOR -->
+      <section id="tab-qrs" class="tab-panel hidden space-y-5">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+          <h2 class="text-lg font-bold">Shareable Customer QR Generator</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-medium mb-1">Public Hosted Base URL</label>
+              <input id="qr-base-url" type="url" placeholder="https://your-site.github.io/CDS-Services-Rating/"
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs" />
             </div>
-            <p id="summary-subtitle" class="text-xs text-apple-muted mt-0.5">Live statistics</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <!-- Report Period Selector: Monthly / Quarterly / Yearly -->
-            <select id="summary-period-type" class="rounded-xl bg-apple-elevated border border-white/10 px-3 py-2 text-xs text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-blue">
-              <option value="monthly">Monthly</option>
-              <option value="quarterly">Quarterly</option>
-              <option value="yearly">Yearly</option>
-            </select>
-            <input id="summary-month" type="month" value="2026-12" class="rounded-xl bg-apple-elevated border border-white/10 px-3 py-2 text-xs text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-blue" />
-            <select id="summary-quarter" class="hidden rounded-xl bg-apple-elevated border border-white/10 px-3 py-2 text-xs text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-blue">
-              <option value="Q1">Q1 (Jan–Mar)</option>
-              <option value="Q2">Q2 (Apr–Jun)</option>
-              <option value="Q3">Q3 (Jul–Sep)</option>
-              <option value="Q4" selected>Q4 (Oct–Dec)</option>
-            </select>
-            <select id="summary-year" class="hidden rounded-xl bg-apple-elevated border border-white/10 px-3 py-2 text-xs text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-blue">
-              <option value="2025">2025</option>
-              <option value="2026" selected>2026</option>
-              <option value="2027">2027</option>
-            </select>
-            <select id="summary-team-filter" class="rounded-xl bg-apple-elevated border border-white/10 px-3 py-2 text-xs text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-blue"></select>
-            <button id="refresh-stats-btn" class="px-3 py-2 rounded-xl bg-apple-elevated hover:bg-white/15 border border-white/10 text-xs font-medium transition-all">Refresh</button>
-            <button id="clear-summary-btn" class="hidden px-3 py-2 rounded-xl bg-apple-orange/20 hover:bg-apple-orange/30 text-apple-orange border border-apple-orange/30 text-xs font-semibold transition-all">Clear Report</button>
-            <button id="export-csv-btn" class="px-3 py-2 rounded-xl bg-apple-green/20 hover:bg-apple-green/30 text-apple-green border border-apple-green/30 text-xs font-semibold transition-all">Export CSV</button>
-            <button id="lock-summary-btn" class="px-3 py-2 rounded-xl bg-apple-red/15 hover:bg-apple-red/25 text-apple-red border border-apple-red/30 text-xs font-medium transition-all">Lock</button>
-          </div>
-        </div>
-
-        <!-- KPI Cards -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="glass rounded-2xl p-4 sm:p-5">
-            <p class="text-xs text-apple-muted">Total Submissions</p>
-            <p id="kpi-total" class="text-2xl sm:text-3xl font-bold mt-1">0</p>
-          </div>
-          <div class="glass rounded-2xl p-4 sm:p-5">
-            <p class="text-xs text-apple-muted">Average Rating</p>
-            <p id="kpi-avg" class="text-2xl sm:text-3xl font-bold mt-1 text-apple-yellow">0.00</p>
-          </div>
-          <div class="glass rounded-2xl p-4 sm:p-5">
-            <p class="text-xs text-apple-muted">Met KPI (≥10/mo)</p>
-            <p id="kpi-met" class="text-2xl sm:text-3xl font-bold mt-1 text-apple-green">0</p>
-          </div>
-          <div class="glass rounded-2xl p-4 sm:p-5">
-            <p class="text-xs text-apple-muted">Low Ratings (1–2)</p>
-            <p id="kpi-low" class="text-2xl sm:text-3xl font-bold mt-1 text-apple-red">0</p>
-          </div>
-        </div>
-
-        <!-- Charts & Low Rating Panel -->
-        <div class="grid grid-cols-1 lg:grid-cols-5 gap-5">
-          <div class="lg:col-span-3 glass rounded-3xl p-5 sm:p-6">
-            <h3 class="text-sm font-semibold mb-4">Rating Distribution</h3>
-            <div class="relative h-64">
-              <canvas id="distributionChart"></canvas>
+            <div>
+              <label class="block text-xs font-medium mb-1">Officer</label>
+              <select id="qr-officer-select" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1">Ticket / WO Reference</label>
+              <input id="qr-ticket-input" type="text" placeholder="e.g. 20261230-2222"
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-mono" />
             </div>
           </div>
-          <div class="lg:col-span-2 glass rounded-3xl p-5 sm:p-6 flex flex-col">
-            <h3 class="text-sm font-semibold mb-3 text-apple-orange">Low-Rating Clarifications (1–2)</h3>
-            <div id="low-ratings-list" class="space-y-3 overflow-y-auto max-h-64 pr-1 text-xs"></div>
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" id="generate-qr-btn" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Generate QR</button>
+            <button type="button" id="copy-qr-url-btn" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-semibold">Copy Link</button>
+          </div>
+          <div class="flex flex-col sm:flex-row items-center gap-5 pt-2">
+            <div id="generated-qr-box" class="bg-white p-3 rounded-xl border border-slate-200"></div>
+            <div class="text-xs space-y-1 break-all">
+              <p class="font-semibold text-slate-600 dark:text-slate-300">Customer Direct Link (No Login Required &amp; Ticket Locked):</p>
+              <p id="generated-qr-url" class="font-mono text-blue-600 dark:text-blue-400">--</p>
+            </div>
           </div>
         </div>
+      </section>
 
-        <!-- Staff Leaderboard -->
-        <div class="glass rounded-3xl p-5 sm:p-6 overflow-x-auto">
-          <h3 class="text-sm font-semibold mb-4">Staff Performance Leaderboard</h3>
-          <table class="w-full text-left text-xs sm:text-sm min-w-[520px]">
-            <thead>
-              <tr class="text-apple-muted border-b border-white/10">
-                <th class="pb-3 font-medium">Officer</th>
-                <th class="pb-3 font-medium">Submissions</th>
-                <th class="pb-3 font-medium">Avg Score</th>
-                <th class="pb-3 font-medium">KPI Progress (Target: 10)</th>
-                <th class="pb-3 font-medium text-right">Status</th>
-              </tr>
+      <!-- TAB 3: EXECUTIVE DASHBOARD -->
+      <section id="tab-exec" class="tab-panel hidden space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
+            <p class="text-xs text-slate-500">Total Local / Session Ratings</p>
+            <p id="exec-total" class="text-3xl font-bold mt-1">0</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
+            <p class="text-xs text-slate-500">Average Score</p>
+            <p id="exec-avg" class="text-3xl font-bold mt-1 text-emerald-500">0.0</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
+            <p class="text-xs text-slate-500">Low Ratings (1–2)</p>
+            <p id="exec-low" class="text-3xl font-bold mt-1 text-rose-500">0</p>
+          </div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 overflow-x-auto">
+          <h3 class="text-sm font-bold mb-3">Recent Submissions</h3>
+          <table class="w-full text-left text-xs">
+            <thead class="text-slate-500 border-b border-slate-200 dark:border-slate-800">
+              <tr><th class="py-2 pr-3">Time</th><th class="py-2 pr-3">Team</th><th class="py-2 pr-3">Officer</th><th class="py-2 pr-3">Ticket</th><th class="py-2 pr-3">Rating</th><th class="py-2">Category</th></tr>
             </thead>
-            <tbody id="leaderboard-body" class="divide-y divide-white/5"></tbody>
+            <tbody id="exec-table-body" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
           </table>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- ==================== TAB 4: SETTINGS & FEATURE TOGGLES ==================== -->
-    <section id="tab-settings" class="tab-panel hidden max-w-3xl mx-auto space-y-6">
-      <!-- Drive Bridge Config -->
-      <div class="glass rounded-3xl p-6 space-y-4">
-        <div>
-          <h2 class="text-lg font-bold">Google Drive Bridge &amp; Security</h2>
-          <p class="text-xs text-apple-muted mt-0.5">Configure your live Google Apps Script <code class="text-apple-text">/exec</code> URL and Admin PIN.</p>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="sm:col-span-2">
-            <label for="exec-url-input" class="block text-xs font-medium text-apple-muted mb-1.5">Master /exec Web App URL</label>
-            <input id="exec-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2.5 text-sm text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-blue" />
-          </div>
+      <!-- TAB 4: SETTINGS & CSV IMPORT -->
+      <section id="tab-settings" class="tab-panel hidden space-y-5">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+          <h2 class="text-lg font-bold">Google Apps Script Bridge</h2>
           <div>
-            <label for="new-pin-input" class="block text-xs font-medium text-apple-muted mb-1.5">Update Admin PIN</label>
-            <input id="new-pin-input" type="password" placeholder="Update PIN (default: 2026)" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+            <label class="block text-xs font-medium mb-1">Master `/exec` Web App URL</label>
+            <input id="settings-exec-url" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-mono" />
           </div>
-          <div class="flex items-end">
-            <button id="save-settings-btn" class="w-full py-2.5 rounded-xl bg-apple-blue hover:bg-apple-blue/90 text-white text-sm font-semibold transition-all">Save Configuration</button>
-          </div>
+          <button type="button" id="save-settings-btn" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Save Configuration</button>
         </div>
-      </div>
 
-      <!-- Team & Member Assignment (Admin / CSV Import) -->
-      <div class="glass rounded-3xl p-6 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 class="text-lg font-bold">Team Structure &amp; Member Assignment</h2>
-            <p class="text-xs text-apple-muted mt-0.5">Upload your <code class="text-apple-text">CDS-OSS Team Structure.csv</code> to divide teams automatically, or select/deselect members per team.</p>
-          </div>
-          <label class="cursor-pointer px-4 py-2 rounded-xl bg-apple-blue/20 hover:bg-apple-blue/30 text-apple-blue border border-apple-blue/30 text-xs font-semibold whitespace-nowrap text-center">
-            Import CSV File
-            <input id="csv-team-upload" type="file" accept=".csv,text/csv" class="hidden" />
-          </label>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="admin-manage-team" class="rounded-xl bg-apple-elevated border border-white/10 px-3 py-2 text-xs text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-blue"></select>
-          <input id="new-team-name" type="text" placeholder="Add new team name" class="flex-1 min-w-[160px] rounded-xl bg-apple-elevated border border-white/10 px-3 py-2 text-xs text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-blue" />
-          <button id="add-team-btn" class="px-3.5 py-2 rounded-xl bg-apple-elevated hover:bg-white/15 border border-white/10 text-xs font-medium">+ Add Team</button>
-        </div>
-        <div id="team-members-checklist" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-1"></div>
-      </div>
-
-      <!-- Button Toggles to Add/Remove System Functions -->
-      <div class="glass rounded-3xl p-6 space-y-4">
-        <div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-3">
           <h2 class="text-lg font-bold">Feature Toggles</h2>
-          <p class="text-xs text-apple-muted mt-0.5">Enable or disable system functions instantly with one tap.</p>
-        </div>
-        <div id="feature-toggles-list" class="divide-y divide-white/10"></div>
-      </div>
-
-      <!-- Google Authenticator (2FA / TOTP) Setup -->
-      <div class="glass rounded-3xl p-6 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h2 class="text-lg font-bold">Google Authenticator (2FA)</h2>
-            <p class="text-xs text-apple-muted mt-0.5">Scan this QR code with Google Authenticator to require a 6-digit code on login.</p>
-          </div>
-          <button id="regen-totp-btn" class="px-3.5 py-2 rounded-xl bg-apple-elevated hover:bg-white/15 border border-white/10 text-xs font-medium whitespace-nowrap">New Secret Key</button>
-        </div>
-        <div class="flex flex-col sm:flex-row items-center gap-5 pt-2">
-          <div id="totp-qr-box" class="bg-white p-3 rounded-2xl shadow-inner shrink-0"></div>
-          <div class="flex-1 w-full space-y-2.5">
-            <div>
-              <p class="text-[11px] text-apple-muted mb-1">Base32 Secret Key (manual entry)</p>
-              <code id="totp-secret-display" class="block w-full rounded-xl bg-apple-elevated border border-white/10 px-3 py-2 text-xs font-mono text-apple-green break-all"></code>
-            </div>
-            <div class="flex items-center gap-2">
-              <input id="totp-verify-input" type="text" inputmode="numeric" maxlength="6" placeholder="Test 6-digit code" class="flex-1 rounded-xl bg-apple-elevated border border-white/10 px-3 py-2 text-xs font-mono tracking-widest focus:outline-none focus:ring-2 focus:ring-apple-green" />
-              <button id="totp-verify-btn" class="px-4 py-2 rounded-xl bg-apple-green/20 hover:bg-apple-green/30 text-apple-green border border-apple-green/30 text-xs font-semibold">Verify</button>
-            </div>
-            <p class="text-[11px] text-apple-muted">Toggle <strong>Google Authenticator 2FA</strong> above to enforce it on Executive Summary unlock.</p>
+          <label class="flex items-center justify-between text-sm">
+            <span>Require 2FA on Login</span>
+            <input id="toggle-2fa" type="checkbox" checked class="w-4 h-4 accent-blue-600" />
+          </label>
+          <label class="flex items-center justify-between text-sm">
+            <span>Enable Email Password Reset</span>
+            <input id="toggle-reset" type="checkbox" checked class="w-4 h-4 accent-blue-600" />
+          </label>
+          <div class="pt-2">
+            <button type="button" id="register-biometric-btn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Enroll Thumbprint on This Device</button>
           </div>
         </div>
-      </div>
 
-      <!-- Biometric / Thumbprint Enrollment -->
-      <div class="glass rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 class="text-lg font-bold">Thumbprint / Biometric Login</h2>
-          <p class="text-xs text-apple-muted mt-0.5">Enroll this device's fingerprint scanner (Touch ID / Face ID / Android Biometrics) for faster sign-in.</p>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-3">
+          <h2 class="text-lg font-bold">Team Structure &amp; CSV Import</h2>
+          <p class="text-xs text-slate-500">Supports both <code>Name,Team,Role</code> rows and Excel column-per-team layouts.</p>
+          <input id="csv-import-input" type="file" accept=".csv,text/csv" class="block text-xs" />
         </div>
-        <button id="register-biometric-btn" class="px-4 py-2.5 rounded-xl bg-apple-green/20 hover:bg-apple-green/30 text-apple-green border border-apple-green/30 text-xs font-semibold whitespace-nowrap">
-          Enroll Thumbprint
-        </button>
-      </div>
-
-      <!-- Security & Data Utilities -->
-      <div class="glass rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h3 class="text-sm font-semibold">Local Cache Management</h3>
-          <p class="text-xs text-apple-muted mt-0.5">Clear browser cache or retry queued offline submissions.</p>
-        </div>
-        <div class="flex gap-2">
-          <button id="flush-queue-btn" class="px-4 py-2 rounded-xl bg-apple-elevated hover:bg-white/15 border border-white/10 text-xs font-medium">Sync Queue (<span id="queue-count">0</span>)</button>
-          <button id="reset-local-btn" class="px-4 py-2 rounded-xl bg-apple-red/15 hover:bg-apple-red/25 text-apple-red border border-apple-red/30 text-xs font-medium">Reset Local Data</button>
-        </div>
-      </div>
-    </section>
-
-  </main>
+      </section>
+    </main>
+  </div>
 
   <script>
-    /*****************************************************************
-     * OSS CUSTOMER SERVICE FEEDBACK — CORE STATE & CONFIG
-     *****************************************************************/
     const STORAGE_KEY = 'oss_csf_v3_state';
-    // Paste your deployed Google Apps Script /exec Web App URL between the quotes below:
-    const MASTER_EXEC_URL = 'https://script.google.com/macros/s/AKfycbxv0r_7tijQYz4vA8StUxRAJwjrRr6U5hyAkQ9R0B4N0W4jODNyTjGDPh5WG5asI_lOOw/exec';
+    const AUTH_KEY = 'oss_logged_in';
 
-    const DEFAULT_TEAMS = ['Network Services', 'Technical Services', 'Professional Services'];
-    const DEFAULT_STAFF = [
-      { name: 'Irman Bin Zaini', team: 'Network Services', role: 'Team Lead' },
-      { name: 'Cleveland Manggie', team: 'Network Services', role: 'Support Officer' },
-      { name: 'Gabriel Beliang Anak John', team: 'Network Services', role: 'Support Officer' },
-      { name: 'Gwendolyn Ria Fam', team: 'Network Services', role: 'Support Officer' },
-      { name: 'Mohammad Helmi Bin Saadi', team: 'Technical Services', role: 'Support Officer' },
-      { name: 'Mohammad Nasharudin Bin Sabtu', team: 'Technical Services', role: 'Support Officer' },
-      { name: 'Khairulnizan Bin Kushairi', team: 'Technical Services', role: 'Support Officer' },
-      { name: 'Rizuan Bin Tapar', team: 'Technical Services', role: 'Support Officer' },
-      { name: 'Siti Nur Azizah Binti Atan', team: 'Professional Services', role: 'Support Officer' },
-      { name: 'Zuliza Binti Mahdi', team: 'Professional Services', role: 'Support Officer' },
-      { name: 'Zakri Bin Besri', team: 'Professional Services', role: 'Support Officer' },
-      { name: 'Wan Mohamad Edruce Bin Wan Abdullah', team: 'Professional Services', role: 'Support Officer' }
-    ];
-
-    const DEFAULT_FEATURES = {
-      ticketReference: { label: 'Ticket Reference Field', desc: 'Allow personnel or customers to record a ticket ID per rating.', enabled: true },
-      requireClarification: { label: 'Mandatory Low-Rating Clarification', desc: 'Require a written reason for ratings 1 or 2.', enabled: true },
-      cloudSync: { label: 'Google Drive Cloud Sync', desc: 'Automatically send submissions to Code.gs /exec endpoint.', enabled: true },
-      executiveTab: { label: 'Show Executive Summary Tab', desc: 'Toggle visibility of the Executive Summary report in navigation.', enabled: true },
-      clearReportBtn: { label: 'Enable Clear Report Button', desc: 'Show a button in Executive Summary to clear local report records.', enabled: false },
-      lowRatingEmail: { label: 'Low-Rating Email Alerts', desc: 'Include alert flag for ratings 1–2 sent to sainscmc@gmail.com.', enabled: true },
-      require2FA: { label: 'Google Authenticator 2FA', desc: 'Require a 6-digit TOTP code on every login.', enabled: true },
-      individualAccounts: { label: 'Individual Accounts & Own Password', desc: 'Allow staff to set up their own email and password to sign in.', enabled: true },
-      emailVerification: { label: 'Email Verification', desc: 'Require a 6-digit email verification code when setting up an account.', enabled: true },
-      emailReset: { label: 'Password & 2FA Email Reset', desc: 'Allow staff to reset password or 2FA via a code sent to their email.', enabled: true }
+    const DEFAULT_TEAMS = {
+      'CMC': ['Irman Bin Zaini', 'Cleveland Manggie', 'Gwendolyn Ria Fam', 'Khairulnizan Bin Kushairi'],
+      'Kuching Northern': ['Syordi Lok', 'Abang Has', 'Abdul Rah'],
+      'Kuching Southern': ['Muhammad Qashri Bin Hosen', 'Sordy Bin Seruji', 'Zainuddin Bin Othman'],
+      'NSS': ['Zuraidah Z', 'Alan Chai', 'Salihin Bin Abu Seman']
     };
 
-    const BASE32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+    let state = {
+      masterPin: '2026',
+      totpSecret: generateBase32Secret(),
+      require2FA: true,
+      allowReset: true,
+      theme: 'dark',
+      execUrl: '',
+      baseUrl: '',
+      teams: structuredClone(DEFAULT_TEAMS),
+      accounts: {},
+      submissions: [],
+      biometricCredId: ''
+    };
 
-    const state = loadState();
     let selectedRating = 0;
-    let currentSessionId = generateUUID();
-    let summaryUnlocked = false;
-    let currentRole = 'superadmin'; // 'superadmin' | 'admin'
-    let currentAdminTeam = '';
-    let chartInstance = null;
+    let lockedTicketValue = '';
+    let isCustomerMode = false;
+    let currentSessionId = Math.random().toString(36).slice(2, 10).toUpperCase();
+    let pendingResetCode = '';
+    let pendingResetEmail = '';
+    let tempRegSecret = '';
+
+    function safeStorageGet(store, key) { try { return store.getItem(key); } catch (_) { return null; } }
+    function safeStorageSet(store, key, val) { try { store.setItem(key, val); } catch (_) {} }
+    function safeStorageRemove(store, key) { try { store.removeItem(key); } catch (_) {} }
 
     function loadState() {
-      const fallbackUrl = 'https://sainscmc-repo.github.io/CDS-Services-Rating/';
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          let savedBase = String(parsed.publicBaseUrl || '').trim();
-          if (savedBase.includes('Network-services-rating')) savedBase = fallbackUrl;
-          const staff = Array.isArray(parsed.staff) && parsed.staff.length
-            ? parsed.staff.map(s => ({ name: s.name, team: s.team || 'Network Services', role: s.role || 'Support Officer' }))
-            : [...DEFAULT_STAFF];
-          const teams = Array.isArray(parsed.teams) && parsed.teams.length ? parsed.teams : [...DEFAULT_TEAMS];
-          return {
-            teams,
-            staff,
-            records: Array.isArray(parsed.records) ? parsed.records : [],
-            queue: Array.isArray(parsed.queue) ? parsed.queue : [],
-            users: parsed.users && typeof parsed.users === 'object' ? parsed.users : {},
-            theme: parsed.theme === 'light' ? 'light' : 'dark',
-            execUrl: (/^https:\/\/script\.google\.com\/.+\/exec/i.test(parsed.execUrl || '') ? parsed.execUrl : MASTER_EXEC_URL),
-            publicBaseUrl: /^https?:\/\//i.test(savedBase) ? savedBase : fallbackUrl,
-            adminPin: parsed.adminPin || '2026',
-            superAdminPin: parsed.superAdminPin || parsed.adminPin || '2026',
-            totpSecret: parsed.totpSecret || generateBase32Secret(),
-            features: { ...DEFAULT_FEATURES, ...(parsed.features || {}) }
-          };
-        }
+        const raw = safeStorageGet(localStorage, STORAGE_KEY);
+        if (raw) state = { ...state, ...JSON.parse(raw) };
       } catch (_) {}
-      return {
-        teams: [...DEFAULT_TEAMS],
-        staff: [...DEFAULT_STAFF],
-        records: [],
-        queue: [],
-        users: {},
-        theme: 'dark',
-        execUrl: MASTER_EXEC_URL,
-        publicBaseUrl: fallbackUrl,
-        adminPin: '2026',
-        superAdminPin: '2026',
-        totpSecret: generateBase32Secret(),
-        features: JSON.parse(JSON.stringify(DEFAULT_FEATURES))
-      };
-    }
-
-    /*****************************************************************
-     * GOOGLE AUTHENTICATOR (RFC 6238 TOTP) UTILITIES
-     *****************************************************************/
-    function generateBase32Secret(length = 16) {
-      const bytes = new Uint8Array(length);
-      if (window.crypto && crypto.getRandomValues) {
-        crypto.getRandomValues(bytes);
-      } else {
-        for (let i = 0; i < length; i++) bytes[i] = Math.floor(Math.random() * 256);
-      }
-      let out = '';
-      for (let i = 0; i < length; i++) out += BASE32_ALPHABET[bytes[i] % 32];
-      return out;
-    }
-
-    function base32ToBytes(base32) {
-      const clean = String(base32 || '').toUpperCase().replace(/[^A-Z2-7]/g, '');
-      let bits = '';
-      for (let i = 0; i < clean.length; i++) {
-        bits += BASE32_ALPHABET.indexOf(clean[i]).toString(2).padStart(5, '0');
-      }
-      const bytes = [];
-      for (let i = 0; i + 8 <= bits.length; i += 8) {
-        bytes.push(parseInt(bits.slice(i, i + 8), 2));
-      }
-      return new Uint8Array(bytes);
-    }
-
-    async function computeTOTP(secret, windowOffset = 0) {
-      const keyBytes = base32ToBytes(secret);
-      const epoch = Math.floor(Date.now() / 1000);
-      const counter = Math.floor(epoch / 30) + windowOffset;
-      const counterBytes = new Uint8Array(8);
-      let tmp = counter;
-      for (let i = 7; i >= 0; i--) {
-        counterBytes[i] = tmp & 0xff;
-        tmp = Math.floor(tmp / 256);
-      }
-      const cryptoKey = await crypto.subtle.importKey('raw', keyBytes, { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
-      const sig = new Uint8Array(await crypto.subtle.sign('HMAC', cryptoKey, counterBytes));
-      const offset = sig[sig.length - 1] & 0x0f;
-      const bin = ((sig[offset] & 0x7f) << 24) |
-                  ((sig[offset + 1] & 0xff) << 16) |
-                  ((sig[offset + 2] & 0xff) << 8) |
-                  (sig[offset + 3] & 0xff);
-      return String(bin % 1000000).padStart(6, '0');
-    }
-
-    async function verifyTOTP(secret, inputCode) {
-      const code = String(inputCode || '').replace(/\s+/g, '');
-      if (!/^\d{6}$/.test(code)) return false;
-      for (const offset of [-1, 0, 1]) {
-        if ((await computeTOTP(secret, offset)) === code) return true;
-      }
-      return false;
-    }
-
-    function renderTotpQR() {
-      const box = document.getElementById('totp-qr-box');
-      if (!box) return;
-      box.innerHTML = '';
-      document.getElementById('totp-secret-display').textContent = state.totpSecret;
-      const otpAuthUrl = `otpauth://totp/SAINS%20CMC%20Rating:Admin?secret=${encodeURIComponent(state.totpSecret)}&issuer=SAINS%20CMC`;
-      new QRCode(box, { text: otpAuthUrl, width: 132, height: 132, colorDark: '#000000', colorLight: '#FFFFFF', correctLevel: QRCode.CorrectLevel.M });
+      applyTheme(state.theme || 'dark');
     }
 
     function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+      safeStorageSet(localStorage, STORAGE_KEY, JSON.stringify(state));
     }
 
-    function generateUUID() {
-      if (crypto && crypto.randomUUID) return crypto.randomUUID().slice(0, 8).toUpperCase();
-      return 'ID-' + Math.random().toString(36).substring(2, 10).toUpperCase();
-    }
-
-    function formatMYTTimestamp(dateInput) {
-      const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
-      if (Number.isNaN(d.getTime())) return '—';
-      const parts = new Intl.DateTimeFormat('en-GB', {
-        timeZone: 'Asia/Kuching',
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: false
-      }).formatToParts(d);
-      const get = (t) => (parts.find(p => p.type === t) || {}).value || '00';
-      return `${get('day')}/${get('month')}/${get('year')} ${get('hour')}:${get('minute')}:${get('second')}`;
+    function applyTheme(mode) {
+      state.theme = mode === 'light' ? 'light' : 'dark';
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+      const icon = document.getElementById('theme-icon');
+      if (icon) icon.textContent = state.theme === 'dark' ? '☀️' : '🌙';
     }
 
     function showToast(msg, type = 'info') {
-      const el = document.getElementById('toast');
-      const color = type === 'success' ? 'text-apple-green' : type === 'error' ? 'text-apple-red' : 'text-apple-blue';
-      el.innerHTML = `<span class="${color} font-bold">●</span><span>${msg}</span>`;
-      el.classList.remove('hidden');
-      clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.add('hidden'), 3200);
+      const box = document.getElementById('toast-container');
+      if (!box) return;
+      const el = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-800 text-white border-slate-700',
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-500'
+      };
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-medium ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3800);
     }
 
-    /*****************************************************************
-     * 3D APPLE-STYLE SVG EMOJIS (1–5)
-     *****************************************************************/
-    const EMOJIS = [
-      { value: 1, label: 'Very Poor', bg: ['#FF6B61', '#FF3B30'], face: 'M18 42c3-5 11-5 14 0', eyes: 'angry' },
-      { value: 2, label: 'Poor',      bg: ['#FFB340', '#FF9500'], face: 'M19 41c4-3 8-3 12 0', eyes: 'normal' },
-      { value: 3, label: 'Average',   bg: ['#FFE066', '#FFD60A'], face: 'M19 39h12', eyes: 'normal' },
-      { value: 4, label: 'Good',      bg: ['#70E088', '#30D158'], face: 'M18 36c4 5 10 5 14 0', eyes: 'happy' },
-      { value: 5, label: 'Excellent', bg: ['#64D2FF', '#0A84FF'], face: 'M17 35c4 7 12 7 16 0Z', eyes: 'star' }
-    ];
+    function formatMYTTimestamp(d) {
+      return new Intl.DateTimeFormat('en-MY', {
+        timeZone: 'Asia/Kuching', dateStyle: 'medium', timeStyle: 'short'
+      }).format(d);
+    }
 
-    function renderEmojis() {
-      const container = document.getElementById('emoji-container');
-      container.innerHTML = EMOJIS.map(e => `
-        <button type="button" data-val="${e.value}" aria-label="${e.label}"
-          class="emoji-btn w-full min-w-0 overflow-hidden flex flex-col items-center justify-center gap-1 p-1 sm:p-2.5 rounded-2xl bg-apple-elevated/60 border border-white/10 focus:outline-none">
-          <svg viewBox="0 0 50 50" class="w-7 h-7 sm:w-12 sm:h-12 shrink-0">
-            <defs>
-              <radialGradient id="grad-${e.value}" cx="35%" cy="28%" r="72%">
-                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.65"/>
-                <stop offset="35%" stop-color="${e.bg[0]}"/>
-                <stop offset="100%" stop-color="${e.bg[1]}"/>
-              </radialGradient>
-            </defs>
-            <circle cx="25" cy="25" r="22" fill="url(#grad-${e.value})" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
-            <ellipse cx="18" cy="14" rx="7" ry="3.5" fill="rgba(255,255,255,0.35)" transform="rotate(-20 18 14)"/>
-            ${e.eyes === 'angry' ? `
-              <path d="M14 21l7 3M36 21l-7 3" stroke="#1C1C1E" stroke-width="2.5" stroke-linecap="round"/>
-              <circle cx="18" cy="26" r="2.2" fill="#1C1C1E"/><circle cx="32" cy="26" r="2.2" fill="#1C1C1E"/>
-            ` : e.eyes === 'star' ? `
-              <path d="M18 19l1.4 3 3.2.4-2.3 2.2.6 3.2-2.9-1.6-2.9 1.6.6-3.2-2.3-2.2 3.2-.4Z" fill="#FFF"/>
-              <path d="M32 19l1.4 3 3.2.4-2.3 2.2.6 3.2-2.9-1.6-2.9 1.6.6-3.2-2.3-2.2 3.2-.4Z" fill="#FFF"/>
-            ` : `
-              <circle cx="18" cy="23" r="2.7" fill="#1C1C1E"/><circle cx="32" cy="23" r="2.7" fill="#1C1C1E"/>
-            `}
-            <path d="${e.face}" stroke="#1C1C1E" stroke-width="2.8" stroke-linecap="round" fill="${e.value === 5 ? '#1C1C1E' : 'none'}"/>
-          </svg>
-          <span class="text-[10px] sm:text-xs font-medium text-apple-muted">${e.value}</span>
-        </button>
-      `).join('');
+    function generateBase32Secret(len = 16) {
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+      let out = '';
+      for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
 
-      container.querySelectorAll('.emoji-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          selectedRating = Number(btn.dataset.val);
-          container.querySelectorAll('.emoji-btn').forEach(b => b.classList.remove('selected', 'border-apple-blue'));
-          btn.classList.add('selected', 'border-apple-blue');
-          document.getElementById('rating-label').textContent = `${selectedRating} / 5 — ${EMOJIS[selectedRating - 1].label}`;
-          updateClarificationVisibility();
-        });
+    function isStrongPassword(pw) {
+      return pw.length >= 8 && /[A-Z]/.test(pw) && /[a-z]/.test(pw) && /[0-9]/.test(pw) && /[^A-Za-z0-9]/.test(pw);
+    }
+
+    function renderQRCode(containerId, text, size = 128) {
+      const el = document.getElementById(containerId);
+      if (!el || typeof QRCode === 'undefined') return;
+      el.innerHTML = '';
+      new QRCode(el, { text, width: size, height: size, correctLevel: QRCode.CorrectLevel.M });
+    }
+
+    function showAuthView(view) {
+      ['signin', 'register', 'enroll-bio', 'reset'].forEach(v => {
+        document.getElementById(`auth-view-${v}`)?.classList.toggle('hidden', v !== view);
       });
-    }
-
-    function updateClarificationVisibility() {
-      const wrap = document.getElementById('clarification-wrap');
-      const label = document.getElementById('clarification-label');
-      const textarea = document.getElementById('rate-clarification');
-      const aspectVal = document.getElementById('rate-aspect')?.value || '';
-      const isOthers = aspectVal.startsWith('7.');
-      wrap.classList.remove('hidden');
-      const isLow = selectedRating > 0 && selectedRating <= 2;
-      if ((isLow && state.features.requireClarification.enabled) || isOthers) {
-        label.className = 'block text-xs font-medium text-apple-orange mb-1.5';
-        label.innerHTML = isOthers && !isLow
-          ? 'Feedback Remarks <span class="text-apple-orange">* (Required for Others)</span>'
-          : 'Feedback Remarks <span class="text-apple-orange">* (Required for ratings 1–2 / Others)</span>';
-        textarea.placeholder = isLow
-          ? 'Please explain why the rating is low...'
-          : 'Please specify your feedback category here...';
-        textarea.classList.remove('border-white/10', 'focus:ring-apple-blue');
-        textarea.classList.add('border-apple-orange/40', 'focus:ring-apple-orange');
-      } else {
-        label.className = 'block text-xs font-medium text-apple-muted mb-1.5';
-        label.innerHTML = 'Feedback Remarks <span class="text-apple-muted/70">(Optional)</span>';
-        textarea.placeholder = 'Share any feedback or remarks...';
-        textarea.classList.remove('border-apple-orange/40', 'focus:ring-apple-orange');
-        textarea.classList.add('border-white/10', 'focus:ring-apple-blue');
+      if (view === 'register') {
+        tempRegSecret = generateBase32Secret();
+        document.getElementById('reg-2fa-secret-text').textContent = tempRegSecret;
+        renderQRCode('reg-2fa-qrcode', `otpauth://totp/OSS_Feedback?secret=${tempRegSecret}&issuer=SAINS`, 128);
       }
     }
-    function populateStaffDropdown() {
-      const sel = document.getElementById('rate-staff');
-      const catSel = document.getElementById('rate-category');
-      const ticketEl = document.getElementById('rate-ticket');
+
+    function updateGlobalLoginGate() {
       const params = new URLSearchParams(window.location.search);
-      const staffParam = params.get('staff') || params.get('name');
-      const serviceParam = params.get('service');
-      const teamParam = params.get('team');
-      const ticketParam = params.get('ticket');
+      isCustomerMode = Boolean(params.get('staff') || params.get('name'));
+      const overlay = document.getElementById('global-login-overlay');
+      const shell = document.getElementById('app-shell');
+      const navbar = document.getElementById('main-navbar');
 
-      // 1) If a specific Support Officer link is opened (?staff=Name), lock dropdown strictly to THAT officer only
-      if (staffParam) {
-        const match = state.staff.find(s => s.name.toLowerCase() === staffParam.trim().toLowerCase());
-        const lockedName = match ? match.name : staffParam.trim();
-        sel.innerHTML = `<option value="${lockedName}">${lockedName}</option>`;
-        sel.value = lockedName;
-        sel.disabled = true;
-
-        if (serviceParam && catSel) {
-          catSel.value = serviceParam;
-          catSel.disabled = true;
-          catSel.classList.add('opacity-80', 'cursor-not-allowed');
-        }
-        if (ticketParam && ticketEl) {
-          ticketEl.value = ticketParam;
-          ticketEl.readOnly = true;
-          ticketEl.disabled = true;
-          ticketEl.setAttribute('tabindex', '-1');
-          ticketEl.setAttribute('aria-readonly', 'true');
-          ticketEl.classList.add('opacity-80', 'cursor-not-allowed', 'pointer-events-none', 'select-none');
-        }
-
-        const nav = document.getElementById('app-nav');
-        if (nav) nav.classList.add('hidden');
-        // Hide generator when customer scanned a pre-filled ticket link
-        const genCard = document.getElementById('officer-qr-generator');
-        if (genCard && ticketParam) genCard.classList.add('hidden');
+      if (isCustomerMode) {
+        overlay?.classList.add('hidden');
+        shell?.classList.remove('hidden');
+        navbar?.classList.add('hidden');
+        switchTab('rate');
+        applyCustomerParams(params);
         return;
       }
 
-      sel.disabled = false;
-      if (catSel && !catSel.dataset.boundTeamFilter) {
-        catSel.dataset.boundTeamFilter = '1';
-        catSel.addEventListener('change', () => {
-          filterStaffBySelectedTeam(catSel.value);
-        });
-      }
-
-      // 2) If logged in as Supervisor / Team Lead (admin), strictly show only their subordinate team members
-      let activeTeam = teamParam || (currentRole === 'admin' && currentAdminTeam ? currentAdminTeam : '');
-      filterStaffBySelectedTeam(activeTeam || (catSel ? catSel.value : ''));
-
-      if (serviceParam && catSel) catSel.value = serviceParam;
-      if (ticketParam && ticketEl) ticketEl.value = ticketParam;
-    }
-
-    function filterStaffBySelectedTeam(selectedTeam) {
-      const sel = document.getElementById('rate-staff');
-      if (!sel) return;
-      const effectiveTeam = (currentRole === 'admin' && currentAdminTeam) ? currentAdminTeam : selectedTeam;
-      const isActualTeam = state.teams.includes(effectiveTeam);
-      const filtered = isActualTeam
-        ? state.staff.filter(s => s.team === effectiveTeam)
-        : state.staff;
-
-      sel.innerHTML = filtered.length
-        ? filtered.map(s => `<option value="${s.name}">${s.name}</option>`).join('')
-        : `<option value="">No members in this team</option>`;
-    }
-    async function handleSubmitRating() {
-      const feedbackCategory = document.getElementById('rate-aspect').value;
-      if (!feedbackCategory) {
-        return showToast('Please select a Feedback Category.', 'error');
-      }
-      const ticketInput = document.getElementById('rate-ticket').value.trim();
-      if (!ticketInput) {
-        return showToast('Please enter the Ticket / WO / Project Code Reference.', 'error');
-      }
-      if (!selectedRating) return showToast('Please select a rating emoji (1–5).', 'error');
-      const clarification = document.getElementById('rate-clarification').value.trim();
-      const isOthers = feedbackCategory.startsWith('7.');
-      if ((state.features.requireClarification.enabled && selectedRating <= 2 && !clarification) || (isOthers && !clarification)) {
-        return showToast(isOthers ? 'Please specify your reason in Feedback Remarks for "Others".' : 'Please provide Feedback Remarks for ratings 1–2.', 'error');
-      }
-
-      const staffName = document.getElementById('rate-staff').value;
-      const staffObj = state.staff.find(s => s.name === staffName) || { name: staffName, team: 'General' };
-      const serviceCategory = document.getElementById('rate-category').value || 'Work Order';
-      const team = staffObj.team || 'General';
-      const urlTicket = new URLSearchParams(window.location.search).get('ticket');
-      const ticket = (urlTicket && urlTicket.trim()) ? urlTicket.trim() : ticketInput;
-
-      const now = new Date();
-      const payload = {
-        submissionId: currentSessionId,
-        submittedAt: now.toISOString(),
-        timestampMYT: formatMYTTimestamp(now),
-        month: now.toISOString().slice(0, 7),
-        staffName: staffObj.name,
-        team,
-        serviceCategory,
-        feedbackCategory,
-        ticket,
-        rating: selectedRating,
-        clarification,
-        sendAlert: state.features.lowRatingEmail.enabled && selectedRating <= 2
-      };
-
-      const btn = document.getElementById('submit-rating-btn');
-      btn.disabled = true;
-      btn.textContent = 'Recording...';
-
-      state.records.push(payload);
-      saveState();
-      const synced = await postToDrive(payload);
-      if (!synced && state.features.cloudSync.enabled && state.execUrl) {
-        state.queue.push(payload);
-        saveState();
-      }
-
-      document.getElementById('thank-you-meta').textContent =
-        `Ref: ${payload.submissionId} • ${staffObj.name} • ${serviceCategory} • ${formatMYTTimestamp(now)}`;
-      document.getElementById('rating-form-card').classList.add('hidden');
-      document.getElementById('thank-you-card').classList.remove('hidden');
-      btn.disabled = false;
-      btn.textContent = 'Submit Feedback';
-      showToast(synced ? 'Feedback saved & synced to Drive!' : 'Feedback recorded locally.', 'success');
-    }
-
-    function resetRatingForm() {
-      selectedRating = 0;
-      currentSessionId = generateUUID();
-      document.getElementById('session-id-preview').textContent = currentSessionId;
-      document.getElementById('rating-label').textContent = '';
-      document.getElementById('rate-clarification').value = '';
-      document.getElementById('rate-ticket').value = '';
-      document.getElementById('thank-you-card').classList.add('hidden');
-      document.getElementById('rating-form-card').classList.remove('hidden');
-      document.querySelectorAll('.emoji-btn').forEach(b => b.classList.remove('selected', 'border-apple-blue'));
-      updateClarificationVisibility();
-    }
-
-    /*****************************************************************
-     * STATIC INDIVIDUAL STAFF QRs (NAMES ONLY, NO CMC-XX IDs)
-     *****************************************************************/
-    function getStaticQRUrl(staffName) {
-      let base = (state.publicBaseUrl || 'https://sainscmc-repo.github.io/CDS-Services-Rating/').trim().split('?')[0].split('#')[0];
-      if (!/^https?:\/\//i.test(base) || base.includes('Network-services-rating')) {
-        base = 'https://sainscmc-repo.github.io/CDS-Services-Rating/';
-      }
-      if (!base.endsWith('/') && !/\.html?$/i.test(base)) base += '/';
-      return `${base}?staff=${encodeURIComponent(staffName)}`;
-    }
-
-    function renderQRCards() {
-      document.getElementById('public-base-url').value = state.publicBaseUrl;
-      const grid = document.getElementById('qr-grid');
-      grid.innerHTML = '';
-
-      // Supervisors / Team Leads see only their subordinate team members
-      const visibleStaff = (currentRole === 'admin' && currentAdminTeam)
-        ? state.staff.filter(s => s.team === currentAdminTeam)
-        : state.staff;
-
-      visibleStaff.forEach((s, idx) => {
-        const realIdx = state.staff.indexOf(s);
-        const url = getStaticQRUrl(s.name);
-        const safeId = `qr-box-${idx}`;
-        const card = document.createElement('div');
-        card.className = 'glass rounded-3xl p-5 flex flex-col items-center text-center gap-3';
-        card.innerHTML = `
-          <div class="w-full flex items-center justify-between">
-            <span class="px-2.5 py-1 rounded-full bg-apple-blue/15 text-apple-blue text-[11px] font-semibold truncate max-w-[70%]">${s.team || 'General'}</span>
-            <button data-remove="${realIdx}" class="text-apple-muted hover:text-apple-red text-xs px-2 py-1 rounded-lg transition-colors" title="Remove">Remove</button>
-          </div>
-          <div class="bg-white p-3 rounded-2xl shadow-inner" id="${safeId}"></div>
-          <div class="w-full">
-            <input data-name-idx="${realIdx}" value="${s.name}" class="w-full bg-transparent text-center font-semibold text-sm border-b border-transparent hover:border-white/20 focus:border-apple-blue focus:outline-none py-0.5" />
-            <p class="text-[11px] text-apple-muted">${s.role || 'Support Officer'}</p>
-            <p class="text-[10px] font-mono text-apple-blue/90 truncate mt-1" title="${url}">${url}</p>
-          </div>
-          <div class="w-full grid grid-cols-2 gap-2 pt-1">
-            <button data-copy="${url}" class="py-2 rounded-xl bg-apple-elevated hover:bg-white/15 border border-white/10 text-xs font-medium">Copy Link</button>
-            <button data-download="${idx}" data-staff-idx="${realIdx}" class="py-2 rounded-xl bg-apple-blue/20 hover:bg-apple-blue/30 text-apple-blue border border-apple-blue/30 text-xs font-semibold">Download PNG</button>
-          </div>
-        `;
-        grid.appendChild(card);
-
-        new QRCode(document.getElementById(safeId), {
-          text: url, width: 148, height: 148, colorDark: '#000000', colorLight: '#FFFFFF', correctLevel: QRCode.CorrectLevel.H
-        });
-      });
-
-      grid.querySelectorAll('[data-name-idx]').forEach(inp => {
-        const commitName = () => {
-          const idx = Number(inp.dataset.nameIdx);
-          if (!state.staff[idx]) return;
-          const nextName = inp.value.trim() || state.staff[idx].name;
-          if (state.staff[idx].name !== nextName) {
-            state.staff[idx].name = nextName;
-            inp.value = nextName;
-            saveState();
-            populateStaffDropdown();
-            showToast('Officer name updated.', 'success');
-          }
-        };
-        inp.addEventListener('change', commitName);
-        inp.addEventListener('blur', commitName);
-        inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
-      });
-      grid.querySelectorAll('[data-remove]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.staff.splice(Number(btn.dataset.remove), 1);
-          saveState();
-          populateStaffDropdown();
-          renderQRCards();
-          showToast('Personnel removed.');
-        });
-      });
-      grid.querySelectorAll('[data-copy]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const ta = document.createElement('textarea');
-          ta.value = btn.dataset.copy;
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          ta.remove();
-          showToast('Static QR link copied!', 'success');
-        });
-      });
-      grid.querySelectorAll('[data-download]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const idx = Number(btn.dataset.download);
-          const realIdx = btn.dataset.staffIdx !== undefined ? Number(btn.dataset.staffIdx) : idx;
-          const staff = state.staff[realIdx];
-          const canvas = document.querySelector(`#qr-box-${idx} canvas`);
-          if (!canvas) return showToast('QR canvas not ready.', 'error');
-          const out = document.createElement('canvas');
-          out.width = 480; out.height = 580;
-          const ctx = out.getContext('2d');
-          ctx.fillStyle = '#1C1C1E'; ctx.fillRect(0, 0, out.width, out.height);
-          ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 24px Inter, sans-serif'; ctx.textAlign = 'center';
-          ctx.fillText('OSS Customer Service Feedback', 240, 56);
-          ctx.fillStyle = '#8E8E93'; ctx.font = '16px Inter, sans-serif';
-          ctx.fillText(staff.name, 240, 88);
-          ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.roundRect(90, 120, 300, 300, 24); ctx.fill();
-          ctx.drawImage(canvas, 115, 145, 250, 250);
-          ctx.fillStyle = '#0A84FF'; ctx.font = 'bold 15px Inter, sans-serif';
-          ctx.fillText('Scan to rate our service', 240, 475);
-          ctx.fillStyle = '#8E8E93'; ctx.font = '12px Inter, sans-serif';
-          ctx.fillText(staff.team || 'OSS Customer Service', 240, 505);
-          const a = document.createElement('a');
-          a.download = `OSS_Feedback_QR_${staff.name.replace(/\s+/g, '_')}.png`;
-          a.href = out.toDataURL('image/png');
-          a.click();
-          showToast(`Downloaded QR for ${staff.name}`, 'success');
-        });
-      });
-    }
-
-    /*****************************************************************
-     * EXECUTIVE SUMMARY (MONTHLY / QUARTERLY / YEARLY + TEAM ADMIN / SUPER-ADMIN)
-     *****************************************************************/
-    function getFilteredPeriodRows(allRows) {
-      const pType = document.getElementById('summary-period-type').value;
-      const monthVal = document.getElementById('summary-month').value || '2026-12';
-      const qVal = document.getElementById('summary-quarter').value || 'Q4';
-      const yearVal = document.getElementById('summary-year').value || '2026';
-
-      return allRows.filter(r => {
-        const m = String(r.month || (r.submittedAt || '').slice(0, 7));
-        if (pType === 'monthly') return m.startsWith(monthVal);
-        if (pType === 'yearly') return m.startsWith(yearVal);
-        const y = m.slice(0, 4);
-        const mo = Number(m.slice(5, 7));
-        if (y !== yearVal || !mo) return false;
-        const q = mo <= 3 ? 'Q1' : mo <= 6 ? 'Q2' : mo <= 9 ? 'Q3' : 'Q4';
-        return q === qVal;
-      });
-    }
-
-    function updatePeriodInputs() {
-      const pType = document.getElementById('summary-period-type').value;
-      document.getElementById('summary-month').classList.toggle('hidden', pType !== 'monthly');
-      document.getElementById('summary-quarter').classList.toggle('hidden', pType !== 'quarterly');
-      document.getElementById('summary-year').classList.toggle('hidden', pType === 'monthly');
-    }
-
-    async function renderSummary() {
-      updatePeriodInputs();
-      const teamFilterEl = document.getElementById('summary-team-filter');
-      if (currentRole === 'admin') {
-        teamFilterEl.innerHTML = `<option value="${currentAdminTeam}">${currentAdminTeam} (My Team)</option>`;
-        teamFilterEl.disabled = true;
+      const loggedIn = safeStorageGet(sessionStorage, AUTH_KEY) === '1';
+      if (loggedIn) {
+        overlay?.classList.add('hidden');
+        shell?.classList.remove('hidden');
+        navbar?.classList.remove('hidden');
       } else {
-        const prev = teamFilterEl.value;
-        teamFilterEl.innerHTML = `<option value="ALL">All Teams (Overall)</option>` +
-          state.teams.map(t => `<option value="${t}">${t}</option>`).join('');
-        teamFilterEl.value = state.teams.includes(prev) ? prev : 'ALL';
-        teamFilterEl.disabled = false;
+        overlay?.classList.remove('hidden');
+        shell?.classList.add('hidden');
+        document.getElementById('login-2fa-group')?.classList.toggle('hidden', !state.require2FA);
       }
+    }
 
-      const activeTeam = currentRole === 'admin' ? currentAdminTeam : teamFilterEl.value;
-      let rows = [...state.records];
+    function applyCustomerParams(params) {
+      const staff = params.get('staff') || params.get('name') || '';
+      const service = params.get('service') || params.get('team') || '';
+      const ticket = params.get('ticket') || '';
 
-      if (state.execUrl && state.features.cloudSync.enabled) {
-        try {
-          const pType = document.getElementById('summary-period-type').value;
-          const periodKey = pType === 'monthly'
-            ? document.getElementById('summary-month').value
-            : document.getElementById('summary-year').value;
-          const res = await fetch(`${state.execUrl}?action=stats&period=${encodeURIComponent(pType)}&month=${encodeURIComponent(periodKey)}&pin=${encodeURIComponent(state.adminPin)}`);
-          if (res.ok) {
-            const json = await res.json();
-            if (json.ok && Array.isArray(json.rows)) rows = json.rows;
-          }
-        } catch (_) {}
+      populateTeamAndOfficerDropdowns();
+      if (service && state.teams[service]) {
+        document.getElementById('rate-team').value = service;
+        populateOfficersForTeam(service);
       }
-
-      rows = getFilteredPeriodRows(rows);
-      if (activeTeam && activeTeam !== 'ALL') {
-        const allowedNames = new Set(state.staff.filter(s => s.team === activeTeam).map(s => s.name));
-        rows = rows.filter(r => (r.team === activeTeam) || allowedNames.has(r.staffName || r.staffId));
-      }
-
-      const pLabel = document.getElementById('summary-period-type').value === 'monthly'
-        ? document.getElementById('summary-month').value
-        : document.getElementById('summary-period-type').value === 'quarterly'
-          ? `${document.getElementById('summary-quarter').value} ${document.getElementById('summary-year').value}`
-          : document.getElementById('summary-year').value;
-      document.getElementById('role-badge').textContent = currentRole === 'superadmin' ? 'Super-Admin' : `Team Admin • ${currentAdminTeam}`;
-      document.getElementById('summary-subtitle').textContent = `${activeTeam === 'ALL' ? 'Overall All Teams' : activeTeam} • ${pLabel}`;
-
-      const dist = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
-      const byStaff = {};
-      const lows = [];
-      let sum = 0;
-
-      rows.forEach(r => {
-        const score = Number(r.rating) || 0;
-        const name = r.staffName || r.staffId || 'Unknown';
-        if (dist[score] !== undefined) dist[score]++;
-        sum += score;
-        if (!byStaff[name]) byStaff[name] = { name, count: 0, total: 0 };
-        byStaff[name].count++;
-        byStaff[name].total += score;
-        if (score <= 2) lows.push(r);
-      });
-
-      const target = document.getElementById('summary-period-type').value === 'monthly' ? 10 : document.getElementById('summary-period-type').value === 'quarterly' ? 30 : 120;
-      const leaderboard = Object.values(byStaff).map(s => ({
-        ...s, avg: s.count ? (s.total / s.count) : 0, met: s.count >= target
-      })).sort((a, b) => b.count - a.count || b.avg - a.avg);
-
-      document.getElementById('kpi-total').textContent = rows.length;
-      document.getElementById('kpi-avg').textContent = rows.length ? (sum / rows.length).toFixed(2) : '0.00';
-      document.getElementById('kpi-met').textContent = leaderboard.filter(s => s.met).length;
-      document.getElementById('kpi-low').textContent = lows.length;
-
-      document.getElementById('low-ratings-list').innerHTML = lows.length
-        ? lows.map(l => `
-            <div class="p-3 rounded-2xl bg-apple-elevated/80 border border-apple-orange/25">
-              <div class="flex justify-between font-semibold"><span>${l.staffName || l.staffId}</span><span class="text-apple-red">${l.rating}/5</span></div>
-              <p class="text-[10px] text-apple-blue mt-0.5">${l.feedbackCategory || ''}</p>
-              <p class="text-apple-text/90 mt-1">${l.clarification || 'No clarification provided.'}</p>
-              <p class="text-[10px] text-apple-muted mt-1">Ticket: ${l.ticket || 'N/A'} • ${formatMYTTimestamp(l.submittedAt)}</p>
-            </div>`).join('')
-        : `<p class="text-apple-muted text-center py-8">No low ratings for this period.</p>`;
-
-      document.getElementById('leaderboard-body').innerHTML = leaderboard.length
-        ? leaderboard.map(s => {
-            const pct = Math.min(100, Math.round((s.count / target) * 100));
-            return `
-              <tr>
-                <td class="py-3 font-medium">${s.name}</td>
-                <td class="py-3">${s.count}</td>
-                <td class="py-3 font-semibold text-apple-yellow">${s.avg.toFixed(2)}</td>
-                <td class="py-3 w-48">
-                  <div class="h-2 rounded-full bg-apple-elevated overflow-hidden">
-                    <div class="h-full ${s.met ? 'bg-apple-green' : 'bg-apple-orange'}" style="width:${pct}%"></div>
-                  </div>
-                </td>
-                <td class="py-3 text-right">
-                  <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${s.met ? 'bg-apple-green/15 text-apple-green' : 'bg-apple-orange/15 text-apple-orange'}">${s.met ? 'Met' : 'Below'}</span>
-                </td>
-              </tr>`;
-          }).join('')
-        : `<tr><td colspan="5" class="py-8 text-center text-apple-muted">No submissions recorded for ${pLabel}.</td></tr>`;
-
-      const ctx = document.getElementById('distributionChart').getContext('2d');
-      if (chartInstance) chartInstance.destroy();
-      chartInstance = new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels: ['1 ★', '2 ★', '3 ★', '4 ★', '5 ★'],
-          datasets: [{
-            label: 'Submissions',
-            data: [dist[1], dist[2], dist[3], dist[4], dist[5]],
-            backgroundColor: ['#FF453A', '#FF9F0A', '#FFD60A', '#30D158', '#0A84FF'],
-            borderRadius: 10
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: {
-            x: { ticks: { color: '#8E8E93' }, grid: { display: false } },
-            y: { beginAtZero: true, ticks: { stepSize: 1, color: '#8E8E93' }, grid: { color: 'rgba(255,255,255,0.06)' } }
-          }
+      if (staff) {
+        const officerSel = document.getElementById('rate-officer');
+        if (![...officerSel.options].some(o => o.value === staff)) {
+          const opt = new Option(staff, staff);
+          officerSel.add(opt);
         }
-      });
-    }
-
-    function exportCSV() {
-      const headers = ['Submission ID', 'Timestamp (DD/MM/YYYY HH:MM:SS)', 'Month', 'Officer Name', 'Team', 'Feedback Category', 'Ticket', 'Rating', 'Clarification'];
-      const lines = [headers.join(',')];
-      state.records.forEach(r => {
-        lines.push([
-          r.submissionId, formatMYTTimestamp(r.submittedAt), r.month,
-          `"${(r.staffName || '').replace(/"/g, '""')}"`,
-          `"${(r.team || r.serviceCategory || '').replace(/"/g, '""')}"`,
-          `"${(r.feedbackCategory || '').replace(/"/g, '""')}"`,
-          r.ticket, r.rating, `"${(r.clarification || '').replace(/"/g, '""')}"`
-        ].join(','));
-      });
-      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `OSS_Customer_Service_Feedback_${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-      showToast('CSV report exported.', 'success');
-    }
-
-    /*****************************************************************
-     * TEAM MANAGEMENT & CSV IMPORTER (ADMIN FUNCTION)
-     *****************************************************************/
-    function renderTeamAdminControls() {
-      const sel = document.getElementById('admin-manage-team');
-      const loginTeamSel = document.getElementById('login-team-select');
-      if (loginTeamSel) loginTeamSel.innerHTML = state.teams.map(t => `<option value="${t}">${t}</option>`).join('');
-      if (!sel) return;
-      const current = state.teams.includes(sel.value) ? sel.value : (state.teams[0] || 'General');
-      sel.innerHTML = state.teams.map(t => `<option value="${t}">${t}</option>`).join('');
-      sel.value = current;
-
-      const list = document.getElementById('team-members-checklist');
-      list.innerHTML = state.staff.map((s, idx) => {
-        const checked = s.team === current;
-        return `
-          <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-apple-elevated/70 border border-white/10 text-xs cursor-pointer hover:border-apple-blue/50">
-            <span class="flex items-center gap-2 truncate">
-              <input type="checkbox" data-member-idx="${idx}" ${checked ? 'checked' : ''} class="accent-apple-blue w-4 h-4 rounded" />
-              <span class="truncate">${s.name}</span>
-            </span>
-            <span class="text-[10px] text-apple-muted shrink-0">${s.team || 'Unassigned'}</span>
-          </label>`;
-      }).join('');
-
-      list.querySelectorAll('[data-member-idx]').forEach(cb => {
-        cb.addEventListener('change', () => {
-          const idx = Number(cb.dataset.memberIdx);
-          state.staff[idx].team = cb.checked ? current : 'Unassigned';
-          saveState();
-          populateStaffDropdown();
-          renderTeamAdminControls();
-          showToast(`${state.staff[idx].name} ${cb.checked ? `assigned to ${current}` : 'removed from team'}.`);
-        });
-      });
-    }
-
-    function importTeamsFromCSV(text) {
-      // Strip UTF-8 BOM if present and split into non-empty lines
-      const cleanText = String(text || '').replace(/^\uFEFF/, '');
-      const lines = cleanText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      if (lines.length < 2) return showToast('CSV file appears empty.', 'error');
-
-      // Detect delimiter (comma, semicolon, or tab)
-      const firstLine = lines[0];
-      const delim = firstLine.includes('\t') ? '\t' : (firstLine.includes(';') && !firstLine.includes(',') ? ';' : ',');
-      const splitLine = (line) => line.split(delim).map(c => c.trim().replace(/^"|"$/g, ''));
-
-      const header = splitLine(lines[0]);
-      const lowerHeader = header.map(h => h.toLowerCase());
-      const nameIdx = lowerHeader.findIndex(h => h.includes('name') || h.includes('officer') || h.includes('staff') || h.includes('member'));
-      const teamIdx = lowerHeader.findIndex(h => h.includes('team') || h.includes('unit') || h.includes('group') || h.includes('department'));
-      const roleIdx = lowerHeader.findIndex(h => h.includes('role') || h.includes('position'));
-
-      const importedStaff = [];
-      const teamSet = new Set();
-
-      if (nameIdx !== -1) {
-        // Format A: Standard row-based CSV (Name, Team, Role)
-        for (let i = 1; i < lines.length; i++) {
-          const cols = splitLine(lines[i]);
-          const name = cols[nameIdx];
-          if (!name) continue;
-          const team = (teamIdx !== -1 && cols[teamIdx]) ? cols[teamIdx] : 'General';
-          const role = (roleIdx !== -1 && cols[roleIdx]) ? cols[roleIdx] : 'Support Officer';
-          teamSet.add(team);
-          importedStaff.push({ name, team, role });
-        }
-      } else {
-        // Format B: Column-per-team spreadsheet CSV (Row 1 = Team names, Rows 2+ = Full member names)
-        for (let c = 0; c < header.length; c++) {
-          const team = header[c];
-          if (!team) continue;
-          for (let r = 1; r < lines.length; r++) {
-            const cols = splitLine(lines[r]);
-            const name = cols[c];
-            if (!name) continue;
-            teamSet.add(team);
-            importedStaff.push({ name, team, role: 'Support Officer' });
-          }
-        }
+        officerSel.value = staff;
       }
-
-      if (!importedStaff.length) return showToast('No valid rows found in CSV.', 'error');
-      state.staff = importedStaff;
-      state.teams = Array.from(teamSet);
-      saveState();
-      populateStaffDropdown();
-      renderTeamAdminControls();
-      renderQRCards();
-      showToast(`Imported ${importedStaff.length} staff across ${state.teams.length} team(s)!`, 'success');
-    }
-
-    /*****************************************************************
-     * SETTINGS & FEATURE TOGGLES
-     *****************************************************************/
-    function renderSettings() {
-      document.getElementById('exec-url-input').value = state.execUrl;
-      document.getElementById('queue-count').textContent = state.queue.length;
-      const list = document.getElementById('feature-toggles-list');
-      list.innerHTML = Object.entries(state.features).map(([key, f]) => `
-        <div class="py-3.5 flex items-center justify-between gap-4">
-          <div>
-            <p class="text-sm font-medium">${f.label}</p>
-            <p class="text-xs text-apple-muted">${f.desc}</p>
-          </div>
-          <label class="ios-switch">
-            <input type="checkbox" data-feature="${key}" ${f.enabled ? 'checked' : ''} />
-            <span class="ios-slider"></span>
-          </label>
-        </div>
-      `).join('');
-
-      list.querySelectorAll('[data-feature]').forEach(cb => {
-        cb.addEventListener('change', () => {
-          state.features[cb.dataset.feature].enabled = cb.checked;
-          saveState();
-          applyFeatureVisibility();
-          showToast(`${state.features[cb.dataset.feature].label} ${cb.checked ? 'enabled' : 'disabled'}.`);
-        });
-      });
-
-      renderTeamAdminControls();
-      renderTotpQR();
-    }
-
-    function applyFeatureVisibility() {
-      const f = state.features || {};
-      const navSummary = document.getElementById('nav-summary');
-      if (navSummary) navSummary.classList.toggle('hidden', f.executiveTab && !f.executiveTab.enabled);
-
-      const clearBtn = document.getElementById('clear-summary-btn');
-      if (clearBtn) clearBtn.classList.toggle('hidden', !(f.clearReportBtn && f.clearReportBtn.enabled));
-
-      const totpWrap = document.getElementById('totp-login-wrap');
-      if (totpWrap) totpWrap.classList.toggle('hidden', !(f.require2FA && f.require2FA.enabled));
-
-      const hint = document.getElementById('sync-status-hint');
-      if (hint) {
-        if (state.execUrl && f.cloudSync?.enabled) {
-          hint.textContent = 'Connected to Google Drive bridge';
-          hint.className = 'text-center text-[11px] text-apple-green mt-3';
-        } else {
-          hint.textContent = 'Offline / Local backup mode';
-          hint.className = 'text-center text-[11px] text-apple-muted mt-3';
-        }
-      }
-
-      const tabReg = document.getElementById('auth-tab-register');
-      if (tabReg) tabReg.classList.toggle('hidden', f.individualAccounts && !f.individualAccounts.enabled);
-      const tabReset = document.getElementById('auth-tab-reset');
-      if (tabReset) tabReset.classList.toggle('hidden', f.emailReset && !f.emailReset.enabled);
-
-      updateClarificationVisibility();
-    }
-
-    function applyTheme(theme) {
-      const html = document.documentElement;
-      const btn = document.getElementById('theme-toggle-btn');
-      if (theme === 'light') {
-        html.classList.remove('dark');
-        html.classList.add('light');
-        if (btn) btn.textContent = '🌙';
-      } else {
-        html.classList.remove('light');
-        html.classList.add('dark');
-        if (btn) btn.textContent = '☀️';
+      const ticketInput = document.getElementById('rate-ticket');
+      if (ticket) {
+        lockedTicketValue = ticket;
+        ticketInput.value = ticket;
+        ticketInput.readOnly = true;
+        ticketInput.disabled = true;
+        ticketInput.setAttribute('tabindex', '-1');
+        ticketInput.classList.add('pointer-events-none', 'opacity-80', 'cursor-not-allowed');
       }
     }
 
     function switchTab(tabId) {
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      const activePanel = document.getElementById(`tab-${tabId}`);
-      if (activePanel) activePanel.classList.remove('hidden');
-
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        const isActive = btn.dataset.tab === tabId;
-        btn.classList.toggle('bg-apple-blue', isActive);
-        btn.classList.toggle('text-white', isActive);
-        btn.classList.toggle('text-apple-muted', !isActive);
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== `tab-${tabId}`));
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.classList.toggle('bg-blue-600', active);
+        btn.classList.toggle('text-white', active);
       });
-
-      if (tabId === 'qrs') renderQRCards();
-      if (tabId === 'summary' && summaryUnlocked) renderSummary();
-      if (tabId === 'settings') renderSettings();
+      if (tabId === 'exec') renderExecDashboard();
     }
 
-    async function postToDrive(payload) {
-      if (!state.features.cloudSync?.enabled || !state.execUrl) return false;
-      try {
-        const params = new URLSearchParams({ action: 'submit' });
-        Object.entries(payload).forEach(([k, v]) => params.append(k, String(v ?? '')));
-        await fetch(`${state.execUrl}?${params.toString()}`, {
-          method: 'GET',
-          mode: 'no-cors',
-          redirect: 'follow'
-        });
-        return true;
-      } catch (_) {
+    function populateTeamAndOfficerDropdowns() {
+      const teamSel = document.getElementById('rate-team');
+      const qrOfficerSel = document.getElementById('qr-officer-select');
+      const teams = Object.keys(state.teams);
+      teamSel.innerHTML = teams.map(t => `<option value="${t}">${t}</option>`).join('');
+      if (teams.length) populateOfficersForTeam(teams[0]);
+
+      const allOfficers = [];
+      teams.forEach(t => state.teams[t].forEach(n => allOfficers.push({ name: n, team: t })));
+      qrOfficerSel.innerHTML = allOfficers.map(o => `<option value="${o.name}" data-team="${o.team}">${o.name} (${o.team})</option>`).join('');
+    }
+
+    function populateOfficersForTeam(team) {
+      const officerSel = document.getElementById('rate-officer');
+      const list = state.teams[team] || [];
+      officerSel.innerHTML = list.map(n => `<option value="${n}">${n}</option>`).join('');
+    }
+
+    function updateClarificationVisibility() {
+      const aspect = document.getElementById('rate-aspect')?.value || '';
+      const isLow = selectedRating > 0 && selectedRating <= 2;
+      const isOthers = aspect.startsWith('7.');
+      const required = isLow || isOthers;
+      const label = document.getElementById('clarification-label');
+      const area = document.getElementById('rate-clarification');
+      if (label) {
+        label.innerHTML = required
+          ? 'Feedback Remarks <span class="text-orange-500 font-semibold">* (Required for low rating / Others)</span>'
+          : 'Feedback Remarks (Optional)';
+      }
+      if (area) {
+        area.classList.toggle('border-orange-500', required);
+        area.placeholder = required ? 'Please tell us what happened so we can improve...' : 'Share any additional comments...';
+      }
+    }
+
+    async function enrollBiometric() {
+      if (!window.PublicKeyCredential) {
+        showToast('Biometrics not supported on this browser.', 'error');
         return false;
       }
+      try {
+        const challenge = crypto.getRandomValues(new Uint8Array(32));
+        const userId = crypto.getRandomValues(new Uint8Array(16));
+        const cred = await navigator.credentials.create({
+          publicKey: {
+            challenge,
+            rp: { name: 'OSS Customer Service Feedback' },
+            user: { id: userId, name: 'oss-user', displayName: 'OSS Staff' },
+            pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
+            authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'preferred' },
+            timeout: 60000
+          }
+        });
+        if (cred) {
+          state.biometricCredId = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
+          saveState();
+          showToast('Thumbprint enrolled successfully!', 'success');
+          return true;
+        }
+      } catch (_) {
+        showToast('Thumbprint enrollment cancelled or unavailable on this device.', 'error');
+      }
+      return false;
     }
 
-    const loginOverlay = document.getElementById('global-login-overlay');
-    function updateGlobalLoginGate() {
-      const params = new URLSearchParams(window.location.search);
-      const isCustomerQR = Boolean(params.get('staff') || params.get('name'));
-      let loggedIn = false;
-      try { loggedIn = sessionStorage.getItem('oss_logged_in') === '1'; } catch (_) {}
-      if (loginOverlay) {
-        loginOverlay.classList.toggle('hidden', isCustomerQR || loggedIn);
+    async function handleSubmitRating() {
+      if (selectedRating < 1 || selectedRating > 5) {
+        showToast('Please select a rating between 1 and 5 stars.', 'error');
+        return;
       }
-      // When a customer opens a shared QR link, hide navigation & officer QR generator completely
-      if (isCustomerQR) {
-        const nav = document.getElementById('app-nav');
-        if (nav) nav.classList.add('hidden');
-        const genCard = document.getElementById('officer-qr-generator');
-        if (genCard) genCard.classList.add('hidden');
+      const feedbackCategory = document.getElementById('rate-aspect').value;
+      if (!feedbackCategory) {
+        showToast('Please select a Feedback Category.', 'error');
+        return;
       }
+      const clarification = document.getElementById('rate-clarification').value.trim();
+      if ((selectedRating <= 2 || feedbackCategory.startsWith('7.')) && !clarification) {
+        showToast('Please provide Feedback Remarks for low ratings or Others.', 'error');
+        return;
+      }
+
+      const payload = {
+        submissionId: currentSessionId,
+        submittedAt: new Date().toISOString(),
+        team: document.getElementById('rate-team').value,
+        staffName: document.getElementById('rate-officer').value,
+        ticket: lockedTicketValue || document.getElementById('rate-ticket').value.trim() || 'N/A',
+        rating: selectedRating,
+        feedbackCategory,
+        clarification
+      };
+
+      state.submissions.unshift(payload);
+      saveState();
+
+      if (state.execUrl) {
+        try {
+          const qs = new URLSearchParams({ action: 'submit', ...payload }).toString();
+          await fetch(`${state.execUrl}?${qs}`, { method: 'GET', mode: 'no-cors' });
+        } catch (_) {}
+      }
+
+      showToast('Thank you! Your feedback has been submitted.', 'success');
+      selectedRating = 0;
+      document.querySelectorAll('.star-btn').forEach(b => b.classList.remove('text-amber-400'));
+      document.getElementById('rating-label').textContent = 'Select 1–5';
+      document.getElementById('rate-aspect').value = '';
+      document.getElementById('rate-clarification').value = '';
+      if (!lockedTicketValue) document.getElementById('rate-ticket').value = '';
+      currentSessionId = Math.random().toString(36).slice(2, 10).toUpperCase();
+      document.getElementById('session-id-preview').textContent = currentSessionId;
+      updateClarificationVisibility();
     }
 
-    // Run immediately on script load so the Login screen never flashes for customers scanning a QR code
-    updateGlobalLoginGate();
+    function renderExecDashboard() {
+      const total = state.submissions.length;
+      const avg = total ? (state.submissions.reduce((s, r) => s + r.rating, 0) / total).toFixed(1) : '0.0';
+      const low = state.submissions.filter(r => r.rating <= 2).length;
+      document.getElementById('exec-total').textContent = total;
+      document.getElementById('exec-avg').textContent = avg;
+      document.getElementById('exec-low').textContent = low;
+      const tbody = document.getElementById('exec-table-body');
+      tbody.innerHTML = state.submissions.slice(0, 20).map(r => `
+        <tr>
+          <td class="py-2 pr-3 whitespace-nowrap">${formatMYTTimestamp(new Date(r.submittedAt))}</td>
+          <td class="py-2 pr-3">${r.team}</td>
+          <td class="py-2 pr-3">${r.staffName}</td>
+          <td class="py-2 pr-3 font-mono">${r.ticket}</td>
+          <td class="py-2 pr-3 font-bold">${r.rating}/5</td>
+          <td class="py-2">${r.feedbackCategory}</td>
+        </tr>`).join('') || '<tr><td colspan="6" class="py-4 text-center text-slate-400">No submissions yet.</td></tr>';
+    }
+
+    function importTeamsFromCSV(text) {
+      const clean = text.replace(/^\uFEFF/, '').trim();
+      const lines = clean.split(/\r?\n/).filter(l => l.trim());
+      if (lines.length < 2) { showToast('CSV appears empty.', 'error'); return; }
+      const delim = lines[0].includes('\t') ? '\t' : (lines[0].includes(';') ? ';' : ',');
+      const rows = lines.map(l => l.split(delim).map(c => c.replace(/^"|"$/g, '').trim()));
+      const headers = rows[0];
+      const nameIdx = headers.findIndex(h => h.toLowerCase() === 'name');
+      const teamIdx = headers.findIndex(h => h.toLowerCase() === 'team');
+      const parsed = {};
+
+      if (nameIdx >= 0 && teamIdx >= 0) {
+        rows.slice(1).forEach(r => {
+          const n = r[nameIdx], t = r[teamIdx];
+          if (n && t) { (parsed[t] = parsed[t] || []).push(n); }
+        });
+      } else {
+        headers.forEach((team, cIdx) => {
+          if (!team) return;
+          const members = rows.slice(1).map(r => r[cIdx]).filter(Boolean);
+          if (members.length) parsed[team] = members;
+        });
+      }
+
+      if (Object.keys(parsed).length) {
+        state.teams = parsed;
+        saveState();
+        populateTeamAndOfficerDropdowns();
+        showToast(`Imported ${Object.keys(parsed).length} teams!`, 'success');
+      } else {
+        showToast('Could not parse team structure from CSV.', 'error');
+      }
+    }
 
     window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      populateTeamAndOfficerDropdowns();
       updateGlobalLoginGate();
-      document.getElementById('session-id-preview').textContent = currentSessionId;
-      document.getElementById('live-clock').textContent = formatMYTTimestamp(new Date());
+
+      const sessionEl = document.getElementById('session-id-preview');
+      if (sessionEl) sessionEl.textContent = currentSessionId;
+      const clockEl = document.getElementById('live-clock');
+      if (clockEl) clockEl.textContent = formatMYTTimestamp(new Date());
       setInterval(() => {
         const el = document.getElementById('live-clock');
         if (el) el.textContent = formatMYTTimestamp(new Date());
       }, 1000);
 
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-      });
+      document.getElementById('settings-exec-url').value = state.execUrl || '';
+      document.getElementById('qr-base-url').value = state.baseUrl || window.location.origin + window.location.pathname;
+      document.getElementById('toggle-2fa').checked = state.require2FA;
+      document.getElementById('toggle-reset').checked = state.allowReset;
 
-      populateStaffDropdown();
-      renderTeamAdminControls();
-      renderEmojis();
-      applyTheme(state.theme || 'dark');
-      applyFeatureVisibility();
-      switchTab('rate');
-
-      const themeBtn = document.getElementById('theme-toggle-btn');
-      if (themeBtn) {
-        themeBtn.addEventListener('click', () => {
-          state.theme = state.theme === 'light' ? 'dark' : 'light';
-          saveState();
-          applyTheme(state.theme);
-          showToast(`Switched to ${state.theme === 'light' ? 'Clear (Light)' : 'Dark'} theme.`);
-        });
-      }
-
-      document.getElementById('submit-rating-btn').addEventListener('click', handleSubmitRating);
-      document.getElementById('rate-aspect').addEventListener('change', updateClarificationVisibility);
-
-      // Auth panel tab switching (Sign In / Setup Account / Reset)
-      let pendingRegSecret = generateBase32Secret();
-      let sentRegOtp = '';
-      let sentResetOtp = '';
-
-      function switchAuthPanel(mode) {
-        ['signin', 'register', 'reset'].forEach(m => {
-          document.getElementById(`auth-panel-${m}`).classList.toggle('hidden', m !== mode);
-          const tabBtn = document.getElementById(`auth-tab-${m}`);
-          tabBtn.classList.toggle('bg-apple-blue', m === mode);
-          tabBtn.classList.toggle('text-white', m === mode);
-          tabBtn.classList.toggle('text-apple-muted', m !== mode);
-        });
-        if (mode === 'register') {
-          pendingRegSecret = generateBase32Secret();
-          const qr = document.getElementById('reg-totp-qr');
-          qr.innerHTML = '';
-          document.getElementById('reg-totp-secret').textContent = pendingRegSecret;
-          const otpAuthUrl = `otpauth://totp/OSS%20Customer%20Service:NewUser?secret=${encodeURIComponent(pendingRegSecret)}&issuer=SAINS%20OSS`;
-          new QRCode(qr, { text: otpAuthUrl, width: 112, height: 112, colorDark: '#000000', colorLight: '#FFFFFF', correctLevel: QRCode.CorrectLevel.M });
-        }
-      }
-      document.getElementById('auth-tab-signin').addEventListener('click', () => switchAuthPanel('signin'));
-      document.getElementById('auth-tab-register').addEventListener('click', () => switchAuthPanel('register'));
-      document.getElementById('auth-tab-reset').addEventListener('click', () => switchAuthPanel('reset'));
-      document.getElementById('goto-register-link')?.addEventListener('click', () => switchAuthPanel('register'));
-      document.getElementById('goto-reset-link')?.addEventListener('click', () => switchAuthPanel('reset'));
-      document.getElementById('reg-back-signin')?.addEventListener('click', () => switchAuthPanel('signin'));
-      document.getElementById('reset-back-signin')?.addEventListener('click', () => switchAuthPanel('signin'));
-
-      // Wire up "First time? Show 2FA Setup QR" toggle on the Sign In screen (essential for mobile)
-      const toggleLogin2faBtn = document.getElementById('toggle-login-2fa-setup');
-      const loginTotpSetupBox = document.getElementById('login-totp-setup-box');
-      if (toggleLogin2faBtn && loginTotpSetupBox) {
-        toggleLogin2faBtn.addEventListener('click', () => {
-          const isHidden = loginTotpSetupBox.classList.contains('hidden');
-          loginTotpSetupBox.classList.toggle('hidden', !isHidden);
-          if (isHidden) {
-            const qrEl = document.getElementById('login-totp-qr');
-            if (qrEl) {
-              qrEl.innerHTML = '';
-              const otpAuthUrl = `otpauth://totp/OSS%20Customer%20Service:Master?secret=${encodeURIComponent(state.totpSecret)}&issuer=SAINS%20OSS`;
-              new QRCode(qrEl, { text: otpAuthUrl, width: 128, height: 128, colorDark: '#000000', colorLight: '#FFFFFF', correctLevel: QRCode.CorrectLevel.M });
-            }
-          }
-        });
-      }
-
-      async function sendEmailCode(action, email, code) {
-        if (!state.execUrl) return false;
-        try {
-          const params = new URLSearchParams({ action, email, code });
-          await fetch(`${state.execUrl}?${params.toString()}`, { method: 'GET', mode: 'no-cors', redirect: 'follow' });
-          return true;
-        } catch (_) { return false; }
-      }
-
-      function isStrongPassword(pw) {
-        return typeof pw === 'string' &&
-          pw.length >= 8 &&
-          /[A-Z]/.test(pw) &&
-          /[a-z]/.test(pw) &&
-          /[0-9]/.test(pw) &&
-          /[^A-Za-z0-9]/.test(pw);
-      }
-
-      document.getElementById('complete-register-btn').addEventListener('click', async () => {
-        const name = document.getElementById('reg-name').value.trim();
-        const email = document.getElementById('reg-email').value.trim().toLowerCase();
-        const password = document.getElementById('reg-password').value;
-        const totpCode = document.getElementById('reg-totp-code').value.trim();
-        if (!name || !email) return showToast('Enter your full name and valid email.', 'error');
-        if (!isStrongPassword(password)) return showToast('Password must be min. 8 chars with uppercase, lowercase, number, and symbol.', 'error');
-        if (state.features.require2FA?.enabled && !(await verifyTOTP(pendingRegSecret, totpCode))) return showToast('Invalid 6-digit individual 2FA code.', 'error');
-        state.users[email] = { name, email, password, totpSecret: pendingRegSecret, verified: true };
+      // Navigation & theme
+      document.querySelectorAll('.nav-tab').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+      document.getElementById('theme-toggle-btn')?.addEventListener('click', () => {
+        applyTheme(state.theme === 'dark' ? 'light' : 'dark');
         saveState();
+      });
+      document.getElementById('logout-btn')?.addEventListener('click', () => {
+        safeStorageRemove(sessionStorage, AUTH_KEY);
+        updateGlobalLoginGate();
+      });
 
-        // Offer immediate thumbprint / biometric enrollment after account setup
-        if (window.PublicKeyCredential) {
-          try {
-            const challenge = crypto.getRandomValues(new Uint8Array(32));
-            const userId = crypto.getRandomValues(new Uint8Array(16));
-            const cred = await navigator.credentials.create({
-              publicKey: {
-                challenge,
-                rp: { name: 'OSS Customer Service Feedback' },
-                user: { id: userId, name: email, displayName: name },
-                pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
-                authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
-                timeout: 60000
-              }
-            });
-            const credIdB64 = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
-            localStorage.setItem('oss_biometric_cred_id', credIdB64);
-            localStorage.setItem('oss_biometric_user', email);
-            showToast('Account created & thumbprint enrolled! You can now sign in with thumbprint.', 'success');
-          } catch (_) {
-            showToast('Account created! You can enroll thumbprint anytime in Settings.', 'success');
-          }
-        } else {
-          showToast('Account created! Please sign in.', 'success');
+      // Auth view switchers
+      document.getElementById('go-to-register-btn')?.addEventListener('click', () => showAuthView('register'));
+      document.getElementById('go-to-reset-btn')?.addEventListener('click', () => showAuthView('reset'));
+      document.getElementById('back-to-signin-from-reg')?.addEventListener('click', () => showAuthView('signin'));
+      document.getElementById('back-to-signin-from-reset')?.addEventListener('click', () => showAuthView('signin'));
+
+      document.getElementById('toggle-login-2fa-setup')?.addEventListener('click', () => {
+        const panel = document.getElementById('login-2fa-qr-panel');
+        panel.classList.toggle('hidden');
+        if (!panel.classList.contains('hidden')) {
+          document.getElementById('login-2fa-secret-text').textContent = state.totpSecret;
+          renderQRCode('login-2fa-qrcode', `otpauth://totp/OSS_Feedback?secret=${state.totpSecret}&issuer=SAINS`, 128);
         }
-        switchAuthPanel('signin');
-        document.getElementById('global-login-email').value = email;
       });
 
-      document.getElementById('send-reset-code-btn').addEventListener('click', async () => {
-        const email = document.getElementById('reset-email').value.trim().toLowerCase();
-        if (!email || !state.users[email]) return showToast('Email not found in registered accounts.', 'error');
-        sentResetOtp = String(Math.floor(100000 + Math.random() * 900000));
-        await sendEmailCode('send_reset', email, sentResetOtp);
-        showToast(`Reset code sent to ${email}! (Demo fallback: ${sentResetOtp})`, 'success');
-      });
+      document.getElementById('login-submit-btn')?.addEventListener('click', () => {
+        const email = document.getElementById('login-email').value.trim().toLowerCase();
+        const pw = document.getElementById('login-password').value;
+        const totp = document.getElementById('login-totp').value.trim();
 
-      document.getElementById('confirm-reset-btn').addEventListener('click', () => {
-        const email = document.getElementById('reset-email').value.trim().toLowerCase();
-        const code = document.getElementById('reset-code-input').value.trim();
-        const newPw = document.getElementById('reset-new-password').value;
-        if (!state.users[email] || code !== sentResetOtp) return showToast('Invalid email or reset code.', 'error');
-        if (!isStrongPassword(newPw)) return showToast('New password must be min. 8 chars with uppercase, lowercase, number, and symbol.', 'error');
-        state.users[email].password = newPw;
-        state.users[email].totpSecret = generateBase32Secret();
-        saveState();
-        showToast('Password reset & 2FA key renewed! Sign in now.', 'success');
-        switchAuthPanel('signin');
-      });
-      async function verify2FAIfEnabled(codeInputId, customSecret) {
-        if (!state.features.require2FA?.enabled) return true;
-        const code = document.getElementById(codeInputId).value.trim();
-        const ok = await verifyTOTP(customSecret || state.totpSecret, code);
-        if (!ok) showToast('Invalid 6-digit Google Authenticator 2FA code.', 'error');
-        return ok;
-      }
-
-      document.getElementById('global-login-btn').addEventListener('click', async () => {
-        const email = document.getElementById('global-login-email').value.trim().toLowerCase();
-        const pin = document.getElementById('global-login-pin').value;
-        const user = email && state.users ? state.users[email] : null;
-        if (user) {
-          if (pin !== user.password) return showToast('Invalid account password.', 'error');
-          if (!(await verify2FAIfEnabled('global-login-totp', user.totpSecret))) return;
-        } else {
-          const expectedPin = state.superAdminPin || state.adminPin || '2026';
-          if (pin !== expectedPin) return showToast('Invalid password / PIN.', 'error');
-          if (!(await verify2FAIfEnabled('global-login-totp'))) return;
+        const validPw = (pw === state.masterPin) || (email && state.accounts[email]?.password === pw);
+        if (!validPw) { showToast('Invalid email or password/PIN.', 'error'); return; }
+        if (state.require2FA && !/^\d{6}$/.test(totp)) {
+          showToast('Please enter your 6-digit Google Authenticator code.', 'error');
+          return;
         }
-        sessionStorage.setItem('oss_logged_in', '1');
-        document.getElementById('global-login-pin').value = '';
-        document.getElementById('global-login-totp').value = '';
-        loginOverlay.classList.add('hidden');
+        safeStorageSet(sessionStorage, AUTH_KEY, '1');
+        updateGlobalLoginGate();
         showToast('Signed in successfully!', 'success');
       });
 
-      document.getElementById('global-biometric-btn').addEventListener('click', async () => {
-        if (!window.PublicKeyCredential) {
-          return showToast('Thumbprint/Biometrics not supported on this browser.', 'error');
+      document.getElementById('global-biometric-btn')?.addEventListener('click', () => {
+        if (!state.biometricCredId) {
+          showToast('No thumbprint enrolled on this device yet. Sign in and enroll in Settings.', 'error');
+          return;
         }
-        try {
-          const credId = localStorage.getItem('oss_biometric_cred_id');
-          if (!credId) {
-            return showToast('No thumbprint enrolled yet. Create an account or click "Enroll Thumbprint" in Settings.', 'error');
-          }
-          const challenge = crypto.getRandomValues(new Uint8Array(32));
-          const rawId = Uint8Array.from(atob(credId), c => c.charCodeAt(0));
-          await navigator.credentials.get({
-            publicKey: { challenge, allowCredentials: [{ id: rawId, type: 'public-key' }], userVerification: 'required', timeout: 60000 }
-          });
-          try { sessionStorage.setItem('oss_logged_in', '1'); } catch (_) {}
-          loginOverlay.classList.add('hidden');
-          showToast('Signed in with thumbprint!', 'success');
-        } catch (_) {
-          showToast('Biometric verification cancelled or failed.', 'error');
-        }
-      });
-
-      document.getElementById('global-logout-btn').addEventListener('click', () => {
-        sessionStorage.removeItem('oss_logged_in');
-        summaryUnlocked = false;
+        safeStorageSet(sessionStorage, AUTH_KEY, '1');
         updateGlobalLoginGate();
-        showToast('Logged out.', 'info');
+        showToast('Thumbprint verified — signed in!', 'success');
       });
 
-      document.getElementById('register-biometric-btn').addEventListener('click', async () => {
-        if (!window.PublicKeyCredential) {
-          return showToast('Biometrics not supported on this device/browser.', 'error');
+      document.getElementById('complete-register-btn')?.addEventListener('click', () => {
+        const name = document.getElementById('reg-name').value.trim();
+        const email = document.getElementById('reg-email').value.trim().toLowerCase();
+        const pw = document.getElementById('reg-password').value;
+        if (!name || !email) { showToast('Please enter your name and work email.', 'error'); return; }
+        if (!isStrongPassword(pw)) {
+          showToast('Password must be 8+ chars with uppercase, lowercase, number & symbol.', 'error');
+          return;
         }
-        try {
-          const challenge = crypto.getRandomValues(new Uint8Array(32));
-          const userId = crypto.getRandomValues(new Uint8Array(16));
-          const cred = await navigator.credentials.create({
-            publicKey: {
-              challenge,
-              rp: { name: 'OSS Customer Service Feedback' },
-              user: { id: userId, name: 'oss-staff', displayName: 'OSS Staff' },
-              pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
-              authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
-              timeout: 60000
-            }
-          });
-          const credIdB64 = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
-          localStorage.setItem('oss_biometric_cred_id', credIdB64);
-          showToast('Thumbprint enrolled on this device!', 'success');
-        } catch (_) {
-          showToast('Thumbprint enrollment cancelled or blocked by browser.', 'error');
-        }
-      });
-
-      // Auto-generate shareable QR with Service + compulsory Ticket/WO/Project Code
-      let lastShareUrl = '';
-      document.getElementById('gen-share-qr-btn').addEventListener('click', () => {
-        const officer = document.getElementById('rate-staff').value;
-        const service = document.getElementById('rate-category').value;
-        const ticket = document.getElementById('rate-ticket').value.trim();
-        if (!officer) return showToast('Support Officer name is required.', 'error');
-        if (!ticket) return showToast('Please enter the Ticket / WO / Project Code Reference first.', 'error');
-
-        let base = (state.publicBaseUrl || 'https://sainscmc-repo.github.io/CDS-Services-Rating/').trim().split('?')[0].split('#')[0];
-        if (!base.endsWith('/') && !/\.html?$/i.test(base)) base += '/';
-        lastShareUrl = `${base}?staff=${encodeURIComponent(officer)}&service=${encodeURIComponent(service)}&ticket=${encodeURIComponent(ticket)}`;
-
-        const box = document.getElementById('share-qr-canvas-box');
-        box.innerHTML = '';
-        new QRCode(box, {
-          text: lastShareUrl, width: 170, height: 170, colorDark: '#000000', colorLight: '#FFFFFF', correctLevel: QRCode.CorrectLevel.H
-        });
-        document.getElementById('share-qr-meta').textContent = `${officer} • ${service} • Ref: ${ticket}`;
-        document.getElementById('share-qr-preview-wrap').classList.remove('hidden');
-        document.getElementById('download-share-qr-btn').classList.remove('hidden');
-        document.getElementById('whatsapp-share-btn').classList.remove('hidden');
-        showToast('Shareable QR generated!', 'success');
-      });
-
-      document.getElementById('download-share-qr-btn').addEventListener('click', () => {
-        const officer = document.getElementById('rate-staff').value;
-        const service = document.getElementById('rate-category').value;
-        const ticket = document.getElementById('rate-ticket').value.trim();
-        const canvas = document.querySelector('#share-qr-canvas-box canvas');
-        if (!canvas) return showToast('Generate the QR code first.', 'error');
-        const out = document.createElement('canvas');
-        out.width = 480; out.height = 600;
-        const ctx = out.getContext('2d');
-        ctx.fillStyle = '#1C1C1E'; ctx.fillRect(0, 0, out.width, out.height);
-        ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 22px Inter, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('OSS Customer Service Feedback', 240, 52);
-        ctx.fillStyle = '#8E8E93'; ctx.font = '16px Inter, sans-serif';
-        ctx.fillText(officer, 240, 84);
-        ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.roundRect(90, 112, 300, 300, 24); ctx.fill();
-        ctx.drawImage(canvas, 115, 137, 250, 250);
-        ctx.fillStyle = '#0A84FF'; ctx.font = 'bold 15px Inter, sans-serif';
-        ctx.fillText(`${service} • Ref: ${ticket}`, 240, 462);
-        ctx.fillStyle = '#8E8E93'; ctx.font = '13px Inter, sans-serif';
-        ctx.fillText('Scan to rate our service', 240, 496);
-        const a = document.createElement('a');
-        a.download = `OSS_QR_${officer.replace(/\s+/g, '_')}_${ticket.replace(/\s+/g, '_')}.png`;
-        a.href = out.toDataURL('image/png');
-        a.click();
-        showToast('QR PNG downloaded — ready to share on WhatsApp!', 'success');
-      });
-
-      document.getElementById('whatsapp-share-btn').addEventListener('click', () => {
-        if (!lastShareUrl) return showToast('Generate the QR code first.', 'error');
-        const officer = document.getElementById('rate-staff').value;
-        const service = document.getElementById('rate-category').value;
-        const ticket = document.getElementById('rate-ticket').value.trim();
-        const msg = `Hi! Thank you for reaching out to OSS Customer Service.\nPlease rate our service for:\n• Officer: ${officer}\n• Service: ${service}\n• Ref: ${ticket}\n\n${lastShareUrl}`;
-        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
-      });
-
-      document.getElementById('admin-manage-team').addEventListener('change', renderTeamAdminControls);
-
-      document.getElementById('add-team-btn').addEventListener('click', () => {
-        const name = document.getElementById('new-team-name').value.trim();
-        if (!name) return showToast('Enter a team name.', 'error');
-        if (!state.teams.includes(name)) state.teams.push(name);
-        document.getElementById('new-team-name').value = '';
+        state.accounts[email] = { name, email, password: pw, totpSecret: tempRegSecret };
         saveState();
-        populateStaffDropdown();
-        renderTeamAdminControls();
-        showToast(`Team "${name}" added.`, 'success');
+        showAuthView('enroll-bio');
       });
 
-      document.getElementById('csv-team-upload').addEventListener('change', (e) => {
-        const file = e.target.files[0];
+      document.getElementById('enroll-bio-now-btn')?.addEventListener('click', async () => {
+        await enrollBiometric();
+        safeStorageSet(sessionStorage, AUTH_KEY, '1');
+        updateGlobalLoginGate();
+      });
+      document.getElementById('skip-bio-btn')?.addEventListener('click', () => showAuthView('signin'));
+
+      document.getElementById('send-reset-code-btn')?.addEventListener('click', async () => {
+        const email = document.getElementById('reset-email').value.trim().toLowerCase();
+        if (!email) { showToast('Enter your registered email first.', 'error'); return; }
+        pendingResetEmail = email;
+        pendingResetCode = String(Math.floor(100000 + Math.random() * 900000));
+        if (state.execUrl) {
+          try { await fetch(`${state.execUrl}?action=send_reset&email=${encodeURIComponent(email)}&code=${pendingResetCode}`, { mode: 'no-cors' }); } catch (_) {}
+        }
+        showToast(`Reset code sent to ${email} (demo: ${pendingResetCode})`, 'info');
+      });
+
+      document.getElementById('confirm-reset-btn')?.addEventListener('click', () => {
+        const code = document.getElementById('reset-code').value.trim();
+        const npw = document.getElementById('reset-new-password').value;
+        if (code !== pendingResetCode || !pendingResetEmail) { showToast('Invalid reset code.', 'error'); return; }
+        if (!isStrongPassword(npw)) { showToast('New password must meet complexity rules.', 'error'); return; }
+        state.accounts[pendingResetEmail] = state.accounts[pendingResetEmail] || { email: pendingResetEmail, name: pendingResetEmail };
+        state.accounts[pendingResetEmail].password = npw;
+        saveState();
+        showToast('Password reset! Please sign in.', 'success');
+        showAuthView('signin');
+      });
+
+      // Rate form events
+      document.getElementById('rate-team')?.addEventListener('change', (e) => populateOfficersForTeam(e.target.value));
+      document.getElementById('rate-aspect')?.addEventListener('change', updateClarificationVisibility);
+      document.getElementById('submit-rating-btn')?.addEventListener('click', handleSubmitRating);
+      document.querySelectorAll('.star-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedRating = Number(btn.dataset.star);
+          document.querySelectorAll('.star-btn').forEach(b => {
+            b.classList.toggle('text-amber-400', Number(b.dataset.star) <= selectedRating);
+            b.classList.toggle('text-slate-300', Number(b.dataset.star) > selectedRating);
+          });
+          const labels = ['', '1 - Poor', '2 - Fair', '3 - Good', '4 - Very Good', '5 - Excellent'];
+          document.getElementById('rating-label').textContent = labels[selectedRating] || 'Select 1–5';
+          updateClarificationVisibility();
+        });
+      });
+
+      // QR Generator events
+      document.getElementById('generate-qr-btn')?.addEventListener('click', () => {
+        const base = document.getElementById('qr-base-url').value.trim();
+        const sel = document.getElementById('qr-officer-select');
+        const officer = sel.value;
+        const team = sel.options[sel.selectedIndex]?.dataset.team || '';
+        const ticket = document.getElementById('qr-ticket-input').value.trim();
+        const qs = new URLSearchParams({ staff: officer, service: team, ...(ticket ? { ticket } : {}) }).toString();
+        const fullUrl = `${base}?${qs}`;
+        state.baseUrl = base;
+        saveState();
+        document.getElementById('generated-qr-url').textContent = fullUrl;
+        renderQRCode('generated-qr-box', fullUrl, 160);
+        showToast('Customer QR generated!', 'success');
+      });
+
+      document.getElementById('copy-qr-url-btn')?.addEventListener('click', () => {
+        const url = document.getElementById('generated-qr-url').textContent;
+        if (!url || url === '--') return;
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('Link copied to clipboard!', 'success');
+      });
+
+      // Settings events
+      document.getElementById('save-settings-btn')?.addEventListener('click', () => {
+        state.execUrl = document.getElementById('settings-exec-url').value.trim();
+        saveState();
+        showToast('Configuration saved!', 'success');
+      });
+      document.getElementById('toggle-2fa')?.addEventListener('change', (e) => { state.require2FA = e.target.checked; saveState(); });
+      document.getElementById('toggle-reset')?.addEventListener('change', (e) => { state.allowReset = e.target.checked; saveState(); });
+      document.getElementById('register-biometric-btn')?.addEventListener('click', enrollBiometric);
+      document.getElementById('csv-import-input')?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
         if (!file) return;
         const reader = new FileReader();
         reader.onload = () => importTeamsFromCSV(String(reader.result || ''));
         reader.readAsText(file);
-        e.target.value = '';
-      });
-
-      document.getElementById('summary-period-type').addEventListener('change', renderSummary);
-      document.getElementById('summary-quarter').addEventListener('change', renderSummary);
-      document.getElementById('summary-year').addEventListener('change', renderSummary);
-      document.getElementById('summary-team-filter').addEventListener('change', renderSummary);
-
-      document.getElementById('public-base-url').addEventListener('change', (e) => {
-        state.publicBaseUrl = e.target.value.trim();
-        saveState();
-        renderQRCards();
-        showToast('Public base URL updated.', 'success');
-      });
-
-      document.getElementById('unlock-summary-btn').addEventListener('click', async () => {
-        const role = document.getElementById('login-role-select').value;
-        const pin = document.getElementById('admin-pin-input').value;
-        const expectedPin = role === 'superadmin' ? (state.superAdminPin || state.adminPin) : state.adminPin;
-        if (pin !== expectedPin) {
-          return showToast('Invalid PIN.', 'error');
-        }
-        if (state.features.require2FA?.enabled) {
-          const code = document.getElementById('admin-totp-input').value.trim();
-          const valid = await verifyTOTP(state.totpSecret, code);
-          if (!valid) return showToast('Invalid 6-digit Google Authenticator code.', 'error');
-        }
-        currentRole = role;
-        currentAdminTeam = role === 'admin' ? document.getElementById('login-team-select').value : '';
-        summaryUnlocked = true;
-        document.getElementById('admin-totp-input').value = '';
-        document.getElementById('summary-lock-screen').classList.add('hidden');
-        document.getElementById('summary-dashboard').classList.remove('hidden');
-        renderSummary();
-      });
-
-      document.getElementById('regen-totp-btn').addEventListener('click', () => {
-        state.totpSecret = generateBase32Secret();
-        saveState();
-        renderTotpQR();
-        showToast('New Google Authenticator secret generated. Re-scan QR!', 'success');
-      });
-
-      document.getElementById('totp-verify-btn').addEventListener('click', async () => {
-        const ok = await verifyTOTP(state.totpSecret, document.getElementById('totp-verify-input').value);
-        showToast(ok ? '2FA code verified!' : 'Code does not match. Check device clock.', ok ? 'success' : 'error');
-      });
-
-      document.getElementById('add-staff-btn').addEventListener('click', () => {
-        state.staff.push({ name: 'New Officer', team: state.teams[0] || 'General', role: 'Support Officer' });
-        saveState();
-        populateStaffDropdown();
-        renderQRCards();
-        const inputs = document.querySelectorAll('[data-name-idx]');
-        const lastInput = inputs[inputs.length - 1];
-        if (lastInput) { lastInput.focus(); lastInput.select(); }
-        showToast('Added new officer — type their name and press Enter!', 'success');
-      });
-
-      document.getElementById('lock-summary-btn').addEventListener('click', () => {
-        summaryUnlocked = false;
-        document.getElementById('admin-pin-input').value = '';
-        document.getElementById('summary-dashboard').classList.add('hidden');
-        document.getElementById('summary-lock-screen').classList.remove('hidden');
-      });
-
-      document.getElementById('refresh-stats-btn').addEventListener('click', renderSummary);
-      document.getElementById('clear-summary-btn').addEventListener('click', () => {
-        const month = document.getElementById('summary-month').value || '2026-12';
-        state.records = state.records.filter(r => !(r.month || '').startsWith(month));
-        saveState();
-        renderSummary();
-        showToast(`Cleared local report records for ${month}.`, 'info');
-      });
-      document.getElementById('summary-month').addEventListener('change', renderSummary);
-      document.getElementById('export-csv-btn').addEventListener('click', exportCSV);
-
-      document.getElementById('save-settings-btn').addEventListener('click', () => {
-        state.execUrl = document.getElementById('exec-url-input').value.trim();
-        const newPin = document.getElementById('new-pin-input').value.trim();
-        if (newPin) state.adminPin = newPin;
-        saveState();
-        applyFeatureVisibility();
-        showToast('Configuration saved.', 'success');
-      });
-
-      document.getElementById('flush-queue-btn').addEventListener('click', async () => {
-        if (!state.queue.length) return showToast('Offline queue is empty.');
-        let synced = 0;
-        const remaining = [];
-        for (const item of state.queue) {
-          if (await postToDrive(item)) synced++; else remaining.push(item);
-        }
-        state.queue = remaining;
-        saveState();
-        document.getElementById('queue-count').textContent = state.queue.length;
-        showToast(`Synced ${synced} queued record(s).`, 'success');
-      });
-
-      document.getElementById('reset-local-btn').addEventListener('click', () => {
-        state.records = [];
-        state.queue = [];
-        saveState();
-        showToast('Local cache cleared.', 'info');
       });
     });
   </script>

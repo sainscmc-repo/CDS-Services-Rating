@@ -878,10 +878,15 @@
         if (serviceParam && catSel) {
           catSel.value = serviceParam;
           catSel.disabled = true;
+          catSel.classList.add('opacity-80', 'cursor-not-allowed');
         }
         if (ticketParam && ticketEl) {
           ticketEl.value = ticketParam;
           ticketEl.readOnly = true;
+          ticketEl.disabled = true;
+          ticketEl.setAttribute('tabindex', '-1');
+          ticketEl.setAttribute('aria-readonly', 'true');
+          ticketEl.classList.add('opacity-80', 'cursor-not-allowed', 'pointer-events-none', 'select-none');
         }
 
         const nav = document.getElementById('app-nav');
@@ -940,7 +945,8 @@
       const staffObj = state.staff.find(s => s.name === staffName) || { name: staffName, team: 'General' };
       const serviceCategory = document.getElementById('rate-category').value || 'Work Order';
       const team = staffObj.team || 'General';
-      const ticket = ticketInput;
+      const urlTicket = new URLSearchParams(window.location.search).get('ticket');
+      const ticket = (urlTicket && urlTicket.trim()) ? urlTicket.trim() : ticketInput;
 
       const now = new Date();
       const payload = {

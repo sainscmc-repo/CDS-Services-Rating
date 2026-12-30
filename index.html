@@ -285,6 +285,7 @@
               <option value="4. The personnel empathize with the problem encountered.">4. The personnel empathize with the problem encountered.</option>
               <option value="5. The personnel are helpful and eager to assist.">5. The personnel are helpful and eager to assist.</option>
               <option value="6. You are satisfied with our overall service.">6. You are satisfied with our overall service.</option>
+              <option value="7. Others (Please specify in Feedback Remarks).">7. Others (Please specify in Feedback Remarks).</option>
             </select>
           </div>
           <div id="ticket-field-wrap" class="sm:col-span-2">
@@ -843,16 +844,24 @@
       const wrap = document.getElementById('clarification-wrap');
       const label = document.getElementById('clarification-label');
       const textarea = document.getElementById('rate-clarification');
+      const aspectVal = document.getElementById('rate-aspect')?.value || '';
+      const isOthers = aspectVal.startsWith('7.');
       wrap.classList.remove('hidden');
       const isLow = selectedRating > 0 && selectedRating <= 2;
-      if (isLow && state.features.requireClarification.enabled) {
+      if ((isLow && state.features.requireClarification.enabled) || isOthers) {
         label.className = 'block text-xs font-medium text-apple-orange mb-1.5';
-        label.innerHTML = 'Feedback Remarks <span class="text-apple-orange">* (Required for ratings 1–2)</span>';
+        label.innerHTML = isOthers && !isLow
+          ? 'Feedback Remarks <span class="text-apple-orange">* (Required for Others)</span>'
+          : 'Feedback Remarks <span class="text-apple-orange">* (Required for ratings 1–2 / Others)</span>';
+        textarea.placeholder = isLow
+          ? 'Please explain why the rating is low...'
+          : 'Please specify your feedback category here...';
         textarea.classList.remove('border-white/10', 'focus:ring-apple-blue');
         textarea.classList.add('border-apple-orange/40', 'focus:ring-apple-orange');
       } else {
         label.className = 'block text-xs font-medium text-apple-muted mb-1.5';
         label.innerHTML = 'Feedback Remarks <span class="text-apple-muted/70">(Optional)</span>';
+        textarea.placeholder = 'Share any feedback or remarks...';
         textarea.classList.remove('border-apple-orange/40', 'focus:ring-apple-orange');
         textarea.classList.add('border-white/10', 'focus:ring-apple-blue');
       }
@@ -937,8 +946,9 @@
       }
       if (!selectedRating) return showToast('Please select a rating emoji (1–5).', 'error');
       const clarification = document.getElementById('rate-clarification').value.trim();
-      if (state.features.requireClarification.enabled && selectedRating <= 2 && !clarification) {
-        return showToast('Please provide Feedback Remarks for ratings 1–2.', 'error');
+      const isOthers = feedbackCategory.startsWith('7.');
+      if ((state.features.requireClarification.enabled && selectedRating <= 2 && !clarification) || (isOthers && !clarification)) {
+        return showToast(isOthers ? 'Please specify your reason in Feedback Remarks for "Others".' : 'Please provide Feedback Remarks for ratings 1–2.', 'error');
       }
 
       const staffName = document.getElementById('rate-staff').value;
@@ -1545,6 +1555,7 @@
       }
 
       document.getElementById('submit-rating-btn').addEventListener('click', handleSubmitRating);
+      document.getElementById('rate-aspect').addEventListener('change', updateClarificationVisibility);
 
       // Auth panel tab switching (Sign In / Setup Account / Reset)
       let pendingRegSecret = generateBase32Secret();

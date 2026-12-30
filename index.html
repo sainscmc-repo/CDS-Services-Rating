@@ -155,7 +155,7 @@
             <svg class="w-5 h-5 text-apple-green" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M7.864 4.243A7.5 7.5 0 0119.5 10.5c0 2.92-.556 5.709-1.568 8.268M5.742 6.364A7.465 7.465 0 004.5 10.5a7.464 7.464 0 01-1.15 3.993m1.989 3.559A11.209 11.209 0 008.25 10.5a3.75 3.75 0 117.5 0c0 .527-.021 1.049-.064 1.565M12 10.5a14.94 14.94 0 01-3.6 9.75m6.633-4.596a18.666 18.666 0 01-2.485 5.33" />
             </svg>
-            Use Thumbprint / Biometric + 2FA
+            Use Thumbprint / Biometric
           </button>
         </div>
       </div>
@@ -179,6 +179,7 @@
           <div id="reg-totp-qr" class="bg-white p-2 rounded-xl"></div>
           <code id="reg-totp-secret" class="text-[10px] font-mono text-apple-green"></code>
           <input id="reg-totp-code" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit 2FA code" class="w-full rounded-xl bg-black/20 border border-apple-green/40 px-3 py-1.5 text-xs font-mono text-center tracking-widest focus:outline-none focus:ring-2 focus:ring-apple-green" />
+        </div>
         <button type="button" id="complete-register-btn" class="w-full py-2.5 rounded-2xl bg-apple-green text-black text-sm font-semibold transition-all">Create Account</button>
       </div>
         <button type="button" id="complete-register-btn" class="w-full py-2.5 rounded-2xl bg-apple-green text-black text-sm font-semibold transition-all">Verify &amp; Create Account</button>
@@ -1546,6 +1547,24 @@
       document.getElementById('auth-tab-register').addEventListener('click', () => switchAuthPanel('register'));
       document.getElementById('auth-tab-reset').addEventListener('click', () => switchAuthPanel('reset'));
 
+      // Wire up "First time? Show 2FA Setup QR" toggle on the Sign In screen (essential for mobile)
+      const toggleLogin2faBtn = document.getElementById('toggle-login-2fa-setup');
+      const loginTotpSetupBox = document.getElementById('login-totp-setup-box');
+      if (toggleLogin2faBtn && loginTotpSetupBox) {
+        toggleLogin2faBtn.addEventListener('click', () => {
+          const isHidden = loginTotpSetupBox.classList.contains('hidden');
+          loginTotpSetupBox.classList.toggle('hidden', !isHidden);
+          if (isHidden) {
+            const qrEl = document.getElementById('login-totp-qr');
+            if (qrEl) {
+              qrEl.innerHTML = '';
+              const otpAuthUrl = `otpauth://totp/OSS%20Customer%20Service:Master?secret=${encodeURIComponent(state.totpSecret)}&issuer=SAINS%20OSS`;
+              new QRCode(qrEl, { text: otpAuthUrl, width: 128, height: 128, colorDark: '#000000', colorLight: '#FFFFFF', correctLevel: QRCode.CorrectLevel.M });
+            }
+          }
+        });
+      }
+
       async function sendEmailCode(action, email, code) {
         if (!state.execUrl) return false;
         try {
@@ -1574,7 +1593,32 @@
         if (state.features.require2FA?.enabled && !(await verifyTOTP(pendingRegSecret, totpCode))) return showToast('Invalid 6-digit individual 2FA code.', 'error');
         state.users[email] = { name, email, password, totpSecret: pendingRegSecret, verified: true };
         saveState();
-        showToast('Account created! Please sign in.', 'success');
+
+        // Offer immediate thumbprint / biometric enrollment after account setup
+        if (window.PublicKeyCredential) {
+          try {
+            const challenge = crypto.getRandomValues(new Uint8Array(32));
+            const userId = crypto.getRandomValues(new Uint8Array(16));
+            const cred = await navigator.credentials.create({
+              publicKey: {
+                challenge,
+                rp: { name: 'OSS Customer Service Feedback' },
+                user: { id: userId, name: email, displayName: name },
+                pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
+                authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+                timeout: 60000
+              }
+            });
+            const credIdB64 = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
+            localStorage.setItem('oss_biometric_cred_id', credIdB64);
+            localStorage.setItem('oss_biometric_user', email);
+            showToast('Account created & thumbprint enrolled! You can now sign in with thumbprint.', 'success');
+          } catch (_) {
+            showToast('Account created! You can enroll thumbprint anytime in Settings.', 'success');
+          }
+        } else {
+          showToast('Account created! Please sign in.', 'success');
+        }
         switchAuthPanel('signin');
         document.getElementById('global-login-email').value = email;
       });
@@ -1630,22 +1674,19 @@
         if (!window.PublicKeyCredential) {
           return showToast('Thumbprint/Biometrics not supported on this browser.', 'error');
         }
-        if (!(await verify2FAIfEnabled('global-login-totp'))) return;
         try {
           const credId = localStorage.getItem('oss_biometric_cred_id');
-          const challenge = crypto.getRandomValues(new Uint8Array(32));
-          if (credId) {
-            const rawId = Uint8Array.from(atob(credId), c => c.charCodeAt(0));
-            await navigator.credentials.get({
-              publicKey: { challenge, allowCredentials: [{ id: rawId, type: 'public-key' }], userVerification: 'required', timeout: 60000 }
-            });
-          } else {
-            return showToast('No thumbprint enrolled yet. Sign in with password and click "Enroll Thumbprint" in Settings.', 'error');
+          if (!credId) {
+            return showToast('No thumbprint enrolled yet. Create an account or click "Enroll Thumbprint" in Settings.', 'error');
           }
-          sessionStorage.setItem('oss_logged_in', '1');
-          document.getElementById('global-login-totp').value = '';
+          const challenge = crypto.getRandomValues(new Uint8Array(32));
+          const rawId = Uint8Array.from(atob(credId), c => c.charCodeAt(0));
+          await navigator.credentials.get({
+            publicKey: { challenge, allowCredentials: [{ id: rawId, type: 'public-key' }], userVerification: 'required', timeout: 60000 }
+          });
+          try { sessionStorage.setItem('oss_logged_in', '1'); } catch (_) {}
           loginOverlay.classList.add('hidden');
-          showToast('Thumbprint + 2FA verified!', 'success');
+          showToast('Signed in with thumbprint!', 'success');
         } catch (_) {
           showToast('Biometric verification cancelled or failed.', 'error');
         }

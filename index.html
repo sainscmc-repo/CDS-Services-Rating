@@ -84,6 +84,21 @@
     input:checked + .ios-slider { background-color: #30D158; }
     input:checked + .ios-slider:before { transform: translateX(20px); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
+    /* Light / Clear Theme Overrides */
+    html.light body { background-color: #F2F2F7; color: #1C1C1E; }
+    html.light .glass {
+      background: rgba(255, 255, 255, 0.85);
+      border-color: rgba(0, 0, 0, 0.08);
+      color: #1C1C1E;
+    }
+    html.light .bg-apple-elevated, html.light .bg-apple-elevated\/80, html.light .bg-apple-elevated\/70, html.light .bg-apple-elevated\/60 {
+      background-color: rgba(229, 229, 234, 0.85) !important;
+      color: #1C1C1E !important;
+    }
+    html.light .text-apple-text { color: #1C1C1E !important; }
+    html.light .text-apple-muted { color: #636366 !important; }
+    html.light .border-white\/10 { border-color: rgba(0, 0, 0, 0.12) !important; }
+    html.light #global-login-overlay { background-color: rgba(242, 242, 247, 0.94); }
   </style>
 </head>
 <body class="min-h-screen flex flex-col overflow-x-hidden selection:bg-apple-blue/40">
@@ -92,8 +107,8 @@
   <div id="toast" class="fixed top-4 right-4 left-4 sm:left-auto z-50 hidden sm:max-w-sm px-4 py-3 rounded-2xl glass text-xs sm:text-sm font-medium shadow-2xl border border-white/15 flex items-center gap-2.5"></div>
 
   <!-- Global Staff Login Gate (Bypassed automatically when customer scans a QR link with ?staff=...) -->
-  <div id="global-login-overlay" class="fixed inset-0 z-50 bg-black/95 backdrop-blur-2xl flex items-center justify-center p-4">
-    <div class="w-full max-w-md glass rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5 text-center">
+  <div id="global-login-overlay" class="fixed inset-0 z-50 bg-black/95 backdrop-blur-2xl flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md glass rounded-3xl p-6 sm:p-8 shadow-2xl space-y-4 text-center my-auto">
       <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-apple-blue to-apple-indigo flex items-center justify-center shadow-lg">
         <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
@@ -101,10 +116,22 @@
       </div>
       <div>
         <h2 class="text-xl font-bold tracking-tight">OSS Customer Service Feedback</h2>
-        <p class="text-xs text-apple-muted mt-1">Sign in with your password or thumbprint + 2FA code.</p>
+        <p class="text-xs text-apple-muted mt-1">Sign in with your own email &amp; password (or PIN) + 2FA.</p>
       </div>
 
-      <div class="space-y-3 text-left">
+      <!-- Mode Switcher: Sign In / Setup Account / Reset -->
+      <div class="flex bg-apple-elevated/80 p-1 rounded-2xl border border-white/10 text-xs font-medium">
+        <button type="button" id="auth-tab-signin" class="flex-1 py-1.5 rounded-xl bg-apple-blue text-white transition-all">Sign In</button>
+        <button type="button" id="auth-tab-register" class="flex-1 py-1.5 rounded-xl text-apple-muted transition-all">Setup Account</button>
+        <button type="button" id="auth-tab-reset" class="flex-1 py-1.5 rounded-xl text-apple-muted transition-all">Reset</button>
+      </div>
+
+      <!-- SIGN IN PANEL -->
+      <div id="auth-panel-signin" class="space-y-3 text-left">
+        <div>
+          <label class="block text-[11px] font-medium text-apple-muted mb-1">Email (optional if using Master PIN)</label>
+          <input id="global-login-email" type="email" placeholder="you@sains.com.my" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+        </div>
         <div>
           <label class="block text-[11px] font-medium text-apple-muted mb-1">Password / PIN</label>
           <input id="global-login-pin" type="password" placeholder="Enter password / PIN" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-4 py-2.5 text-sm text-center tracking-widest focus:outline-none focus:ring-2 focus:ring-apple-blue" />
@@ -120,20 +147,70 @@
             <p class="text-[10px] text-apple-muted text-center">Scan with Google Authenticator, then enter the 6-digit code above.</p>
           </div>
         </div>
+        <div class="space-y-2.5 pt-1">
+          <button id="global-login-btn" class="w-full py-3 rounded-2xl bg-apple-blue hover:bg-apple-blue/90 text-white text-sm font-semibold shadow-lg shadow-apple-blue/25 transition-all">
+            Sign In with Password + 2FA
+          </button>
+          <button id="global-biometric-btn" class="w-full py-3 rounded-2xl bg-apple-elevated hover:bg-white/15 border border-white/15 text-apple-text text-sm font-semibold flex items-center justify-center gap-2 transition-all">
+            <svg class="w-5 h-5 text-apple-green" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7.864 4.243A7.5 7.5 0 0119.5 10.5c0 2.92-.556 5.709-1.568 8.268M5.742 6.364A7.465 7.465 0 004.5 10.5a7.464 7.464 0 01-1.15 3.993m1.989 3.559A11.209 11.209 0 008.25 10.5a3.75 3.75 0 117.5 0c0 .527-.021 1.049-.064 1.565M12 10.5a14.94 14.94 0 01-3.6 9.75m6.633-4.596a18.666 18.666 0 01-2.485 5.33" />
+            </svg>
+            Use Thumbprint / Biometric + 2FA
+          </button>
+        </div>
       </div>
 
-      <div class="space-y-2.5 pt-1">
-        <button id="global-login-btn" class="w-full py-3 rounded-2xl bg-apple-blue hover:bg-apple-blue/90 text-white text-sm font-semibold shadow-lg shadow-apple-blue/25 transition-all">
-          Sign In with Password + 2FA
-        </button>
-        <button id="global-biometric-btn" class="w-full py-3 rounded-2xl bg-apple-elevated hover:bg-white/15 border border-white/15 text-apple-text text-sm font-semibold flex items-center justify-center gap-2 transition-all">
-          <svg class="w-5 h-5 text-apple-green" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M7.864 4.243A7.5 7.5 0 0119.5 10.5c0 2.92-.556 5.709-1.568 8.268M5.742 6.364A7.465 7.465 0 004.5 10.5a7.464 7.464 0 01-1.15 3.993m1.989 3.559A11.209 11.209 0 008.25 10.5a3.75 3.75 0 117.5 0c0 .527-.021 1.049-.064 1.565M12 10.5a14.94 14.94 0 01-3.6 9.75m6.633-4.596a18.666 18.666 0 01-2.485 5.33" />
-          </svg>
-          Use Thumbprint / Biometric + 2FA
-        </button>
+      <!-- SETUP OWN ACCOUNT PANEL (Own Password + One-Off Email Verification + Individual 2FA) -->
+      <div id="auth-panel-register" class="hidden space-y-3 text-left">
+        <div>
+          <label class="block text-[11px] font-medium text-apple-muted mb-1">Full Name *</label>
+          <input id="reg-name" type="text" placeholder="Your full name" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-apple-muted mb-1">Work Email *</label>
+          <div class="flex gap-2">
+            <input id="reg-email" type="email" placeholder="you@sains.com.my" class="flex-1 rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+            <button type="button" id="send-email-otp-btn" class="px-3 py-2 rounded-xl bg-apple-indigo/25 text-apple-indigo border border-apple-indigo/40 text-xs font-semibold whitespace-nowrap">Send Code</button>
+          </div>
+        </div>
+        <div id="reg-otp-wrap">
+          <label class="block text-[11px] font-medium text-apple-muted mb-1">One-Off Email Verification Code *</label>
+          <input id="reg-email-otp" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit email code" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2 text-sm font-mono tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-apple-muted mb-1">Create Own Password *</label>
+          <input id="reg-password" type="password" placeholder="Min. 6 characters" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+        </div>
+        <div class="p-3 rounded-2xl bg-apple-elevated/80 border border-white/10 flex flex-col items-center gap-2">
+          <p class="text-[11px] font-medium text-apple-green">Individual 2FA Setup (Compulsory)</p>
+          <div id="reg-totp-qr" class="bg-white p-2 rounded-xl"></div>
+          <code id="reg-totp-secret" class="text-[10px] font-mono text-apple-green"></code>
+          <input id="reg-totp-code" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit 2FA code" class="w-full rounded-xl bg-black/20 border border-apple-green/40 px-3 py-1.5 text-xs font-mono text-center tracking-widest focus:outline-none focus:ring-2 focus:ring-apple-green" />
+        </div>
+        <button type="button" id="complete-register-btn" class="w-full py-2.5 rounded-2xl bg-apple-green text-black text-sm font-semibold transition-all">Verify &amp; Create Account</button>
       </div>
-      <p class="text-[11px] text-apple-muted">Default Password/PIN: <code class="text-apple-text">2026</code> • Register thumbprint in <strong>Settings</strong> after login.</p>
+
+      <!-- RESET PASSWORD / 2FA VIA EMAIL PANEL -->
+      <div id="auth-panel-reset" class="hidden space-y-3 text-left">
+        <div>
+          <label class="block text-[11px] font-medium text-apple-muted mb-1">Registered Email *</label>
+          <div class="flex gap-2">
+            <input id="reset-email" type="email" placeholder="you@sains.com.my" class="flex-1 rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+            <button type="button" id="send-reset-code-btn" class="px-3 py-2 rounded-xl bg-apple-orange/25 text-apple-orange border border-apple-orange/40 text-xs font-semibold whitespace-nowrap">Send Reset</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-apple-muted mb-1">Email Reset Code *</label>
+          <input id="reset-code-input" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit reset code" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2 text-sm font-mono tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-apple-orange" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-apple-muted mb-1">New Password *</label>
+          <input id="reset-new-password" type="password" placeholder="Enter new password" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+        </div>
+        <button type="button" id="confirm-reset-btn" class="w-full py-2.5 rounded-2xl bg-apple-orange text-black text-sm font-semibold transition-all">Reset Password &amp; Regenerate 2FA</button>
+      </div>
+
+      <p class="text-[11px] text-apple-muted">Default Master PIN: <code class="text-apple-text">2026</code> • Register thumbprint in <strong>Settings</strong> after login.</p>
     </div>
   </div>
 
@@ -158,6 +235,7 @@
         <button data-tab="qrs" class="nav-btn px-2.5 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-sm font-medium transition-all whitespace-nowrap">Staff QRs</button>
         <button data-tab="summary" id="nav-summary" class="nav-btn px-2.5 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-sm font-medium transition-all whitespace-nowrap">Executive</button>
         <button data-tab="settings" class="nav-btn px-2.5 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-sm font-medium transition-all whitespace-nowrap">Settings</button>
+        <button id="theme-toggle-btn" title="Switch Clear / Dark Theme" class="px-2 sm:px-2.5 py-1.5 rounded-xl text-[11px] sm:text-sm font-medium hover:bg-white/10 transition-all whitespace-nowrap">☀️</button>
         <button id="global-logout-btn" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-sm font-medium text-apple-red hover:bg-apple-red/15 transition-all whitespace-nowrap">Logout</button>
       </nav>
     </div>
@@ -195,8 +273,8 @@
             </select>
           </div>
           <div class="sm:col-span-2">
-            <label for="rate-aspect" class="block text-xs font-medium text-apple-muted mb-1.5">Feedback Category</label>
-            <select id="rate-aspect" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2.5 text-sm text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-blue">
+            <label for="rate-aspect" class="block text-xs font-medium text-apple-muted mb-1.5">Feedback Category <span class="text-apple-red">*</span></label>
+            <select id="rate-aspect" required class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2.5 text-sm text-apple-text focus:outline-none focus:ring-2 focus:ring-apple-blue">
               <option value="" selected>-- Select feedback category --</option>
               <option value="1. The problem was solved in a timely manner.">1. The problem was solved in a timely manner.</option>
               <option value="2. The problem was solved efficiently.">2. The problem was solved efficiently.</option>
@@ -545,7 +623,10 @@
       executiveTab: { label: 'Show Executive Summary Tab', desc: 'Toggle visibility of the Executive Summary report in navigation.', enabled: true },
       clearReportBtn: { label: 'Enable Clear Report Button', desc: 'Show a button in Executive Summary to clear local report records.', enabled: false },
       lowRatingEmail: { label: 'Low-Rating Email Alerts', desc: 'Include alert flag for ratings 1–2 sent to sainscmc@gmail.com.', enabled: true },
-      require2FA: { label: 'Google Authenticator 2FA', desc: 'Require a 6-digit TOTP code on every login.', enabled: true }
+      require2FA: { label: 'Google Authenticator 2FA', desc: 'Require a 6-digit TOTP code on every login.', enabled: true },
+      individualAccounts: { label: 'Individual Accounts & Own Password', desc: 'Allow staff to set up their own email and password to sign in.', enabled: true },
+      emailVerification: { label: 'One-Off Email Verification', desc: 'Require a 6-digit email verification code when setting up an account.', enabled: true },
+      emailReset: { label: 'Password & 2FA Email Reset', desc: 'Allow staff to reset password or 2FA via a code sent to their email.', enabled: true }
     };
 
     const BASE32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
@@ -575,6 +656,8 @@
             staff,
             records: Array.isArray(parsed.records) ? parsed.records : [],
             queue: Array.isArray(parsed.queue) ? parsed.queue : [],
+            users: parsed.users && typeof parsed.users === 'object' ? parsed.users : {},
+            theme: parsed.theme === 'light' ? 'light' : 'dark',
             execUrl: (/^https:\/\/script\.google\.com\/.+\/exec/i.test(parsed.execUrl || '') ? parsed.execUrl : MASTER_EXEC_URL),
             publicBaseUrl: /^https?:\/\//i.test(savedBase) ? savedBase : fallbackUrl,
             adminPin: parsed.adminPin || '2026',
@@ -589,6 +672,8 @@
         staff: [...DEFAULT_STAFF],
         records: [],
         queue: [],
+        users: {},
+        theme: 'dark',
         execUrl: MASTER_EXEC_URL,
         publicBaseUrl: fallbackUrl,
         adminPin: '2026',
@@ -834,6 +919,10 @@
         : `<option value="">No members in this team</option>`;
     }
     async function handleSubmitRating() {
+      const feedbackCategory = document.getElementById('rate-aspect').value;
+      if (!feedbackCategory) {
+        return showToast('Please select a Feedback Category.', 'error');
+      }
       const ticketInput = document.getElementById('rate-ticket').value.trim();
       if (!ticketInput) {
         return showToast('Please enter the Ticket / WO / Project Code Reference.', 'error');
@@ -848,7 +937,6 @@
       const staffObj = state.staff.find(s => s.name === staffName) || { name: staffName, team: 'General' };
       const serviceCategory = document.getElementById('rate-category').value || 'Work Order';
       const team = staffObj.team || 'General';
-      const feedbackCategory = document.getElementById('rate-aspect').value;
       const ticket = ticketInput;
 
       const now = new Date();
@@ -1340,43 +1428,53 @@
           hint.className = 'text-center text-[11px] text-apple-muted mt-3';
         }
       }
+
+      const tabReg = document.getElementById('auth-tab-register');
+      if (tabReg) tabReg.classList.toggle('hidden', f.individualAccounts && !f.individualAccounts.enabled);
+      const tabReset = document.getElementById('auth-tab-reset');
+      if (tabReset) tabReset.classList.toggle('hidden', f.emailReset && !f.emailReset.enabled);
+      const otpWrap = document.getElementById('reg-otp-wrap');
+      if (otpWrap) otpWrap.classList.toggle('hidden', f.emailVerification && !f.emailVerification.enabled);
+
       updateClarificationVisibility();
     }
 
-    function switchTab(tab) {
+    function applyTheme(theme) {
+      const html = document.documentElement;
+      const btn = document.getElementById('theme-toggle-btn');
+      if (theme === 'light') {
+        html.classList.remove('dark');
+        html.classList.add('light');
+        if (btn) btn.textContent = '🌙';
+      } else {
+        html.classList.remove('light');
+        html.classList.add('dark');
+        if (btn) btn.textContent = '☀️';
+      }
+    }
+
+    function switchTab(tabId) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      const panel = document.getElementById(`tab-${tab}`);
-      if (panel) panel.classList.remove('hidden');
+      const activePanel = document.getElementById(`tab-${tabId}`);
+      if (activePanel) activePanel.classList.remove('hidden');
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
-        const active = btn.dataset.tab === tab;
-        btn.classList.toggle('bg-apple-blue', active);
-        btn.classList.toggle('text-white', active);
-        btn.classList.toggle('shadow', active);
-        btn.classList.toggle('text-apple-muted', !active);
+        const isActive = btn.dataset.tab === tabId;
+        btn.classList.toggle('bg-apple-blue', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('text-apple-muted', !isActive);
       });
 
-      if (tab === 'qrs') renderQRCards();
-      if (tab === 'settings') renderSettings();
-      if (tab === 'summary' && summaryUnlocked) renderSummary();
+      if (tabId === 'qrs') renderQRCards();
+      if (tabId === 'summary' && summaryUnlocked) renderSummary();
+      if (tabId === 'settings') renderSettings();
     }
 
     async function postToDrive(payload) {
-      if (!state.execUrl || !(state.features.cloudSync?.enabled)) return false;
+      if (!state.features.cloudSync?.enabled || !state.execUrl) return false;
       try {
-        const params = new URLSearchParams({
-          action: 'submit',
-          submissionId: payload.submissionId || '',
-          submittedAt: payload.submittedAt || '',
-          staffName: payload.staffName || '',
-          team: payload.team || '',
-          serviceCategory: payload.serviceCategory || '',
-          feedbackCategory: payload.feedbackCategory || '',
-          ticket: payload.ticket || '',
-          rating: String(payload.rating || ''),
-          clarification: payload.clarification || '',
-          sendAlert: String(Boolean(payload.sendAlert))
-        });
+        const params = new URLSearchParams({ action: 'submit' });
+        Object.entries(payload).forEach(([k, v]) => params.append(k, String(v ?? '')));
         await fetch(`${state.execUrl}?${params.toString()}`, {
           method: 'GET',
           mode: 'no-cors',
@@ -1385,6 +1483,17 @@
         return true;
       } catch (_) {
         return false;
+      }
+    }
+
+    const loginOverlay = document.getElementById('global-login-overlay');
+    function updateGlobalLoginGate() {
+      const params = new URLSearchParams(window.location.search);
+      const isCustomerQR = Boolean(params.get('staff') || params.get('name'));
+      let loggedIn = false;
+      try { loggedIn = sessionStorage.getItem('oss_logged_in') === '1'; } catch (_) {}
+      if (loginOverlay) {
+        loginOverlay.classList.toggle('hidden', isCustomerQR || loggedIn);
       }
     }
 
@@ -1403,58 +1512,121 @@
       populateStaffDropdown();
       renderTeamAdminControls();
       renderEmojis();
+      applyTheme(state.theme || 'dark');
       applyFeatureVisibility();
       switchTab('rate');
 
-      document.getElementById('submit-rating-btn').addEventListener('click', handleSubmitRating);
-
-      // Global Staff Login Gate (bypassed for customer QR scan links ?staff=...)
-      const params = new URLSearchParams(window.location.search);
-      const isCustomerScan = Boolean(params.get('staff') || params.get('name'));
-      const loginOverlay = document.getElementById('global-login-overlay');
-      const global2faWrap = document.getElementById('global-2fa-wrap');
-
-      function updateGlobalLoginGate() {
-        const require2FA = Boolean(state.features.require2FA?.enabled);
-        if (global2faWrap) global2faWrap.classList.toggle('hidden', !require2FA);
-        let isLoggedIn = false;
-        try { isLoggedIn = sessionStorage.getItem('oss_logged_in') === '1'; } catch (_) {}
-        if (isCustomerScan || isLoggedIn) {
-          loginOverlay.classList.add('hidden');
-        } else {
-          loginOverlay.classList.remove('hidden');
-        }
-      }
-      updateGlobalLoginGate();
-
-      const toggle2faSetupBtn = document.getElementById('toggle-login-2fa-setup');
-      if (toggle2faSetupBtn) {
-        toggle2faSetupBtn.addEventListener('click', () => {
-          const box = document.getElementById('login-totp-setup-box');
-          const qr = document.getElementById('login-totp-qr');
-          const willShow = box.classList.contains('hidden');
-          box.classList.toggle('hidden', !willShow);
-          if (willShow && qr) {
-            qr.innerHTML = '';
-            const otpAuthUrl = `otpauth://totp/OSS%20Customer%20Service:Staff?secret=${encodeURIComponent(state.totpSecret)}&issuer=SAINS%20OSS`;
-            new QRCode(qr, { text: otpAuthUrl, width: 120, height: 120, colorDark: '#000000', colorLight: '#FFFFFF', correctLevel: QRCode.CorrectLevel.M });
-          }
+      const themeBtn = document.getElementById('theme-toggle-btn');
+      if (themeBtn) {
+        themeBtn.addEventListener('click', () => {
+          state.theme = state.theme === 'light' ? 'dark' : 'light';
+          saveState();
+          applyTheme(state.theme);
+          showToast(`Switched to ${state.theme === 'light' ? 'Clear (Light)' : 'Dark'} theme.`);
         });
       }
 
-      async function verify2FAIfEnabled(codeInputId) {
+      document.getElementById('submit-rating-btn').addEventListener('click', handleSubmitRating);
+
+      // Auth panel tab switching (Sign In / Setup Account / Reset)
+      let pendingRegSecret = generateBase32Secret();
+      let sentRegOtp = '';
+      let sentResetOtp = '';
+
+      function switchAuthPanel(mode) {
+        ['signin', 'register', 'reset'].forEach(m => {
+          document.getElementById(`auth-panel-${m}`).classList.toggle('hidden', m !== mode);
+          const tabBtn = document.getElementById(`auth-tab-${m}`);
+          tabBtn.classList.toggle('bg-apple-blue', m === mode);
+          tabBtn.classList.toggle('text-white', m === mode);
+          tabBtn.classList.toggle('text-apple-muted', m !== mode);
+        });
+        if (mode === 'register') {
+          pendingRegSecret = generateBase32Secret();
+          const qr = document.getElementById('reg-totp-qr');
+          qr.innerHTML = '';
+          document.getElementById('reg-totp-secret').textContent = pendingRegSecret;
+          const otpAuthUrl = `otpauth://totp/OSS%20Customer%20Service:NewUser?secret=${encodeURIComponent(pendingRegSecret)}&issuer=SAINS%20OSS`;
+          new QRCode(qr, { text: otpAuthUrl, width: 112, height: 112, colorDark: '#000000', colorLight: '#FFFFFF', correctLevel: QRCode.CorrectLevel.M });
+        }
+      }
+      document.getElementById('auth-tab-signin').addEventListener('click', () => switchAuthPanel('signin'));
+      document.getElementById('auth-tab-register').addEventListener('click', () => switchAuthPanel('register'));
+      document.getElementById('auth-tab-reset').addEventListener('click', () => switchAuthPanel('reset'));
+
+      async function sendEmailCode(action, email, code) {
+        if (!state.execUrl) return false;
+        try {
+          const params = new URLSearchParams({ action, email, code });
+          await fetch(`${state.execUrl}?${params.toString()}`, { method: 'GET', mode: 'no-cors', redirect: 'follow' });
+          return true;
+        } catch (_) { return false; }
+      }
+
+      document.getElementById('send-email-otp-btn').addEventListener('click', async () => {
+        const email = document.getElementById('reg-email').value.trim().toLowerCase();
+        if (!email || !email.includes('@')) return showToast('Enter a valid work email first.', 'error');
+        sentRegOtp = String(Math.floor(100000 + Math.random() * 900000));
+        await sendEmailCode('send_verification', email, sentRegOtp);
+        showToast(`Verification code sent to ${email}! (Demo fallback: ${sentRegOtp})`, 'success');
+      });
+
+      document.getElementById('complete-register-btn').addEventListener('click', async () => {
+        const name = document.getElementById('reg-name').value.trim();
+        const email = document.getElementById('reg-email').value.trim().toLowerCase();
+        const password = document.getElementById('reg-password').value;
+        const emailOtp = document.getElementById('reg-email-otp').value.trim();
+        const totpCode = document.getElementById('reg-totp-code').value.trim();
+        if (!name || !email || password.length < 6) return showToast('Enter name, valid email, and password (min 6 chars).', 'error');
+        if (state.features.emailVerification?.enabled && emailOtp !== sentRegOtp) return showToast('Invalid one-off email verification code.', 'error');
+        if (state.features.require2FA?.enabled && !(await verifyTOTP(pendingRegSecret, totpCode))) return showToast('Invalid 6-digit individual 2FA code.', 'error');
+        state.users[email] = { name, email, password, totpSecret: pendingRegSecret, verified: true };
+        saveState();
+        showToast('Account created! Please sign in.', 'success');
+        switchAuthPanel('signin');
+        document.getElementById('global-login-email').value = email;
+      });
+
+      document.getElementById('send-reset-code-btn').addEventListener('click', async () => {
+        const email = document.getElementById('reset-email').value.trim().toLowerCase();
+        if (!email || !state.users[email]) return showToast('Email not found in registered accounts.', 'error');
+        sentResetOtp = String(Math.floor(100000 + Math.random() * 900000));
+        await sendEmailCode('send_reset', email, sentResetOtp);
+        showToast(`Reset code sent to ${email}! (Demo fallback: ${sentResetOtp})`, 'success');
+      });
+
+      document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+        const email = document.getElementById('reset-email').value.trim().toLowerCase();
+        const code = document.getElementById('reset-code-input').value.trim();
+        const newPw = document.getElementById('reset-new-password').value;
+        if (!state.users[email] || code !== sentResetOtp) return showToast('Invalid email or reset code.', 'error');
+        if (newPw.length < 6) return showToast('New password must be at least 6 characters.', 'error');
+        state.users[email].password = newPw;
+        state.users[email].totpSecret = generateBase32Secret();
+        saveState();
+        showToast('Password reset & 2FA key renewed! Sign in now.', 'success');
+        switchAuthPanel('signin');
+      });
+      async function verify2FAIfEnabled(codeInputId, customSecret) {
         if (!state.features.require2FA?.enabled) return true;
         const code = document.getElementById(codeInputId).value.trim();
-        const ok = await verifyTOTP(state.totpSecret, code);
+        const ok = await verifyTOTP(customSecret || state.totpSecret, code);
         if (!ok) showToast('Invalid 6-digit Google Authenticator 2FA code.', 'error');
         return ok;
       }
 
       document.getElementById('global-login-btn').addEventListener('click', async () => {
+        const email = document.getElementById('global-login-email').value.trim().toLowerCase();
         const pin = document.getElementById('global-login-pin').value;
-        const expectedPin = state.superAdminPin || state.adminPin || '2026';
-        if (pin !== expectedPin) return showToast('Invalid password / PIN.', 'error');
-        if (!(await verify2FAIfEnabled('global-login-totp'))) return;
+        const user = email && state.users ? state.users[email] : null;
+        if (user) {
+          if (pin !== user.password) return showToast('Invalid account password.', 'error');
+          if (!(await verify2FAIfEnabled('global-login-totp', user.totpSecret))) return;
+        } else {
+          const expectedPin = state.superAdminPin || state.adminPin || '2026';
+          if (pin !== expectedPin) return showToast('Invalid password / PIN.', 'error');
+          if (!(await verify2FAIfEnabled('global-login-totp'))) return;
+        }
         sessionStorage.setItem('oss_logged_in', '1');
         document.getElementById('global-login-pin').value = '';
         document.getElementById('global-login-totp').value = '';

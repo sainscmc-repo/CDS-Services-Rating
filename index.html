@@ -168,29 +168,19 @@
         </div>
         <div>
           <label class="block text-[11px] font-medium text-apple-muted mb-1">Work Email *</label>
-          <div class="flex gap-2">
-            <input id="reg-email" type="email" placeholder="you@sains.com.my" class="flex-1 rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue" />
-            <button type="button" id="send-email-otp-btn" class="px-3 py-2 rounded-xl bg-apple-indigo/25 text-apple-indigo border border-apple-indigo/40 text-xs font-semibold whitespace-nowrap">Send Code</button>
-          </div>
-        </div>
-        <div id="reg-otp-wrap">
-          <label class="block text-[11px] font-medium text-apple-muted mb-1">Email Verification Code *</label>
-          <input id="reg-email-otp" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit email code" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2 text-sm font-mono tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+          <input id="reg-email" type="email" placeholder="you@sains.com.my" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue" />
         </div>
         <div>
           <label class="block text-[11px] font-medium text-apple-muted mb-1">Create Own Password *</label>
           <input id="reg-password" type="password" placeholder="Min. 8 chars (A-Z, a-z, 0-9, symbol)" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue" />
-        </div>
-        <div>
-          <label class="block text-[11px] font-medium text-apple-muted mb-1">Create Own Password *</label>
-          <input id="reg-password" type="password" placeholder="Min. 6 characters" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue" />
         </div>
         <div class="p-3 rounded-2xl bg-apple-elevated/80 border border-white/10 flex flex-col items-center gap-2">
           <p class="text-[11px] font-medium text-apple-green">Individual 2FA Setup (Compulsory)</p>
           <div id="reg-totp-qr" class="bg-white p-2 rounded-xl"></div>
           <code id="reg-totp-secret" class="text-[10px] font-mono text-apple-green"></code>
           <input id="reg-totp-code" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit 2FA code" class="w-full rounded-xl bg-black/20 border border-apple-green/40 px-3 py-1.5 text-xs font-mono text-center tracking-widest focus:outline-none focus:ring-2 focus:ring-apple-green" />
-        </div>
+        <button type="button" id="complete-register-btn" class="w-full py-2.5 rounded-2xl bg-apple-green text-black text-sm font-semibold transition-all">Create Account</button>
+      </div>
         <button type="button" id="complete-register-btn" class="w-full py-2.5 rounded-2xl bg-apple-green text-black text-sm font-semibold transition-all">Verify &amp; Create Account</button>
       </div>
 
@@ -1437,8 +1427,6 @@
       if (tabReg) tabReg.classList.toggle('hidden', f.individualAccounts && !f.individualAccounts.enabled);
       const tabReset = document.getElementById('auth-tab-reset');
       if (tabReset) tabReset.classList.toggle('hidden', f.emailReset && !f.emailReset.enabled);
-      const otpWrap = document.getElementById('reg-otp-wrap');
-      if (otpWrap) otpWrap.classList.toggle('hidden', f.emailVerification && !f.emailVerification.enabled);
 
       updateClarificationVisibility();
     }
@@ -1576,32 +1564,13 @@
           /[^A-Za-z0-9]/.test(pw);
       }
 
-      document.getElementById('send-email-otp-btn').addEventListener('click', async () => {
-        const btn = document.getElementById('send-email-otp-btn');
-        const email = document.getElementById('reg-email').value.trim().toLowerCase();
-        if (!email || !email.includes('@')) return showToast('Enter a valid work email first.', 'error');
-        btn.disabled = true;
-        btn.textContent = 'Sending...';
-        sentRegOtp = String(Math.floor(100000 + Math.random() * 900000));
-        const ok = await sendEmailCode('send_verification', email, sentRegOtp);
-        btn.disabled = false;
-        btn.textContent = 'Send Code';
-        if (ok) {
-          showToast(`Verification code sent to ${email}! (Fallback: ${sentRegOtp})`, 'success');
-        } else {
-          showToast(`Could not reach email bridge. Check /exec URL. (Code: ${sentRegOtp})`, 'error');
-        }
-      });
-
       document.getElementById('complete-register-btn').addEventListener('click', async () => {
         const name = document.getElementById('reg-name').value.trim();
         const email = document.getElementById('reg-email').value.trim().toLowerCase();
         const password = document.getElementById('reg-password').value;
-        const emailOtp = document.getElementById('reg-email-otp').value.trim();
         const totpCode = document.getElementById('reg-totp-code').value.trim();
         if (!name || !email) return showToast('Enter your full name and valid email.', 'error');
         if (!isStrongPassword(password)) return showToast('Password must be min. 8 chars with uppercase, lowercase, number, and symbol.', 'error');
-        if (state.features.emailVerification?.enabled && emailOtp !== sentRegOtp) return showToast('Invalid email verification code.', 'error');
         if (state.features.require2FA?.enabled && !(await verifyTOTP(pendingRegSecret, totpCode))) return showToast('Invalid 6-digit individual 2FA code.', 'error');
         state.users[email] = { name, email, password, totpSecret: pendingRegSecret, verified: true };
         saveState();

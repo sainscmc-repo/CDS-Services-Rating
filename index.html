@@ -1231,25 +1231,51 @@
     }
 
     function importTeamsFromCSV(text) {
-      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      // Strip UTF-8 BOM if present and split into non-empty lines
+      const cleanText = String(text || '').replace(/^\uFEFF/, '');
+      const lines = cleanText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       if (lines.length < 2) return showToast('CSV file appears empty.', 'error');
-      const header = lines[0].toLowerCase().split(',').map(h => h.trim().replace(/^"|"$/g, ''));
-      const nameIdx = header.findIndex(h => h.includes('name') || h.includes('officer') || h.includes('staff') || h.includes('member'));
-      const teamIdx = header.findIndex(h => h.includes('team') || h.includes('unit') || h.includes('group') || h.includes('department'));
-      const roleIdx = header.findIndex(h => h.includes('role') || h.includes('position'));
-      if (nameIdx === -1) return showToast('CSV must contain a Name column.', 'error');
+
+      // Detect delimiter (comma, semicolon, or tab)
+      const firstLine = lines[0];
+      const delim = firstLine.includes('\t') ? '\t' : (firstLine.includes(';') && !firstLine.includes(',') ? ';' : ',');
+      const splitLine = (line) => line.split(delim).map(c => c.trim().replace(/^"|"$/g, ''));
+
+      const header = splitLine(lines[0]);
+      const lowerHeader = header.map(h => h.toLowerCase());
+      const nameIdx = lowerHeader.findIndex(h => h.includes('name') || h.includes('officer') || h.includes('staff') || h.includes('member'));
+      const teamIdx = lowerHeader.findIndex(h => h.includes('team') || h.includes('unit') || h.includes('group') || h.includes('department'));
+      const roleIdx = lowerHeader.findIndex(h => h.includes('role') || h.includes('position'));
 
       const importedStaff = [];
       const teamSet = new Set();
-      for (let i = 1; i < lines.length; i++) {
-        const cols = lines[i].split(',').map(c => c.trim().replace(/^"|"$/g, ''));
-        const name = cols[nameIdx];
-        if (!name) continue;
-        const team = (teamIdx !== -1 && cols[teamIdx]) ? cols[teamIdx] : 'General';
-        const role = (roleIdx !== -1 && cols[roleIdx]) ? cols[roleIdx] : 'Support Officer';
-        teamSet.add(team);
-        importedStaff.push({ name, team, role });
+
+      if (nameIdx !== -1) {
+        // Format A: Standard row-based CSV (Name, Team, Role)
+        for (let i = 1; i < lines.length; i++) {
+          const cols = splitLine(lines[i]);
+          const name = cols[nameIdx];
+          if (!name) continue;
+          const team = (teamIdx !== -1 && cols[teamIdx]) ? cols[teamIdx] : 'General';
+          const role = (roleIdx !== -1 && cols[roleIdx]) ? cols[roleIdx] : 'Support Officer';
+          teamSet.add(team);
+          importedStaff.push({ name, team, role });
+        }
+      } else {
+        // Format B: Column-per-team spreadsheet CSV (Row 1 = Team names, Rows 2+ = Full member names)
+        for (let c = 0; c < header.length; c++) {
+          const team = header[c];
+          if (!team) continue;
+          for (let r = 1; r < lines.length; r++) {
+            const cols = splitLine(lines[r]);
+            const name = cols[c];
+            if (!name) continue;
+            teamSet.add(team);
+            importedStaff.push({ name, team, role: 'Support Officer' });
+          }
+        }
       }
+
       if (!importedStaff.length) return showToast('No valid rows found in CSV.', 'error');
       state.staff = importedStaff;
       state.teams = Array.from(teamSet);

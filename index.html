@@ -116,17 +116,17 @@
       </div>
       <div>
         <h2 class="text-xl font-bold tracking-tight">OSS Customer Service Feedback</h2>
-        <p class="text-xs text-apple-muted mt-1">Sign in with your own email &amp; password (or PIN) + 2FA.</p>
+        <p class="text-xs text-apple-muted mt-1">Sign in with your email &amp; password (or PIN) + 2FA.</p>
       </div>
 
-      <!-- Mode Switcher: Sign In / Setup Account / Reset -->
-      <div class="flex bg-apple-elevated/80 p-1 rounded-2xl border border-white/10 text-xs font-medium">
+      <!-- Mode Switcher: Hidden on initial load so returning users see only the clean Login page -->
+      <div class="hidden flex bg-apple-elevated/80 p-1 rounded-2xl border border-white/10 text-xs font-medium">
         <button type="button" id="auth-tab-signin" class="flex-1 py-1.5 rounded-xl bg-apple-blue text-white transition-all">Sign In</button>
         <button type="button" id="auth-tab-register" class="flex-1 py-1.5 rounded-xl text-apple-muted transition-all">Setup Account</button>
         <button type="button" id="auth-tab-reset" class="flex-1 py-1.5 rounded-xl text-apple-muted transition-all">Reset</button>
       </div>
 
-      <!-- SIGN IN PANEL -->
+      <!-- SIGN IN PANEL (Shown by default) -->
       <div id="auth-panel-signin" class="space-y-3 text-left">
         <div>
           <label class="block text-[11px] font-medium text-apple-muted mb-1">Email (optional if using Master PIN)</label>
@@ -158,9 +158,13 @@
             Use Thumbprint / Biometric
           </button>
         </div>
+        <div class="flex items-center justify-between pt-2 text-[11px]">
+          <button type="button" id="goto-register-link" class="text-apple-blue hover:underline font-medium">New user? Register</button>
+          <button type="button" id="goto-reset-link" class="text-apple-muted hover:text-apple-text hover:underline">Forgot password?</button>
+        </div>
       </div>
 
-      <!-- SETUP OWN ACCOUNT PANEL (Own Password + One-Off Email Verification + Individual 2FA) -->
+      <!-- REGISTER / SETUP OWN ACCOUNT PANEL -->
       <div id="auth-panel-register" class="hidden space-y-3 text-left">
         <div>
           <label class="block text-[11px] font-medium text-apple-muted mb-1">Full Name *</label>
@@ -181,8 +185,9 @@
           <input id="reg-totp-code" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit 2FA code" class="w-full rounded-xl bg-black/20 border border-apple-green/40 px-3 py-1.5 text-xs font-mono text-center tracking-widest focus:outline-none focus:ring-2 focus:ring-apple-green" />
         </div>
         <button type="button" id="complete-register-btn" class="w-full py-2.5 rounded-2xl bg-apple-green text-black text-sm font-semibold transition-all">Create Account</button>
-      </div>
-        <button type="button" id="complete-register-btn" class="w-full py-2.5 rounded-2xl bg-apple-green text-black text-sm font-semibold transition-all">Verify &amp; Create Account</button>
+        <div class="text-center pt-1">
+          <button type="button" id="reg-back-signin" class="text-[11px] text-apple-blue hover:underline">Already have an account? Sign In</button>
+        </div>
       </div>
 
       <!-- RESET PASSWORD / 2FA VIA EMAIL PANEL -->
@@ -203,6 +208,9 @@
           <input id="reset-new-password" type="password" placeholder="Enter new password" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue" />
         </div>
         <button type="button" id="confirm-reset-btn" class="w-full py-2.5 rounded-2xl bg-apple-orange text-black text-sm font-semibold transition-all">Reset Password &amp; Regenerate 2FA</button>
+        <div class="text-center pt-1">
+          <button type="button" id="reset-back-signin" class="text-[11px] text-apple-blue hover:underline">Back to Sign In</button>
+        </div>
       </div>
 
       <p class="text-[11px] text-apple-muted">Default Master PIN: <code class="text-apple-text">2026</code> • Register thumbprint in <strong>Settings</strong> after login.</p>
@@ -1488,9 +1496,20 @@
       if (loginOverlay) {
         loginOverlay.classList.toggle('hidden', isCustomerQR || loggedIn);
       }
+      // When a customer opens a shared QR link, hide navigation & officer QR generator completely
+      if (isCustomerQR) {
+        const nav = document.getElementById('app-nav');
+        if (nav) nav.classList.add('hidden');
+        const genCard = document.getElementById('officer-qr-generator');
+        if (genCard) genCard.classList.add('hidden');
+      }
     }
 
+    // Run immediately on script load so the Login screen never flashes for customers scanning a QR code
+    updateGlobalLoginGate();
+
     window.addEventListener('DOMContentLoaded', () => {
+      updateGlobalLoginGate();
       document.getElementById('session-id-preview').textContent = currentSessionId;
       document.getElementById('live-clock').textContent = formatMYTTimestamp(new Date());
       setInterval(() => {
@@ -1546,6 +1565,10 @@
       document.getElementById('auth-tab-signin').addEventListener('click', () => switchAuthPanel('signin'));
       document.getElementById('auth-tab-register').addEventListener('click', () => switchAuthPanel('register'));
       document.getElementById('auth-tab-reset').addEventListener('click', () => switchAuthPanel('reset'));
+      document.getElementById('goto-register-link')?.addEventListener('click', () => switchAuthPanel('register'));
+      document.getElementById('goto-reset-link')?.addEventListener('click', () => switchAuthPanel('reset'));
+      document.getElementById('reg-back-signin')?.addEventListener('click', () => switchAuthPanel('signin'));
+      document.getElementById('reset-back-signin')?.addEventListener('click', () => switchAuthPanel('signin'));
 
       // Wire up "First time? Show 2FA Setup QR" toggle on the Sign In screen (essential for mobile)
       const toggleLogin2faBtn = document.getElementById('toggle-login-2fa-setup');

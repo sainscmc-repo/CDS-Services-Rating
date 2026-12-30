@@ -174,8 +174,12 @@
           </div>
         </div>
         <div id="reg-otp-wrap">
-          <label class="block text-[11px] font-medium text-apple-muted mb-1">One-Off Email Verification Code *</label>
+          <label class="block text-[11px] font-medium text-apple-muted mb-1">Email Verification Code *</label>
           <input id="reg-email-otp" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit email code" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2 text-sm font-mono tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-apple-muted mb-1">Create Own Password *</label>
+          <input id="reg-password" type="password" placeholder="Min. 8 chars (A-Z, a-z, 0-9, symbol)" class="w-full rounded-xl bg-apple-elevated border border-white/10 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue" />
         </div>
         <div>
           <label class="block text-[11px] font-medium text-apple-muted mb-1">Create Own Password *</label>
@@ -625,7 +629,7 @@
       lowRatingEmail: { label: 'Low-Rating Email Alerts', desc: 'Include alert flag for ratings 1–2 sent to sainscmc@gmail.com.', enabled: true },
       require2FA: { label: 'Google Authenticator 2FA', desc: 'Require a 6-digit TOTP code on every login.', enabled: true },
       individualAccounts: { label: 'Individual Accounts & Own Password', desc: 'Allow staff to set up their own email and password to sign in.', enabled: true },
-      emailVerification: { label: 'One-Off Email Verification', desc: 'Require a 6-digit email verification code when setting up an account.', enabled: true },
+      emailVerification: { label: 'Email Verification', desc: 'Require a 6-digit email verification code when setting up an account.', enabled: true },
       emailReset: { label: 'Password & 2FA Email Reset', desc: 'Allow staff to reset password or 2FA via a code sent to their email.', enabled: true }
     };
 
@@ -1563,12 +1567,30 @@
         } catch (_) { return false; }
       }
 
+      function isStrongPassword(pw) {
+        return typeof pw === 'string' &&
+          pw.length >= 8 &&
+          /[A-Z]/.test(pw) &&
+          /[a-z]/.test(pw) &&
+          /[0-9]/.test(pw) &&
+          /[^A-Za-z0-9]/.test(pw);
+      }
+
       document.getElementById('send-email-otp-btn').addEventListener('click', async () => {
+        const btn = document.getElementById('send-email-otp-btn');
         const email = document.getElementById('reg-email').value.trim().toLowerCase();
         if (!email || !email.includes('@')) return showToast('Enter a valid work email first.', 'error');
+        btn.disabled = true;
+        btn.textContent = 'Sending...';
         sentRegOtp = String(Math.floor(100000 + Math.random() * 900000));
-        await sendEmailCode('send_verification', email, sentRegOtp);
-        showToast(`Verification code sent to ${email}! (Demo fallback: ${sentRegOtp})`, 'success');
+        const ok = await sendEmailCode('send_verification', email, sentRegOtp);
+        btn.disabled = false;
+        btn.textContent = 'Send Code';
+        if (ok) {
+          showToast(`Verification code sent to ${email}! (Fallback: ${sentRegOtp})`, 'success');
+        } else {
+          showToast(`Could not reach email bridge. Check /exec URL. (Code: ${sentRegOtp})`, 'error');
+        }
       });
 
       document.getElementById('complete-register-btn').addEventListener('click', async () => {
@@ -1577,8 +1599,9 @@
         const password = document.getElementById('reg-password').value;
         const emailOtp = document.getElementById('reg-email-otp').value.trim();
         const totpCode = document.getElementById('reg-totp-code').value.trim();
-        if (!name || !email || password.length < 6) return showToast('Enter name, valid email, and password (min 6 chars).', 'error');
-        if (state.features.emailVerification?.enabled && emailOtp !== sentRegOtp) return showToast('Invalid one-off email verification code.', 'error');
+        if (!name || !email) return showToast('Enter your full name and valid email.', 'error');
+        if (!isStrongPassword(password)) return showToast('Password must be min. 8 chars with uppercase, lowercase, number, and symbol.', 'error');
+        if (state.features.emailVerification?.enabled && emailOtp !== sentRegOtp) return showToast('Invalid email verification code.', 'error');
         if (state.features.require2FA?.enabled && !(await verifyTOTP(pendingRegSecret, totpCode))) return showToast('Invalid 6-digit individual 2FA code.', 'error');
         state.users[email] = { name, email, password, totpSecret: pendingRegSecret, verified: true };
         saveState();
@@ -1600,7 +1623,7 @@
         const code = document.getElementById('reset-code-input').value.trim();
         const newPw = document.getElementById('reset-new-password').value;
         if (!state.users[email] || code !== sentResetOtp) return showToast('Invalid email or reset code.', 'error');
-        if (newPw.length < 6) return showToast('New password must be at least 6 characters.', 'error');
+        if (!isStrongPassword(newPw)) return showToast('New password must be min. 8 chars with uppercase, lowercase, number, and symbol.', 'error');
         state.users[email].password = newPw;
         state.users[email].totpSecret = generateBase32Secret();
         saveState();

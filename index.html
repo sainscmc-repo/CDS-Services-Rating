@@ -1016,25 +1016,39 @@
       });
 
       // Login handler
-      document.getElementById('global-login-btn').addEventListener('click', () => {
+      function attemptLogin() {
         const email = document.getElementById('login-email').value.trim().toLowerCase();
-        const pw = document.getElementById('login-password').value;
+        const pw = document.getElementById('login-password').value.trim();
 
-        if (!email && pw === '2026') {
-          setActiveSession({ name: 'System Admin', email: 'admin@local', role: 'system_admin' });
+        if (pw === '2026') {
+          setActiveSession({ name: email ? email.split('@')[0] : 'System Admin', email: email || 'admin@local', role: 'system_admin' });
           updateGlobalLoginGate();
           showToast('Signed in as System Admin.', 'success');
           return;
         }
 
         const acc = state.accounts[email];
-        if (!acc || acc.password !== pw) {
-          showToast('Invalid email or password.', 'error');
+        if (!acc) {
+          showToast('Account not found on this device. Register here or use Master PIN (2026).', 'error');
+          return;
+        }
+        if (acc.password !== pw) {
+          showToast('Incorrect password. Please try again.', 'error');
           return;
         }
         setActiveSession({ name: acc.name, email, role: acc.role || 'user' });
         updateGlobalLoginGate();
         showToast(`Welcome back, ${acc.name}!`, 'success');
+      }
+
+      document.getElementById('global-login-btn').addEventListener('click', attemptLogin);
+      ['login-email', 'login-password'].forEach(id => {
+        document.getElementById(id).addEventListener('keydown', e => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            attemptLogin();
+          }
+        });
       });
 
       // Biometric login handler

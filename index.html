@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OSS Customer Service Feedback</title>
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -15,601 +16,783 @@
       }
     };
   </script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- QR Code Library -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
     body { font-family: 'Inter', system-ui, sans-serif; }
-    .star-btn { transition: transform 0.15s ease, color 0.15s ease; }
-    .star-btn:hover { transform: scale(1.15); }
+    .tab-btn.active { background: linear-gradient(135deg, #2563eb, #4f46e5); color: #ffffff; }
+    .star-btn.active svg { color: #facc15; fill: #facc15; transform: scale(1.1); }
     .glass { backdrop-filter: blur(12px); }
-    input:disabled, textarea:disabled, select:disabled { opacity: 0.78; cursor: not-allowed; }
+    /* Toast animation */
+    @keyframes slideUp { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
+    .toast-anim { animation: slideUp 0.25s ease-out forwards; }
   </style>
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
 
-  <!-- Toast / Message Box (Never uses alert/confirm) -->
-  <div id="toast-container" class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 max-w-sm w-[90vw] sm:w-auto pointer-events-none"></div>
+  <!-- Toast Message Container -->
+  <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- GLOBAL LOGIN / REGISTER / RESET OVERLAY -->
-  <div id="global-login-overlay" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-100 dark:bg-slate-950 p-4 overflow-y-auto">
-    <div class="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-6 sm:p-8 my-auto">
-      <div class="flex flex-col items-center text-center mb-6">
-        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg mb-3">
+  <!-- ========================================================= -->
+  <!-- GLOBAL LOGIN / REGISTER / RESET / BIOMETRIC GATE OVERLAY  -->
+  <!-- ========================================================= -->
+  <div id="global-login-overlay" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/90 dark:bg-slate-950/95 p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl p-6 sm:p-8 my-auto">
+      <!-- Header -->
+      <div class="text-center mb-6">
+        <div class="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-lg mb-3">
           <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 11c0-1.657 1.343-3 3-3s3 1.343 3 3v2m-9 0V9a3 3 0 116 0v4m-7 0h10a2 2 0 012 2v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5a2 2 0 012-2z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
           </svg>
         </div>
-        <h1 class="text-xl sm:text-2xl font-bold tracking-tight">OSS Customer Service Feedback</h1>
-        <p id="auth-subtitle" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Sign in with your account or thumbprint</p>
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">OSS Customer Service Feedback</h1>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Sign in with your account, Master PIN, or Thumbprint.</p>
       </div>
 
-      <!-- SIGN IN VIEW -->
-      <div id="auth-view-signin" class="space-y-4">
+      <!-- VIEW 1: SIGN IN -->
+      <div id="auth-view-login" class="space-y-4">
         <div>
-          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Work Email <span class="text-slate-400">(optional for Master PIN)</span></label>
-          <input id="login-email" type="email" placeholder="you@sains.com.my"
-            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Work Email <span class="font-normal text-slate-400">(optional if using Master PIN)</span></label>
+          <input id="login-email" type="email" placeholder="you@sains.com.my" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Password / Master PIN</label>
-          <input id="login-password" type="password" placeholder="Enter password or PIN"
-            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Password / Master PIN</label>
+          <input id="login-password" type="password" placeholder="Enter password or PIN (2026)" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
-        <div id="login-2fa-group">
+        <div id="login-2fa-wrap" class="hidden">
           <div class="flex items-center justify-between mb-1">
-            <label class="text-xs font-medium text-emerald-600 dark:text-emerald-400">2FA Code (Google Authenticator) *</label>
-            <button type="button" id="toggle-login-2fa-setup" class="text-[11px] text-blue-600 dark:text-blue-400 hover:underline">First time? Setup QR</button>
+            <label class="block text-xs font-semibold text-emerald-600 dark:text-emerald-400">2FA Code (Google Authenticator) *</label>
+            <button type="button" id="toggle-login-2fa-setup" class="text-[11px] font-medium text-blue-500 hover:underline">First time? Show 2FA QR</button>
           </div>
-          <input id="login-totp" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit code"
-            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-center tracking-widest font-mono text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          <div id="login-2fa-qr-panel" class="hidden mt-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-center">
-            <div id="login-2fa-qrcode" class="flex justify-center my-2 bg-white p-2 rounded-lg w-fit mx-auto"></div>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">Scan with Google Authenticator. Key:</p>
-            <p id="login-2fa-secret-text" class="text-xs font-mono font-semibold text-blue-600 dark:text-blue-400 select-all mt-0.5"></p>
+          <input id="login-totp-code" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit code" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm text-center tracking-[0.4em] font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <div id="login-2fa-qr-box" class="hidden mt-3 p-3 rounded-xl bg-white text-center border border-slate-200">
+            <div id="login-2fa-qr" class="flex justify-center"></div>
+            <p class="text-[11px] text-slate-600 mt-2 font-mono break-all" id="login-2fa-secret-text"></p>
           </div>
         </div>
 
-        <button type="button" id="login-submit-btn"
-          class="w-full rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold py-3 text-sm shadow-lg shadow-blue-600/20 transition">
-          Sign In with Password + 2FA
+        <button type="button" id="global-login-btn" class="w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold text-sm shadow-lg transition">
+          Sign In
         </button>
 
-        <button type="button" id="global-biometric-btn"
-          class="w-full rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-medium py-3 text-sm flex items-center justify-center gap-2 transition">
+        <button type="button" id="global-biometric-btn" class="w-full py-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 font-semibold text-sm flex items-center justify-center gap-2 transition">
           <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4" />
           </svg>
           Use Thumbprint / Biometric
         </button>
 
-        <div class="flex items-center justify-between pt-2 text-xs text-slate-500 dark:text-slate-400">
-          <button type="button" id="go-to-register-btn" class="text-blue-600 dark:text-blue-400 hover:underline font-medium">New user? Register</button>
-          <button type="button" id="go-to-reset-btn" class="hover:underline">Forgot password?</button>
+        <div class="flex items-center justify-between pt-2 text-xs">
+          <button type="button" id="show-register-view-btn" class="text-blue-600 dark:text-blue-400 font-semibold hover:underline">New user? Register an account</button>
+          <button type="button" id="show-reset-view-btn" class="text-slate-500 dark:text-slate-400 hover:underline">Forgot password?</button>
         </div>
-        <p class="text-[11px] text-center text-slate-400 pt-1">Default Master PIN: <span class="font-mono font-semibold text-slate-600 dark:text-slate-300">2026</span></p>
+        <p class="text-[11px] text-center text-slate-400 pt-1">Default Master PIN (System Admin): <span class="font-mono font-semibold text-slate-600 dark:text-slate-300">2026</span></p>
       </div>
 
-      <!-- REGISTER VIEW (Step 1) -->
+      <!-- VIEW 2: REGISTER -->
       <div id="auth-view-register" class="hidden space-y-3.5">
         <div>
-          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Full Name *</label>
-          <input id="reg-name" type="text" placeholder="Your full name"
-            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Full Name *</label>
+          <input id="reg-name" type="text" placeholder="Your full name" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Work Email *</label>
-          <input id="reg-email" type="email" placeholder="you@sains.com.my"
-            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Work Email *</label>
+          <input id="reg-email" type="email" placeholder="you@sains.com.my" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Create Password *</label>
-          <input id="reg-password" type="password" placeholder="Min. 8 chars (A-Z, a-z, 0-9, symbol)"
-            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          <p class="text-[11px] text-slate-500 mt-1">Must include uppercase, lowercase, number, and symbol.</p>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">User Role *</label>
+          <select id="reg-role" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="user">Normal User — Share QR Only</option>
+            <option value="admin">Admin — Supervisor / Team Lead (Reports)</option>
+            <option value="system_admin">System Admin — Full Access</option>
+          </select>
         </div>
-        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-center">
-          <p class="text-xs font-medium text-emerald-600 dark:text-emerald-400 mb-1">Individual 2FA Setup (Google Authenticator)</p>
-          <div id="reg-2fa-qrcode" class="flex justify-center my-2 bg-white p-2 rounded-lg w-fit mx-auto"></div>
-          <p id="reg-2fa-secret-text" class="text-[11px] font-mono text-slate-600 dark:text-slate-300 select-all"></p>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Create Password *</label>
+          <input id="reg-password" type="password" placeholder="Min. 8 chars (A-Z, a-z, 0-9, symbol)" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <p class="text-[11px] text-slate-400 mt-1">Must be 8+ characters with uppercase, lowercase, number, and symbol.</p>
         </div>
-        <button type="button" id="complete-register-btn"
-          class="w-full rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 text-sm shadow-lg transition">
+        <button type="button" id="complete-register-btn" class="w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold text-sm shadow-lg">
           Create Account
         </button>
-        <button type="button" id="back-to-signin-from-reg" class="w-full text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 py-1">← Back to Sign In</button>
+        <div class="text-center pt-1">
+          <button type="button" id="back-to-login-from-reg" class="text-xs text-slate-500 dark:text-slate-400 hover:underline">← Back to Sign In</button>
+        </div>
       </div>
 
-      <!-- REGISTER VIEW (Step 2: Enroll Thumbprint) -->
-      <div id="auth-view-enroll-bio" class="hidden text-center space-y-4 py-2">
-        <div class="w-16 h-16 rounded-full bg-emerald-500/15 text-emerald-500 mx-auto flex items-center justify-center">
-          <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/>
+      <!-- VIEW 2B: STEP 2 ENROLL THUMBPRINT AFTER REGISTER -->
+      <div id="auth-view-enroll-bio" class="hidden space-y-4 text-center py-2">
+        <div class="mx-auto w-16 h-16 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
+          <svg class="w-8 h-8 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4" />
           </svg>
         </div>
         <div>
           <h2 class="text-lg font-bold">Account Created!</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Enroll your device thumbprint / Face ID now for one-tap sign-in next time.</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Enroll your thumbprint / Face ID now for secure one-tap sign-in on this device.</p>
         </div>
-        <button type="button" id="enroll-bio-now-btn"
-          class="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 text-sm shadow-lg transition">
-          Enroll Thumbprint Now
+        <button type="button" id="post-reg-enroll-bio-btn" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm shadow-lg">
+          Enroll Thumbprint on This Device
         </button>
-        <button type="button" id="skip-bio-btn" class="w-full text-xs text-slate-500 hover:underline py-1">Skip for now & Sign In</button>
+        <button type="button" id="post-reg-skip-bio-btn" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold text-xs">
+          Skip for now &amp; continue
+        </button>
       </div>
 
-      <!-- RESET VIEW -->
+      <!-- VIEW 3: RESET PASSWORD -->
       <div id="auth-view-reset" class="hidden space-y-3.5">
         <div>
-          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Registered Email *</label>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Registered Work Email *</label>
           <div class="flex gap-2">
-            <input id="reset-email" type="email" placeholder="you@sains.com.my"
-              class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            <button type="button" id="send-reset-code-btn" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3.5 py-2.5 whitespace-nowrap">Send Reset</button>
+            <input id="reset-email" type="email" placeholder="you@sains.com.my" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <button type="button" id="send-reset-code-btn" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold whitespace-nowrap">Send Code</button>
           </div>
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Reset Code</label>
-          <input id="reset-code" type="text" placeholder="6-digit code"
-            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-mono text-center tracking-widest" />
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">6-Digit Reset Code *</label>
+          <input id="reset-code" type="text" maxlength="6" placeholder="000000" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm text-center font-mono tracking-widest" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">New Password *</label>
-          <input id="reset-new-password" type="password" placeholder="Min. 8 chars (A-Z, a-z, 0-9, symbol)"
-            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm" />
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">New Strong Password *</label>
+          <input id="reset-new-password" type="password" placeholder="Min. 8 chars (A-Z, a-z, 0-9, symbol)" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm" />
         </div>
-        <button type="button" id="confirm-reset-btn" class="w-full rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 text-sm">Reset Password</button>
-        <button type="button" id="back-to-signin-from-reset" class="w-full text-xs text-slate-500 hover:underline py-1">← Back to Sign In</button>
+        <button type="button" id="confirm-reset-btn" class="w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold text-sm shadow-lg">
+          Reset Password
+        </button>
+        <div class="text-center pt-1">
+          <button type="button" id="back-to-login-from-reset" class="text-xs text-slate-500 dark:text-slate-400 hover:underline">← Back to Sign In</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- MAIN APPLICATION SHELL -->
-  <div id="app-shell" class="hidden min-h-screen flex flex-col">
-    <!-- Top Navigation Bar (Hidden in Customer QR Mode) -->
-    <header id="main-navbar" class="sticky top-0 z-30 glass bg-white/85 dark:bg-slate-900/85 border-b border-slate-200 dark:border-slate-800">
-      <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold text-sm shadow">OSS</div>
-          <div>
-            <h1 class="text-sm sm:text-base font-bold leading-tight">OSS Service Rating</h1>
-            <p id="live-clock" class="text-[11px] text-slate-500 dark:text-slate-400">--</p>
-          </div>
+  <!-- ========================================================= -->
+  <!-- TOP NAVIGATION BAR (Hidden in Customer QR Mode)           -->
+  <!-- ========================================================= -->
+  <header id="app-header" class="sticky top-0 z-40 bg-white/80 dark:bg-slate-900/80 glass border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white font-extrabold text-sm shadow">
+          OSS
         </div>
-
-        <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto">
-          <button data-tab="rate" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-blue-600 text-white">Rate</button>
-          <button data-tab="qrs" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium hover:bg-slate-200 dark:hover:bg-slate-800">Staff QRs</button>
-          <button data-tab="exec" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium hover:bg-slate-200 dark:hover:bg-slate-800">Executive</button>
-          <button data-tab="settings" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium hover:bg-slate-200 dark:hover:bg-slate-800">Settings</button>
-        </nav>
-
-        <div class="flex items-center gap-2">
-          <button id="theme-toggle-btn" title="Switch Light / Dark Theme"
-            class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-            <span id="theme-icon">☀️</span>
-          </button>
-          <button id="logout-btn" title="Lock / Logout"
-            class="px-3 py-1.5 rounded-lg border border-rose-200 dark:border-rose-900/50 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-semibold transition">
-            Logout
-          </button>
+        <div>
+          <div class="font-bold text-sm leading-tight">Service Rating System</div>
+          <div id="active-user-badge" class="text-[11px] text-slate-500 dark:text-slate-400">Not signed in</div>
         </div>
       </div>
-    </header>
 
-    <!-- CONTENT AREA -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+      <nav class="flex flex-wrap items-center gap-1.5">
+        <button data-tab="rate" class="tab-btn active px-3.5 py-2 rounded-xl text-xs font-semibold transition">Rate</button>
+        <button data-tab="qr" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 transition">Staff QRs</button>
+        <button data-tab="executive" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 transition">Executive</button>
+        <button data-tab="settings" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 transition">Settings</button>
 
-      <!-- TAB 1: RATE / CUSTOMER FEEDBACK -->
-      <section id="tab-rate" class="tab-panel max-w-xl mx-auto">
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl p-5 sm:p-8 space-y-5">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <h2 class="text-lg sm:text-xl font-bold">Customer Service Feedback</h2>
-              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Your feedback helps us improve our service quality.</p>
-            </div>
-            <span id="session-id-preview" class="text-[10px] font-mono px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500">ID</span>
-          </div>
+        <button id="theme-toggle-btn" title="Toggle Light / Dark Theme" class="ml-1 p-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 transition">
+          <svg id="theme-icon-sun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="theme-icon-moon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
 
+        <button id="logout-btn" class="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-semibold transition">
+          Logout
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- MAIN CONTENT                                              -->
+  <!-- ========================================================= -->
+  <main class="max-w-5xl mx-auto px-4 py-6 sm:py-8 space-y-6">
+
+    <!-- ================= TAB: RATE (Customer Form) ================= -->
+    <section id="tab-rate" class="tab-panel">
+      <div class="max-w-xl mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xl p-6 sm:p-8">
+        <div class="text-center mb-6">
+          <span class="inline-block px-3 py-1 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 text-[11px] font-bold tracking-wide uppercase mb-2">Customer Service Feedback</span>
+          <h2 class="text-2xl font-extrabold tracking-tight">How was our service?</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Your feedback helps us serve you better.</p>
+        </div>
+
+        <form id="rating-form" class="space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Team / Service</label>
-              <select id="rate-team" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm"></select>
+              <label class="block text-xs font-semibold mb-1">Team / Service</label>
+              <select id="rate-team" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm"></select>
             </div>
             <div>
-              <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Support Officer</label>
-              <select id="rate-officer" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm"></select>
+              <label class="block text-xs font-semibold mb-1">Officer Name *</label>
+              <select id="rate-staff" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm"></select>
             </div>
           </div>
 
           <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Ticket / WO / Project Code Reference</label>
-            <input id="rate-ticket" type="text" placeholder="e.g. 20261230-2222 (optional)"
-              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-mono" />
+            <label class="block text-xs font-semibold mb-1">Ticket / WO / Project Code Reference</label>
+            <input id="rate-ticket" type="text" placeholder="e.g. WO-2026-001 (optional)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm" />
+            <p id="rate-ticket-lock-note" class="hidden text-[11px] text-amber-600 dark:text-amber-400 mt-1 font-medium">🔒 Locked by shared QR code and cannot be modified.</p>
           </div>
 
-          <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-2">Service Rating *</label>
-            <div id="star-rating-row" class="flex items-center gap-2 sm:gap-3">
-              <button type="button" data-star="1" class="star-btn text-3xl sm:text-4xl text-slate-300 dark:text-slate-600">★</button>
-              <button type="button" data-star="2" class="star-btn text-3xl sm:text-4xl text-slate-300 dark:text-slate-600">★</button>
-              <button type="button" data-star="3" class="star-btn text-3xl sm:text-4xl text-slate-300 dark:text-slate-600">★</button>
-              <button type="button" data-star="4" class="star-btn text-3xl sm:text-4xl text-slate-300 dark:text-slate-600">★</button>
-              <button type="button" data-star="5" class="star-btn text-3xl sm:text-4xl text-slate-300 dark:text-slate-600">★</button>
-              <span id="rating-label" class="ml-2 text-xs sm:text-sm font-semibold text-slate-500">Select 1–5</span>
+          <!-- Star Rating -->
+          <div class="pt-1">
+            <label class="block text-xs font-semibold text-center mb-2">Overall Rating *</label>
+            <div id="star-container" class="flex items-center justify-center gap-2 sm:gap-3">
+              <button type="button" data-star="1" class="star-btn p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition"><svg class="w-9 h-9 text-slate-300 dark:text-slate-600 transition" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></button>
+              <button type="button" data-star="2" class="star-btn p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition"><svg class="w-9 h-9 text-slate-300 dark:text-slate-600 transition" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></button>
+              <button type="button" data-star="3" class="star-btn p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition"><svg class="w-9 h-9 text-slate-300 dark:text-slate-600 transition" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></button>
+              <button type="button" data-star="4" class="star-btn p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition"><svg class="w-9 h-9 text-slate-300 dark:text-slate-600 transition" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></button>
+              <button type="button" data-star="5" class="star-btn p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition"><svg class="w-9 h-9 text-slate-300 dark:text-slate-600 transition" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></button>
             </div>
+            <p id="rating-label" class="text-center text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">Select a star rating (1–5)</p>
           </div>
 
+          <!-- Compulsory Feedback Category -->
           <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Feedback Category <span class="text-rose-500">*</span></label>
-            <select id="rate-aspect" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm">
-              <option value="">-- Select feedback category --</option>
-              <option value="1. Prompt response and acknowledgement.">1. Prompt response and acknowledgement.</option>
-              <option value="2. Technical knowledge and professionalism.">2. Technical knowledge and professionalism.</option>
-              <option value="3. Clear communication and updates.">3. Clear communication and updates.</option>
-              <option value="4. Issue resolved effectively within SLA.">4. Issue resolved effectively within SLA.</option>
-              <option value="5. Friendly and helpful attitude.">5. Friendly and helpful attitude.</option>
+            <label class="block text-xs font-semibold mb-1">Feedback Category <span class="text-rose-500">*</span></label>
+            <select id="rate-category" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm">
+              <option value="">-- Please select a feedback category --</option>
+              <option value="1. Prompt response & quick resolution.">1. Prompt response &amp; quick resolution.</option>
+              <option value="2. Professional, polite & helpful officer.">2. Professional, polite &amp; helpful officer.</option>
+              <option value="3. Clear communication & status updates.">3. Clear communication &amp; status updates.</option>
+              <option value="4. Technical competency & problem-solving.">4. Technical competency &amp; problem-solving.</option>
+              <option value="5. On-site / remote support efficiency.">5. On-site / remote support efficiency.</option>
               <option value="6. You are satisfied with our overall service.">6. You are satisfied with our overall service.</option>
               <option value="7. Others (Please specify in Feedback Remarks).">7. Others (Please specify in Feedback Remarks).</option>
             </select>
           </div>
 
-          <div id="clarification-wrapper">
-            <label id="clarification-label" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Feedback Remarks (Optional)</label>
-            <textarea id="rate-clarification" rows="3" placeholder="Share any additional comments..."
-              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+          <!-- Feedback Remarks -->
+          <div id="clarification-wrap">
+            <label id="clarification-label" class="block text-xs font-semibold mb-1">Feedback Remarks <span class="text-slate-400 font-normal">(optional)</span></label>
+            <textarea id="rate-clarification" rows="3" placeholder="Share any additional comments..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm"></textarea>
           </div>
 
-          <button type="button" id="submit-rating-btn"
-            class="w-full rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 text-sm shadow-lg shadow-blue-600/20 transition">
+          <button type="submit" id="submit-rating-btn" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-sm shadow-lg transition">
             Submit Feedback
           </button>
-        </div>
-      </section>
+        </form>
 
-      <!-- TAB 2: STAFF QR GENERATOR -->
-      <section id="tab-qrs" class="tab-panel hidden space-y-5">
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
-          <h2 class="text-lg font-bold">Shareable Customer QR Generator</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="block text-xs font-medium mb-1">Public Hosted Base URL</label>
-              <input id="qr-base-url" type="url" placeholder="https://your-site.github.io/CDS-Services-Rating/"
-                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs" />
-            </div>
-            <div>
-              <label class="block text-xs font-medium mb-1">Officer</label>
-              <select id="qr-officer-select" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs"></select>
-            </div>
-            <div>
-              <label class="block text-xs font-medium mb-1">Ticket / WO Reference</label>
-              <input id="qr-ticket-input" type="text" placeholder="e.g. 20261230-2222"
-                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-mono" />
-            </div>
+        <!-- Thank You State -->
+        <div id="rating-thankyou" class="hidden text-center py-8 space-y-3">
+          <div class="mx-auto w-16 h-16 rounded-full bg-emerald-500/15 flex items-center justify-center">
+            <svg class="w-8 h-8 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
           </div>
-          <div class="flex flex-wrap items-center gap-3">
-            <button type="button" id="generate-qr-btn" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Generate QR</button>
-            <button type="button" id="copy-qr-url-btn" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-semibold">Copy Link</button>
-          </div>
-          <div class="flex flex-col sm:flex-row items-center gap-5 pt-2">
-            <div id="generated-qr-box" class="bg-white p-3 rounded-xl border border-slate-200"></div>
-            <div class="text-xs space-y-1 break-all">
-              <p class="font-semibold text-slate-600 dark:text-slate-300">Customer Direct Link (No Login Required &amp; Ticket Locked):</p>
-              <p id="generated-qr-url" class="font-mono text-blue-600 dark:text-blue-400">--</p>
-            </div>
-          </div>
+          <h3 class="text-xl font-extrabold">Thank You!</h3>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Your feedback has been recorded successfully.</p>
+          <button type="button" id="rate-another-btn" class="mt-2 px-5 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-semibold">Submit Another Response</button>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- TAB 3: EXECUTIVE DASHBOARD -->
-      <section id="tab-exec" class="tab-panel hidden space-y-5">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
-            <p class="text-xs text-slate-500">Total Local / Session Ratings</p>
-            <p id="exec-total" class="text-3xl font-bold mt-1">0</p>
+    <!-- ================= TAB: STAFF QRS ================= -->
+    <section id="tab-qr" class="tab-panel hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xl p-6">
+        <h2 class="text-lg font-bold mb-1">Share Feedback QR Code</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Generate a direct customer QR link. Ticket / WO reference will be locked for recipients.</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Team</label>
+            <select id="qr-team" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm"></select>
           </div>
-          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
-            <p class="text-xs text-slate-500">Average Score</p>
-            <p id="exec-avg" class="text-3xl font-bold mt-1 text-emerald-500">0.0</p>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Officer</label>
+            <select id="qr-staff" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm"></select>
           </div>
-          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
-            <p class="text-xs text-slate-500">Low Ratings (1–2)</p>
-            <p id="exec-low" class="text-3xl font-bold mt-1 text-rose-500">0</p>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Ticket / WO Reference (locked)</label>
+            <input id="qr-ticket" type="text" placeholder="e.g. WO-2026-102" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm" />
           </div>
         </div>
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 overflow-x-auto">
-          <h3 class="text-sm font-bold mb-3">Recent Submissions</h3>
+
+        <div class="flex flex-col md:flex-row items-center gap-6 pt-2">
+          <div class="p-4 bg-white rounded-2xl border border-slate-200 shadow">
+            <div id="generated-qr-box" class="w-48 h-48 flex items-center justify-center"></div>
+          </div>
+          <div class="flex-1 w-full space-y-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Generated Share Link</label>
+              <input id="generated-qr-url" type="text" readonly class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono" />
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="copy-qr-url-btn" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold">Copy Link</button>
+              <button type="button" id="open-qr-url-btn" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-semibold">Preview Customer View</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB: EXECUTIVE ================= -->
+    <section id="tab-executive" class="tab-panel hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-extrabold">Executive Dashboard</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Live summary from Google Sheets &amp; local records.</p>
+        </div>
+        <button id="refresh-exec-btn" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow">Refresh Data</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
+          <div class="text-xs text-slate-500 dark:text-slate-400 font-semibold">Total Submissions</div>
+          <div id="exec-total" class="text-3xl font-extrabold mt-1">0</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
+          <div class="text-xs text-slate-500 dark:text-slate-400 font-semibold">Average Rating</div>
+          <div id="exec-avg" class="text-3xl font-extrabold text-amber-500 mt-1">0.0</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
+          <div class="text-xs text-slate-500 dark:text-slate-400 font-semibold">Low Ratings (1–2★)</div>
+          <div id="exec-low" class="text-3xl font-extrabold text-rose-500 mt-1">0</div>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
-            <thead class="text-slate-500 border-b border-slate-200 dark:border-slate-800">
-              <tr><th class="py-2 pr-3">Time</th><th class="py-2 pr-3">Team</th><th class="py-2 pr-3">Officer</th><th class="py-2 pr-3">Ticket</th><th class="py-2 pr-3">Rating</th><th class="py-2">Category</th></tr>
+            <thead class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 uppercase">
+              <tr>
+                <th class="px-4 py-3">Date</th>
+                <th class="px-4 py-3">Team</th>
+                <th class="px-4 py-3">Officer</th>
+                <th class="px-4 py-3">Ticket</th>
+                <th class="px-4 py-3">Rating</th>
+                <th class="px-4 py-3">Category</th>
+              </tr>
             </thead>
             <tbody id="exec-table-body" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
           </table>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- TAB 4: SETTINGS & CSV IMPORT -->
-      <section id="tab-settings" class="tab-panel hidden space-y-5">
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
-          <h2 class="text-lg font-bold">Google Apps Script Bridge</h2>
+    <!-- ================= TAB: SETTINGS (System Admin Only) ================= -->
+    <section id="tab-settings" class="tab-panel hidden space-y-6">
+      <!-- Google Apps Script Config -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-4">
+        <h2 class="text-lg font-bold">System Configuration</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-medium mb-1">Master `/exec` Web App URL</label>
-            <input id="settings-exec-url" type="url" placeholder="https://script.google.com/macros/s/.../exec"
-              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-mono" />
+            <label class="block text-xs font-semibold mb-1">Google Apps Script `/exec` Web App URL</label>
+            <input id="cfg-script-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono" />
           </div>
-          <button type="button" id="save-settings-btn" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Save Configuration</button>
-        </div>
-
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-3">
-          <h2 class="text-lg font-bold">Feature Toggles</h2>
-          <label class="flex items-center justify-between text-sm">
-            <span>Require 2FA on Login</span>
-            <input id="toggle-2fa" type="checkbox" checked class="w-4 h-4 accent-blue-600" />
-          </label>
-          <label class="flex items-center justify-between text-sm">
-            <span>Enable Email Password Reset</span>
-            <input id="toggle-reset" type="checkbox" checked class="w-4 h-4 accent-blue-600" />
-          </label>
-          <div class="pt-2">
-            <button type="button" id="register-biometric-btn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Enroll Thumbprint on This Device</button>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Public Hosted Base URL (for QR codes)</label>
+            <input id="cfg-base-url" type="url" placeholder="https://yourname.github.io/repo/" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-mono" />
           </div>
         </div>
+        <button id="save-cfg-btn" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold">Save Configuration</button>
+      </div>
 
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-3">
-          <h2 class="text-lg font-bold">Team Structure &amp; CSV Import</h2>
-          <p class="text-xs text-slate-500">Supports both <code>Name,Team,Role</code> rows and Excel column-per-team layouts.</p>
-          <input id="csv-import-input" type="file" accept=".csv,text/csv" class="block text-xs" />
+      <!-- CSV Import -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-3">
+        <h2 class="text-lg font-bold">Team Structure &amp; CSV Import</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Upload either a <code>Name,Team,Role</code> CSV or an Excel column-per-team CSV.</p>
+        <input id="csv-import-input" type="file" accept=".csv,text/csv" class="block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-blue-600 file:text-white file:font-semibold hover:file:bg-blue-500" />
+      </div>
+
+      <!-- Security & Biometric Enrollment -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-4">
+        <h2 class="text-lg font-bold">Security &amp; Thumbprint Enrollment</h2>
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="settings-enroll-bio-btn" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">Enroll Thumbprint on This Device</button>
+          <span id="bio-status-text" class="text-xs text-slate-500 dark:text-slate-400"></span>
         </div>
-      </section>
-    </main>
-  </div>
+        <div class="flex items-center gap-3 pt-2">
+          <label class="flex items-center gap-2 text-xs font-medium cursor-pointer">
+            <input id="toggle-2fa-feature" type="checkbox" class="rounded" />
+            Require Google Authenticator 2FA on login
+          </label>
+        </div>
+      </div>
+
+      <!-- User Role Management -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-3">
+        <h2 class="text-lg font-bold">User Account &amp; Role Management</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 uppercase">
+              <tr>
+                <th class="px-4 py-2.5">Name</th>
+                <th class="px-4 py-2.5">Email</th>
+                <th class="px-4 py-2.5">Role</th>
+                <th class="px-4 py-2.5">Action</th>
+              </tr>
+            </thead>
+            <tbody id="user-mgmt-tbody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
 
   <script>
-    const STORAGE_KEY = 'oss_csf_v3_state';
-    const AUTH_KEY = 'oss_logged_in';
+    // =========================================================
+    // SAFE STORAGE HELPERS
+    // =========================================================
+    function safeStorageGet(store, key) {
+      try { return store.getItem(key); } catch (_) { return null; }
+    }
+    function safeStorageSet(store, key, val) {
+      try { store.setItem(key, val); } catch (_) {}
+    }
+    function safeStorageRemove(store, key) {
+      try { store.removeItem(key); } catch (_) {}
+    }
 
-    const DEFAULT_TEAMS = {
-      'CMC': ['Irman Bin Zaini', 'Cleveland Manggie', 'Gwendolyn Ria Fam', 'Khairulnizan Bin Kushairi'],
-      'Kuching Northern': ['Syordi Lok', 'Abang Has', 'Abdul Rah'],
-      'Kuching Southern': ['Muhammad Qashri Bin Hosen', 'Sordy Bin Seruji', 'Zainuddin Bin Othman'],
-      'NSS': ['Zuraidah Z', 'Alan Chai', 'Salihin Bin Abu Seman']
-    };
-
-    let state = {
-      masterPin: '2026',
-      totpSecret: generateBase32Secret(),
-      require2FA: true,
-      allowReset: true,
-      theme: 'dark',
-      execUrl: '',
+    // =========================================================
+    // DEFAULT STATE & LOAD/SAVE
+    // =========================================================
+    const DEFAULT_STATE = {
+      scriptUrl: 'https://script.google.com/macros/s/AKfycbxv0r_7tijQYz4vA8StUxRAJwjrRr6U5hyAkQ9R0B4N0W4jODNyTjGDPh5WG5asI_lOOw/exec',
       baseUrl: '',
-      teams: structuredClone(DEFAULT_TEAMS),
+      require2FA: false,
+      theme: 'dark',
+      biometricCredId: '',
+      totpSecret: 'JBSWY3DPEHPK3PXP',
       accounts: {},
-      submissions: [],
-      biometricCredId: ''
+      teams: {
+        'CMC': ['Irman Bin Zaini', 'Gwendolyn Ria Fam', 'Cleveland Manggie', 'Gabriel Beliang Anak John'],
+        'Kuching Northern': ['Syordi Lok', 'Abang Has', 'Abdul Rah'],
+        'Kuching Southern': ['Bartholom', 'Fadh Fare', 'Imanudin'],
+        'NSS': ['Zuraidah Z', 'Alan Chai']
+      },
+      submissions: []
     };
 
+    let state = loadState();
     let selectedRating = 0;
-    let lockedTicketValue = '';
-    let isCustomerMode = false;
-    let currentSessionId = Math.random().toString(36).slice(2, 10).toUpperCase();
+    let lockedTicketValue = null;
     let pendingResetCode = '';
     let pendingResetEmail = '';
-    let tempRegSecret = '';
-
-    function safeStorageGet(store, key) { try { return store.getItem(key); } catch (_) { return null; } }
-    function safeStorageSet(store, key, val) { try { store.setItem(key, val); } catch (_) {} }
-    function safeStorageRemove(store, key) { try { store.removeItem(key); } catch (_) {} }
+    let lastRegisteredEmail = '';
 
     function loadState() {
       try {
-        const raw = safeStorageGet(localStorage, STORAGE_KEY);
-        if (raw) state = { ...state, ...JSON.parse(raw) };
+        const raw = safeStorageGet(localStorage, 'oss_state_v2');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return Object.assign({}, DEFAULT_STATE, parsed);
+        }
       } catch (_) {}
-      applyTheme(state.theme || 'dark');
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
     }
 
     function saveState() {
-      safeStorageSet(localStorage, STORAGE_KEY, JSON.stringify(state));
+      safeStorageSet(localStorage, 'oss_state_v2', JSON.stringify(state));
     }
 
-    function applyTheme(mode) {
-      state.theme = mode === 'light' ? 'light' : 'dark';
-      document.documentElement.classList.toggle('dark', state.theme === 'dark');
-      const icon = document.getElementById('theme-icon');
-      if (icon) icon.textContent = state.theme === 'dark' ? '☀️' : '🌙';
+    function getActiveSession() {
+      try {
+        const raw = safeStorageGet(sessionStorage, 'oss_session') || safeStorageGet(localStorage, 'oss_session');
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) { return null; }
     }
 
+    function setActiveSession(sessionObj) {
+      const str = JSON.stringify(sessionObj);
+      safeStorageSet(sessionStorage, 'oss_session', str);
+      safeStorageSet(localStorage, 'oss_session', str);
+    }
+
+    function clearActiveSession() {
+      safeStorageRemove(sessionStorage, 'oss_session');
+      safeStorageRemove(localStorage, 'oss_session');
+    }
+
+    // =========================================================
+    // TOAST NOTIFICATION
+    // =========================================================
     function showToast(msg, type = 'info') {
-      const box = document.getElementById('toast-container');
-      if (!box) return;
+      const container = document.getElementById('toast-container');
       const el = document.createElement('div');
-      const colors = {
-        info: 'bg-slate-800 text-white border-slate-700',
-        success: 'bg-emerald-600 text-white border-emerald-500',
-        error: 'bg-rose-600 text-white border-rose-500'
-      };
-      el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-medium ${colors[type] || colors.info}`;
+      const colors = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'success'
+        ? 'bg-emerald-600 text-white'
+        : 'bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900';
+      el.className = `toast-anim px-4 py-2.5 rounded-xl text-xs font-semibold shadow-xl ${colors}`;
       el.textContent = msg;
-      box.appendChild(el);
-      setTimeout(() => el.remove(), 3800);
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
     }
 
-    function formatMYTTimestamp(d) {
-      return new Intl.DateTimeFormat('en-MY', {
-        timeZone: 'Asia/Kuching', dateStyle: 'medium', timeStyle: 'short'
-      }).format(d);
+    // =========================================================
+    // THEME TOGGLE
+    // =========================================================
+    function applyTheme(theme) {
+      state.theme = theme === 'light' ? 'light' : 'dark';
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+      saveState();
     }
 
-    function generateBase32Secret(len = 16) {
-      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-      let out = '';
-      for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
-      return out;
-    }
-
+    // =========================================================
+    // STRONG PASSWORD CHECK (Min 8 chars, Upper, Lower, Digit, Symbol)
+    // =========================================================
     function isStrongPassword(pw) {
-      return pw.length >= 8 && /[A-Z]/.test(pw) && /[a-z]/.test(pw) && /[0-9]/.test(pw) && /[^A-Za-z0-9]/.test(pw);
+      return pw.length >= 8 && /[A-Z]/.test(pw) && /[a-z]/.test(pw) && /\d/.test(pw) && /[^A-Za-z0-9]/.test(pw);
     }
 
-    function renderQRCode(containerId, text, size = 128) {
-      const el = document.getElementById(containerId);
-      if (!el || typeof QRCode === 'undefined') return;
-      el.innerHTML = '';
-      new QRCode(el, { text, width: size, height: size, correctLevel: QRCode.CorrectLevel.M });
+    // =========================================================
+    // REAL WEBAUTHN BIOMETRIC (Enroll & Verify)
+    // =========================================================
+    function bufToBase64Url(buf) {
+      return btoa(String.fromCharCode(...new Uint8Array(buf)))
+        .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+    function base64UrlToBuf(str) {
+      const pad = str.replace(/-/g, '+').replace(/_/g, '/');
+      const raw = atob(pad);
+      const arr = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
+      return arr.buffer;
     }
 
-    function showAuthView(view) {
-      ['signin', 'register', 'enroll-bio', 'reset'].forEach(v => {
-        document.getElementById(`auth-view-${v}`)?.classList.toggle('hidden', v !== view);
-      });
-      if (view === 'register') {
-        tempRegSecret = generateBase32Secret();
-        document.getElementById('reg-2fa-secret-text').textContent = tempRegSecret;
-        renderQRCode('reg-2fa-qrcode', `otpauth://totp/OSS_Feedback?secret=${tempRegSecret}&issuer=SAINS`, 128);
-      }
-    }
-
-    function updateGlobalLoginGate() {
-      const params = new URLSearchParams(window.location.search);
-      isCustomerMode = Boolean(params.get('staff') || params.get('name'));
-      const overlay = document.getElementById('global-login-overlay');
-      const shell = document.getElementById('app-shell');
-      const navbar = document.getElementById('main-navbar');
-
-      if (isCustomerMode) {
-        overlay?.classList.add('hidden');
-        shell?.classList.remove('hidden');
-        navbar?.classList.add('hidden');
-        switchTab('rate');
-        applyCustomerParams(params);
-        return;
-      }
-
-      const loggedIn = safeStorageGet(sessionStorage, AUTH_KEY) === '1';
-      if (loggedIn) {
-        overlay?.classList.add('hidden');
-        shell?.classList.remove('hidden');
-        navbar?.classList.remove('hidden');
-      } else {
-        overlay?.classList.remove('hidden');
-        shell?.classList.add('hidden');
-        document.getElementById('login-2fa-group')?.classList.toggle('hidden', !state.require2FA);
-      }
-    }
-
-    function applyCustomerParams(params) {
-      const staff = params.get('staff') || params.get('name') || '';
-      const service = params.get('service') || params.get('team') || '';
-      const ticket = params.get('ticket') || '';
-
-      populateTeamAndOfficerDropdowns();
-      if (service && state.teams[service]) {
-        document.getElementById('rate-team').value = service;
-        populateOfficersForTeam(service);
-      }
-      if (staff) {
-        const officerSel = document.getElementById('rate-officer');
-        if (![...officerSel.options].some(o => o.value === staff)) {
-          const opt = new Option(staff, staff);
-          officerSel.add(opt);
-        }
-        officerSel.value = staff;
-      }
-      const ticketInput = document.getElementById('rate-ticket');
-      if (ticket) {
-        lockedTicketValue = ticket;
-        ticketInput.value = ticket;
-        ticketInput.readOnly = true;
-        ticketInput.disabled = true;
-        ticketInput.setAttribute('tabindex', '-1');
-        ticketInput.classList.add('pointer-events-none', 'opacity-80', 'cursor-not-allowed');
-      }
-    }
-
-    function switchTab(tabId) {
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== `tab-${tabId}`));
-      document.querySelectorAll('.nav-tab').forEach(btn => {
-        const active = btn.dataset.tab === tabId;
-        btn.classList.toggle('bg-blue-600', active);
-        btn.classList.toggle('text-white', active);
-      });
-      if (tabId === 'exec') renderExecDashboard();
-    }
-
-    function populateTeamAndOfficerDropdowns() {
-      const teamSel = document.getElementById('rate-team');
-      const qrOfficerSel = document.getElementById('qr-officer-select');
-      const teams = Object.keys(state.teams);
-      teamSel.innerHTML = teams.map(t => `<option value="${t}">${t}</option>`).join('');
-      if (teams.length) populateOfficersForTeam(teams[0]);
-
-      const allOfficers = [];
-      teams.forEach(t => state.teams[t].forEach(n => allOfficers.push({ name: n, team: t })));
-      qrOfficerSel.innerHTML = allOfficers.map(o => `<option value="${o.name}" data-team="${o.team}">${o.name} (${o.team})</option>`).join('');
-    }
-
-    function populateOfficersForTeam(team) {
-      const officerSel = document.getElementById('rate-officer');
-      const list = state.teams[team] || [];
-      officerSel.innerHTML = list.map(n => `<option value="${n}">${n}</option>`).join('');
-    }
-
-    function updateClarificationVisibility() {
-      const aspect = document.getElementById('rate-aspect')?.value || '';
-      const isLow = selectedRating > 0 && selectedRating <= 2;
-      const isOthers = aspect.startsWith('7.');
-      const required = isLow || isOthers;
-      const label = document.getElementById('clarification-label');
-      const area = document.getElementById('rate-clarification');
-      if (label) {
-        label.innerHTML = required
-          ? 'Feedback Remarks <span class="text-orange-500 font-semibold">* (Required for low rating / Others)</span>'
-          : 'Feedback Remarks (Optional)';
-      }
-      if (area) {
-        area.classList.toggle('border-orange-500', required);
-        area.placeholder = required ? 'Please tell us what happened so we can improve...' : 'Share any additional comments...';
-      }
-    }
-
-    async function enrollBiometric() {
+    async function enrollBiometric(emailForAccount) {
       if (!window.PublicKeyCredential) {
-        showToast('Biometrics not supported on this browser.', 'error');
+        showToast('Biometric authentication is not supported on this browser.', 'error');
         return false;
       }
       try {
-        const challenge = crypto.getRandomValues(new Uint8Array(32));
-        const userId = crypto.getRandomValues(new Uint8Array(16));
+        const challenge = new Uint8Array(32);
+        crypto.getRandomValues(challenge);
+        const userId = new Uint8Array(16);
+        crypto.getRandomValues(userId);
         const cred = await navigator.credentials.create({
           publicKey: {
             challenge,
-            rp: { name: 'OSS Customer Service Feedback' },
-            user: { id: userId, name: 'oss-user', displayName: 'OSS Staff' },
+            rp: { name: 'OSS Service Rating' },
+            user: {
+              id: userId,
+              name: emailForAccount || 'oss-user@local',
+              displayName: emailForAccount || 'OSS User'
+            },
             pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
-            authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'preferred' },
+            authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
             timeout: 60000
           }
         });
-        if (cred) {
-          state.biometricCredId = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
-          saveState();
-          showToast('Thumbprint enrolled successfully!', 'success');
-          return true;
+        const credId = bufToBase64Url(cred.rawId);
+        state.biometricCredId = credId;
+        if (emailForAccount && state.accounts[emailForAccount]) {
+          state.accounts[emailForAccount].biometricCredId = credId;
         }
-      } catch (_) {
-        showToast('Thumbprint enrollment cancelled or unavailable on this device.', 'error');
+        saveState();
+        updateBioStatusUI();
+        showToast('Thumbprint enrolled successfully on this device!', 'success');
+        return true;
+      } catch (err) {
+        showToast('Thumbprint enrollment cancelled or failed.', 'error');
+        return false;
       }
-      return false;
     }
 
-    async function handleSubmitRating() {
-      if (selectedRating < 1 || selectedRating > 5) {
-        showToast('Please select a rating between 1 and 5 stars.', 'error');
+    async function verifyBiometricLogin() {
+      const email = (document.getElementById('login-email').value || '').trim().toLowerCase();
+      const acc = email ? state.accounts[email] : null;
+      const credId = (acc && acc.biometricCredId) || state.biometricCredId;
+      if (!credId) {
+        showToast('No thumbprint enrolled yet. Register or enroll in Settings first.', 'error');
         return;
       }
-      const feedbackCategory = document.getElementById('rate-aspect').value;
+      try {
+        const challenge = new Uint8Array(32);
+        crypto.getRandomValues(challenge);
+        await navigator.credentials.get({
+          publicKey: {
+            challenge,
+            allowCredentials: [{ id: base64UrlToBuf(credId), type: 'public-key' }],
+            userVerification: 'required',
+            timeout: 60000
+          }
+        });
+        const sessionUser = acc
+          ? { name: acc.name, email, role: acc.role || 'user' }
+          : (getActiveSession() || { name: 'Biometric User', email: 'device@local', role: 'user' });
+        setActiveSession(sessionUser);
+        showToast('Biometric verified!', 'success');
+        updateGlobalLoginGate();
+      } catch (err) {
+        showToast('Thumbprint verification failed or cancelled.', 'error');
+      }
+    }
+
+    function updateBioStatusUI() {
+      const el = document.getElementById('bio-status-text');
+      if (el) el.textContent = state.biometricCredId ? '✅ Thumbprint enrolled on this device.' : 'Not enrolled on this device yet.';
+    }
+
+    // =========================================================
+    // CUSTOMER QR MODE & LOGIN GATE + RBAC
+    // =========================================================
+    function getUrlParams() {
+      return new URLSearchParams(window.location.search);
+    }
+
+    function isCustomerQRMode() {
+      const p = getUrlParams();
+      return p.has('staff') || p.has('name');
+    }
+
+    function switchAuthView(view) {
+      ['login', 'register', 'enroll-bio', 'reset'].forEach(v => {
+        document.getElementById(`auth-view-${v}`)?.classList.toggle('hidden', v !== view);
+      });
+    }
+
+    function updateGlobalLoginGate() {
+      const overlay = document.getElementById('global-login-overlay');
+      const header = document.getElementById('app-header');
+
+      if (isCustomerQRMode()) {
+        overlay.classList.add('hidden');
+        header.classList.add('hidden');
+        switchTab('rate');
+        applyCustomerQRPrefill();
+        return;
+      }
+
+      const session = getActiveSession();
+      if (!session) {
+        overlay.classList.remove('hidden');
+        header.classList.add('hidden');
+        document.getElementById('login-2fa-wrap')?.classList.toggle('hidden', !state.require2FA);
+        return;
+      }
+
+      overlay.classList.add('hidden');
+      header.classList.remove('hidden');
+      const roleLabels = { system_admin: 'System Admin', admin: 'Admin', user: 'Normal User' };
+      document.getElementById('active-user-badge').textContent = `${session.name} • ${roleLabels[session.role] || 'Normal User'}`;
+      applyRoleAccess(session.role || 'user');
+    }
+
+    function applyRoleAccess(role) {
+      const allowed = role === 'system_admin'
+        ? ['rate', 'qr', 'executive', 'settings']
+        : role === 'admin'
+        ? ['rate', 'qr', 'executive']
+        : ['qr'];
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const tab = btn.dataset.tab;
+        btn.classList.toggle('hidden', !allowed.includes(tab));
+      });
+      switchTab(allowed[0]);
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('active', active);
+        btn.classList.toggle('text-slate-600', !active);
+        btn.classList.toggle('dark:text-slate-300', !active);
+      });
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
+      });
+      if (tabName === 'executive') renderExecutiveDashboard();
+      if (tabName === 'settings') renderUserManagement();
+      if (tabName === 'qr') updateGeneratedQR();
+    }
+
+    // =========================================================
+    // TEAMS & STAFF DROPDOWNS
+    // =========================================================
+    function populateTeamDropdowns() {
+      const teamNames = Object.keys(state.teams);
+      ['rate-team', 'qr-team'].forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        sel.innerHTML = teamNames.map(t => `<option value="${t}">${t}</option>`).join('');
+      });
+      populateStaffDropdown('rate-team', 'rate-staff');
+      populateStaffDropdown('qr-team', 'qr-staff');
+    }
+
+    function populateStaffDropdown(teamId, staffId) {
+      const team = document.getElementById(teamId)?.value;
+      const sel = document.getElementById(staffId);
+      if (!sel) return;
+      const members = state.teams[team] || [];
+      sel.innerHTML = members.map(m => `<option value="${m}">${m}</option>`).join('');
+    }
+
+    function applyCustomerQRPrefill() {
+      const p = getUrlParams();
+      const team = p.get('team') || p.get('service');
+      const staff = p.get('staff') || p.get('name');
+      const ticket = p.get('ticket');
+
+      if (team && state.teams[team]) {
+        document.getElementById('rate-team').value = team;
+        populateStaffDropdown('rate-team', 'rate-staff');
+      }
+      if (staff) {
+        const staffSel = document.getElementById('rate-staff');
+        if (![...staffSel.options].some(o => o.value === staff)) {
+          const opt = document.createElement('option');
+          opt.value = staff;
+          opt.textContent = staff;
+          staffSel.appendChild(opt);
+        }
+        staffSel.value = staff;
+      }
+      if (ticket) {
+        lockedTicketValue = ticket;
+        const tInput = document.getElementById('rate-ticket');
+        tInput.value = ticket;
+        tInput.readOnly = true;
+        tInput.disabled = true;
+        tInput.tabIndex = -1;
+        tInput.classList.add('opacity-80', 'cursor-not-allowed', 'pointer-events-none');
+        document.getElementById('rate-ticket-lock-note').classList.remove('hidden');
+      }
+    }
+
+    // =========================================================
+    // RATING FORM LOGIC
+    // =========================================================
+    const RATING_LABELS = ['', 'Very Dissatisfied (1/5)', 'Dissatisfied (2/5)', 'Neutral (3/5)', 'Satisfied (4/5)', 'Very Satisfied (5/5)'];
+
+    function setRating(val) {
+      selectedRating = val;
+      document.querySelectorAll('.star-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.star) <= val);
+      });
+      document.getElementById('rating-label').textContent = RATING_LABELS[val] || 'Select a star rating';
+      updateClarificationVisibility();
+    }
+
+    function updateClarificationVisibility() {
+      const cat = document.getElementById('rate-category').value;
+      const isLow = selectedRating > 0 && selectedRating <= 2;
+      const isOthers = cat.startsWith('7.');
+      const required = isLow || isOthers;
+      const label = document.getElementById('clarification-label');
+      const textarea = document.getElementById('rate-clarification');
+      if (required) {
+        label.innerHTML = `Feedback Remarks <span class="text-amber-500 font-bold">* (Required for low rating / Others)</span>`;
+        textarea.required = true;
+        textarea.classList.add('ring-2', 'ring-amber-500/60');
+      } else {
+        label.innerHTML = `Feedback Remarks <span class="text-slate-400 font-normal">(optional)</span>`;
+        textarea.required = false;
+        textarea.classList.remove('ring-2', 'ring-amber-500/60');
+      }
+    }
+
+    async function handleSubmitRating(e) {
+      e.preventDefault();
+      if (!selectedRating) {
+        showToast('Please select a star rating (1–5).', 'error');
+        return;
+      }
+      const feedbackCategory = document.getElementById('rate-category').value;
       if (!feedbackCategory) {
-        showToast('Please select a Feedback Category.', 'error');
+        showToast('Please select a compulsory Feedback Category.', 'error');
         return;
       }
       const clarification = document.getElementById('rate-clarification').value.trim();
@@ -619,10 +802,10 @@
       }
 
       const payload = {
-        submissionId: currentSessionId,
+        submissionId: 'SUB-' + Date.now(),
         submittedAt: new Date().toISOString(),
         team: document.getElementById('rate-team').value,
-        staffName: document.getElementById('rate-officer').value,
+        staffName: document.getElementById('rate-staff').value,
         ticket: lockedTicketValue || document.getElementById('rate-ticket').value.trim() || 'N/A',
         rating: selectedRating,
         feedbackCategory,
@@ -632,254 +815,344 @@
       state.submissions.unshift(payload);
       saveState();
 
-      if (state.execUrl) {
+      // Send to Google Apps Script (no-cors fallback friendly)
+      if (state.scriptUrl) {
         try {
           const qs = new URLSearchParams({ action: 'submit', ...payload }).toString();
-          await fetch(`${state.execUrl}?${qs}`, { method: 'GET', mode: 'no-cors' });
+          fetch(`${state.scriptUrl}?${qs}`, { method: 'GET', mode: 'no-cors' }).catch(() => {});
         } catch (_) {}
       }
 
-      showToast('Thank you! Your feedback has been submitted.', 'success');
-      selectedRating = 0;
-      document.querySelectorAll('.star-btn').forEach(b => b.classList.remove('text-amber-400'));
-      document.getElementById('rating-label').textContent = 'Select 1–5';
-      document.getElementById('rate-aspect').value = '';
-      document.getElementById('rate-clarification').value = '';
-      if (!lockedTicketValue) document.getElementById('rate-ticket').value = '';
-      currentSessionId = Math.random().toString(36).slice(2, 10).toUpperCase();
-      document.getElementById('session-id-preview').textContent = currentSessionId;
-      updateClarificationVisibility();
+      document.getElementById('rating-form').classList.add('hidden');
+      document.getElementById('rating-thankyou').classList.remove('hidden');
+      showToast('Thank you! Feedback submitted.', 'success');
     }
 
-    function renderExecDashboard() {
-      const total = state.submissions.length;
-      const avg = total ? (state.submissions.reduce((s, r) => s + r.rating, 0) / total).toFixed(1) : '0.0';
-      const low = state.submissions.filter(r => r.rating <= 2).length;
-      document.getElementById('exec-total').textContent = total;
+    // =========================================================
+    // QR GENERATOR
+    // =========================================================
+    let qrInstance = null;
+    function updateGeneratedQR() {
+      const box = document.getElementById('generated-qr-box');
+      if (!box) return;
+      const base = (state.baseUrl || window.location.href.split('?')[0]).trim();
+      const team = document.getElementById('qr-team').value;
+      const staff = document.getElementById('qr-staff').value;
+      const ticket = document.getElementById('qr-ticket').value.trim();
+      const params = new URLSearchParams({ team, staff });
+      if (ticket) params.set('ticket', ticket);
+      const url = `${base}?${params.toString()}`;
+      document.getElementById('generated-qr-url').value = url;
+
+      box.innerHTML = '';
+      if (typeof QRCode !== 'undefined') {
+        qrInstance = new QRCode(box, { text: url, width: 180, height: 180 });
+      }
+    }
+
+    // =========================================================
+    // EXECUTIVE DASHBOARD & USER MANAGEMENT
+    // =========================================================
+    function renderExecutiveDashboard() {
+      const rows = state.submissions || [];
+      document.getElementById('exec-total').textContent = rows.length;
+      const avg = rows.length ? (rows.reduce((s, r) => s + Number(r.rating || 0), 0) / rows.length).toFixed(1) : '0.0';
       document.getElementById('exec-avg').textContent = avg;
-      document.getElementById('exec-low').textContent = low;
+      document.getElementById('exec-low').textContent = rows.filter(r => Number(r.rating) <= 2).length;
+
       const tbody = document.getElementById('exec-table-body');
-      tbody.innerHTML = state.submissions.slice(0, 20).map(r => `
+      tbody.innerHTML = rows.length
+        ? rows.map(r => `
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+              <td class="px-4 py-3 whitespace-nowrap">${new Date(r.submittedAt).toLocaleDateString()}</td>
+              <td class="px-4 py-3">${r.team || ''}</td>
+              <td class="px-4 py-3 font-semibold">${r.staffName || ''}</td>
+              <td class="px-4 py-3 font-mono">${r.ticket || 'N/A'}</td>
+              <td class="px-4 py-3 font-bold ${r.rating <= 2 ? 'text-rose-500' : 'text-emerald-500'}">${r.rating} ★</td>
+              <td class="px-4 py-3">${r.feedbackCategory || ''}</td>
+            </tr>`).join('')
+        : `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">No submissions recorded yet.</td></tr>`;
+    }
+
+    function renderUserManagement() {
+      const tbody = document.getElementById('user-mgmt-tbody');
+      if (!tbody) return;
+      const entries = Object.entries(state.accounts || {});
+      if (!entries.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="px-4 py-4 text-center text-slate-400">No registered accounts yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = entries.map(([email, acc]) => `
         <tr>
-          <td class="py-2 pr-3 whitespace-nowrap">${formatMYTTimestamp(new Date(r.submittedAt))}</td>
-          <td class="py-2 pr-3">${r.team}</td>
-          <td class="py-2 pr-3">${r.staffName}</td>
-          <td class="py-2 pr-3 font-mono">${r.ticket}</td>
-          <td class="py-2 pr-3 font-bold">${r.rating}/5</td>
-          <td class="py-2">${r.feedbackCategory}</td>
-        </tr>`).join('') || '<tr><td colspan="6" class="py-4 text-center text-slate-400">No submissions yet.</td></tr>';
-    }
+          <td class="px-4 py-2.5 font-semibold">${acc.name}</td>
+          <td class="px-4 py-2.5 font-mono">${email}</td>
+          <td class="px-4 py-2.5">
+            <select data-role-email="${email}" class="role-select px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs">
+              <option value="user" ${acc.role === 'user' ? 'selected' : ''}>Normal User</option>
+              <option value="admin" ${acc.role === 'admin' ? 'selected' : ''}>Admin (Reports)</option>
+              <option value="system_admin" ${acc.role === 'system_admin' ? 'selected' : ''}>System Admin</option>
+            </select>
+          </td>
+          <td class="px-4 py-2.5">
+            <button data-del-email="${email}" class="del-user-btn text-rose-500 hover:underline font-semibold">Remove</button>
+          </td>
+        </tr>`).join('');
 
-    function importTeamsFromCSV(text) {
-      const clean = text.replace(/^\uFEFF/, '').trim();
-      const lines = clean.split(/\r?\n/).filter(l => l.trim());
-      if (lines.length < 2) { showToast('CSV appears empty.', 'error'); return; }
-      const delim = lines[0].includes('\t') ? '\t' : (lines[0].includes(';') ? ';' : ',');
-      const rows = lines.map(l => l.split(delim).map(c => c.replace(/^"|"$/g, '').trim()));
-      const headers = rows[0];
-      const nameIdx = headers.findIndex(h => h.toLowerCase() === 'name');
-      const teamIdx = headers.findIndex(h => h.toLowerCase() === 'team');
-      const parsed = {};
-
-      if (nameIdx >= 0 && teamIdx >= 0) {
-        rows.slice(1).forEach(r => {
-          const n = r[nameIdx], t = r[teamIdx];
-          if (n && t) { (parsed[t] = parsed[t] || []).push(n); }
+      tbody.querySelectorAll('.role-select').forEach(sel => {
+        sel.addEventListener('change', () => {
+          const email = sel.dataset.roleEmail;
+          if (state.accounts[email]) {
+            state.accounts[email].role = sel.value;
+            saveState();
+            showToast(`Updated role for ${email}`, 'success');
+          }
         });
-      } else {
-        headers.forEach((team, cIdx) => {
-          if (!team) return;
-          const members = rows.slice(1).map(r => r[cIdx]).filter(Boolean);
-          if (members.length) parsed[team] = members;
-        });
-      }
-
-      if (Object.keys(parsed).length) {
-        state.teams = parsed;
-        saveState();
-        populateTeamAndOfficerDropdowns();
-        showToast(`Imported ${Object.keys(parsed).length} teams!`, 'success');
-      } else {
-        showToast('Could not parse team structure from CSV.', 'error');
-      }
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      loadState();
-      populateTeamAndOfficerDropdowns();
-      updateGlobalLoginGate();
-
-      const sessionEl = document.getElementById('session-id-preview');
-      if (sessionEl) sessionEl.textContent = currentSessionId;
-      const clockEl = document.getElementById('live-clock');
-      if (clockEl) clockEl.textContent = formatMYTTimestamp(new Date());
-      setInterval(() => {
-        const el = document.getElementById('live-clock');
-        if (el) el.textContent = formatMYTTimestamp(new Date());
-      }, 1000);
-
-      document.getElementById('settings-exec-url').value = state.execUrl || '';
-      document.getElementById('qr-base-url').value = state.baseUrl || window.location.origin + window.location.pathname;
-      document.getElementById('toggle-2fa').checked = state.require2FA;
-      document.getElementById('toggle-reset').checked = state.allowReset;
-
-      // Navigation & theme
-      document.querySelectorAll('.nav-tab').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
-      document.getElementById('theme-toggle-btn')?.addEventListener('click', () => {
-        applyTheme(state.theme === 'dark' ? 'light' : 'dark');
-        saveState();
       });
-      document.getElementById('logout-btn')?.addEventListener('click', () => {
-        safeStorageRemove(sessionStorage, AUTH_KEY);
+      tbody.querySelectorAll('.del-user-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const email = btn.dataset.delEmail;
+          delete state.accounts[email];
+          saveState();
+          renderUserManagement();
+          showToast(`Removed ${email}`, 'info');
+        });
+      });
+    }
+
+    // =========================================================
+    // CSV IMPORT (Supports Name,Team,Role & Excel Columns)
+    // =========================================================
+    function importTeamsFromCSV(text) {
+      const cleanText = text.replace(/^\uFEFF/, '').trim();
+      const lines = cleanText.split(/\r?\n/).filter(l => l.trim());
+      if (lines.length < 2) { showToast('CSV appears empty.', 'error'); return; }
+      const delim = lines[0].includes('\t') ? '\t' : lines[0].includes(';') ? ';' : ',';
+      const splitRow = l => l.split(delim).map(c => c.trim().replace(/^"|"$/g, ''));
+      const headers = splitRow(lines[0]);
+      const lowerHeaders = headers.map(h => h.toLowerCase());
+      const newTeams = {};
+
+      const nameIdx = lowerHeaders.indexOf('name');
+      const teamIdx = lowerHeaders.indexOf('team');
+      if (nameIdx !== -1 && teamIdx !== -1) {
+        lines.slice(1).forEach(line => {
+          const cols = splitRow(line);
+          const name = cols[nameIdx];
+          const team = cols[teamIdx];
+          if (name && team) {
+            if (!newTeams[team]) newTeams[team] = [];
+            if (!newTeams[team].includes(name)) newTeams[team].push(name);
+          }
+        });
+      } else {
+        headers.forEach((teamName, colIdx) => {
+          if (!teamName) return;
+          lines.slice(1).forEach(line => {
+            const name = splitRow(line)[colIdx];
+            if (name) {
+              if (!newTeams[teamName]) newTeams[teamName] = [];
+              if (!newTeams[teamName].includes(name)) newTeams[teamName].push(name);
+            }
+          });
+        });
+      }
+
+      if (!Object.keys(newTeams).length) {
+        showToast('No teams or names found in CSV.', 'error');
+        return;
+      }
+      state.teams = newTeams;
+      saveState();
+      populateTeamDropdowns();
+      updateGeneratedQR();
+      showToast(`Imported ${Object.keys(newTeams).length} teams!`, 'success');
+    }
+
+    // =========================================================
+    // INIT & EVENT LISTENERS
+    // =========================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      applyTheme(state.theme || 'dark');
+      populateTeamDropdowns();
+      updateBioStatusUI();
+
+      // Settings fields
+      document.getElementById('cfg-script-url').value = state.scriptUrl || '';
+      document.getElementById('cfg-base-url').value = state.baseUrl || '';
+      document.getElementById('toggle-2fa-feature').checked = !!state.require2FA;
+
+      // Navigation tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Theme & Logout
+      document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+        applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+      });
+      document.getElementById('logout-btn').addEventListener('click', () => {
+        clearActiveSession();
+        switchAuthView('login');
         updateGlobalLoginGate();
       });
 
-      // Auth view switchers
-      document.getElementById('go-to-register-btn')?.addEventListener('click', () => showAuthView('register'));
-      document.getElementById('go-to-reset-btn')?.addEventListener('click', () => showAuthView('reset'));
-      document.getElementById('back-to-signin-from-reg')?.addEventListener('click', () => showAuthView('signin'));
-      document.getElementById('back-to-signin-from-reset')?.addEventListener('click', () => showAuthView('signin'));
+      // Auth view switching
+      document.getElementById('show-register-view-btn').addEventListener('click', () => switchAuthView('register'));
+      document.getElementById('show-reset-view-btn').addEventListener('click', () => switchAuthView('reset'));
+      document.getElementById('back-to-login-from-reg').addEventListener('click', () => switchAuthView('login'));
+      document.getElementById('back-to-login-from-reset').addEventListener('click', () => switchAuthView('login'));
 
-      document.getElementById('toggle-login-2fa-setup')?.addEventListener('click', () => {
-        const panel = document.getElementById('login-2fa-qr-panel');
-        panel.classList.toggle('hidden');
-        if (!panel.classList.contains('hidden')) {
-          document.getElementById('login-2fa-secret-text').textContent = state.totpSecret;
-          renderQRCode('login-2fa-qrcode', `otpauth://totp/OSS_Feedback?secret=${state.totpSecret}&issuer=SAINS`, 128);
+      // 2FA QR toggle on login
+      document.getElementById('toggle-login-2fa-setup').addEventListener('click', () => {
+        const box = document.getElementById('login-2fa-qr-box');
+        box.classList.toggle('hidden');
+        if (!box.classList.contains('hidden')) {
+          const qrDiv = document.getElementById('login-2fa-qr');
+          qrDiv.innerHTML = '';
+          const uri = `otpauth://totp/OSS_Feedback:Staff?secret=${state.totpSecret}&issuer=OSS_Feedback`;
+          if (typeof QRCode !== 'undefined') new QRCode(qrDiv, { text: uri, width: 140, height: 140 });
+          document.getElementById('login-2fa-secret-text').textContent = `Secret: ${state.totpSecret}`;
         }
       });
 
-      document.getElementById('login-submit-btn')?.addEventListener('click', () => {
+      // Login handler
+      document.getElementById('global-login-btn').addEventListener('click', () => {
         const email = document.getElementById('login-email').value.trim().toLowerCase();
         const pw = document.getElementById('login-password').value;
-        const totp = document.getElementById('login-totp').value.trim();
 
-        const validPw = (pw === state.masterPin) || (email && state.accounts[email]?.password === pw);
-        if (!validPw) { showToast('Invalid email or password/PIN.', 'error'); return; }
-        if (state.require2FA && !/^\d{6}$/.test(totp)) {
-          showToast('Please enter your 6-digit Google Authenticator code.', 'error');
+        if (!email && pw === '2026') {
+          setActiveSession({ name: 'System Admin', email: 'admin@local', role: 'system_admin' });
+          updateGlobalLoginGate();
+          showToast('Signed in as System Admin.', 'success');
           return;
         }
-        safeStorageSet(sessionStorage, AUTH_KEY, '1');
-        updateGlobalLoginGate();
-        showToast('Signed in successfully!', 'success');
-      });
 
-      document.getElementById('global-biometric-btn')?.addEventListener('click', () => {
-        if (!state.biometricCredId) {
-          showToast('No thumbprint enrolled on this device yet. Sign in and enroll in Settings.', 'error');
+        const acc = state.accounts[email];
+        if (!acc || acc.password !== pw) {
+          showToast('Invalid email or password.', 'error');
           return;
         }
-        safeStorageSet(sessionStorage, AUTH_KEY, '1');
+        setActiveSession({ name: acc.name, email, role: acc.role || 'user' });
         updateGlobalLoginGate();
-        showToast('Thumbprint verified — signed in!', 'success');
+        showToast(`Welcome back, ${acc.name}!`, 'success');
       });
 
-      document.getElementById('complete-register-btn')?.addEventListener('click', () => {
+      // Biometric login handler
+      document.getElementById('global-biometric-btn').addEventListener('click', verifyBiometricLogin);
+
+      // Register handler
+      document.getElementById('complete-register-btn').addEventListener('click', () => {
         const name = document.getElementById('reg-name').value.trim();
         const email = document.getElementById('reg-email').value.trim().toLowerCase();
-        const pw = document.getElementById('reg-password').value;
+        const role = document.getElementById('reg-role').value || 'user';
+        const password = document.getElementById('reg-password').value;
+
         if (!name || !email) { showToast('Please enter your name and work email.', 'error'); return; }
-        if (!isStrongPassword(pw)) {
+        if (!isStrongPassword(password)) {
           showToast('Password must be 8+ chars with uppercase, lowercase, number & symbol.', 'error');
           return;
         }
-        state.accounts[email] = { name, email, password: pw, totpSecret: tempRegSecret };
+        state.accounts[email] = { name, password, role, biometricCredId: '' };
         saveState();
-        showAuthView('enroll-bio');
+        lastRegisteredEmail = email;
+        setActiveSession({ name, email, role });
+        switchAuthView('enroll-bio');
       });
 
-      document.getElementById('enroll-bio-now-btn')?.addEventListener('click', async () => {
-        await enrollBiometric();
-        safeStorageSet(sessionStorage, AUTH_KEY, '1');
+      // Step 2: Post-register thumbprint enrollment
+      document.getElementById('post-reg-enroll-bio-btn').addEventListener('click', async () => {
+        await enrollBiometric(lastRegisteredEmail);
         updateGlobalLoginGate();
       });
-      document.getElementById('skip-bio-btn')?.addEventListener('click', () => showAuthView('signin'));
+      document.getElementById('post-reg-skip-bio-btn').addEventListener('click', () => updateGlobalLoginGate());
 
-      document.getElementById('send-reset-code-btn')?.addEventListener('click', async () => {
+      // Reset password
+      document.getElementById('send-reset-code-btn').addEventListener('click', () => {
         const email = document.getElementById('reset-email').value.trim().toLowerCase();
-        if (!email) { showToast('Enter your registered email first.', 'error'); return; }
+        if (!email) { showToast('Enter your registered email.', 'error'); return; }
         pendingResetEmail = email;
         pendingResetCode = String(Math.floor(100000 + Math.random() * 900000));
-        if (state.execUrl) {
-          try { await fetch(`${state.execUrl}?action=send_reset&email=${encodeURIComponent(email)}&code=${pendingResetCode}`, { mode: 'no-cors' }); } catch (_) {}
+        if (state.scriptUrl) {
+          fetch(`${state.scriptUrl}?action=send_reset&email=${encodeURIComponent(email)}&code=${pendingResetCode}`, { mode: 'no-cors' }).catch(() => {});
         }
-        showToast(`Reset code sent to ${email} (demo: ${pendingResetCode})`, 'info');
+        showToast('Reset code sent to your email.', 'success');
       });
-
-      document.getElementById('confirm-reset-btn')?.addEventListener('click', () => {
+      document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+        const email = document.getElementById('reset-email').value.trim().toLowerCase();
         const code = document.getElementById('reset-code').value.trim();
-        const npw = document.getElementById('reset-new-password').value;
-        if (code !== pendingResetCode || !pendingResetEmail) { showToast('Invalid reset code.', 'error'); return; }
-        if (!isStrongPassword(npw)) { showToast('New password must meet complexity rules.', 'error'); return; }
-        state.accounts[pendingResetEmail] = state.accounts[pendingResetEmail] || { email: pendingResetEmail, name: pendingResetEmail };
-        state.accounts[pendingResetEmail].password = npw;
-        saveState();
+        const newPw = document.getElementById('reset-new-password').value;
+        if (email !== pendingResetEmail || code !== pendingResetCode || !pendingResetCode) {
+          showToast('Invalid reset code.', 'error'); return;
+        }
+        if (!isStrongPassword(newPw)) {
+          showToast('New password must be 8+ chars with uppercase, lowercase, number & symbol.', 'error'); return;
+        }
+        if (state.accounts[email]) {
+          state.accounts[email].password = newPw;
+          saveState();
+        }
         showToast('Password reset! Please sign in.', 'success');
-        showAuthView('signin');
+        switchAuthView('login');
       });
 
-      // Rate form events
-      document.getElementById('rate-team')?.addEventListener('change', (e) => populateOfficersForTeam(e.target.value));
-      document.getElementById('rate-aspect')?.addEventListener('change', updateClarificationVisibility);
-      document.getElementById('submit-rating-btn')?.addEventListener('click', handleSubmitRating);
+      // Rating form events
+      document.getElementById('rate-team').addEventListener('change', () => populateStaffDropdown('rate-team', 'rate-staff'));
       document.querySelectorAll('.star-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          selectedRating = Number(btn.dataset.star);
-          document.querySelectorAll('.star-btn').forEach(b => {
-            b.classList.toggle('text-amber-400', Number(b.dataset.star) <= selectedRating);
-            b.classList.toggle('text-slate-300', Number(b.dataset.star) > selectedRating);
-          });
-          const labels = ['', '1 - Poor', '2 - Fair', '3 - Good', '4 - Very Good', '5 - Excellent'];
-          document.getElementById('rating-label').textContent = labels[selectedRating] || 'Select 1–5';
-          updateClarificationVisibility();
+        btn.addEventListener('click', () => setRating(Number(btn.dataset.star)));
+      });
+      document.getElementById('rate-category').addEventListener('change', updateClarificationVisibility);
+      document.getElementById('rating-form').addEventListener('submit', handleSubmitRating);
+      document.getElementById('rate-another-btn').addEventListener('click', () => {
+        document.getElementById('rating-form').reset();
+        setRating(0);
+        document.getElementById('rating-form').classList.remove('hidden');
+        document.getElementById('rating-thankyou').classList.add('hidden');
+      });
+
+      // QR events
+      ['qr-team', 'qr-staff', 'qr-ticket'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+          if (id === 'qr-team') populateStaffDropdown('qr-team', 'qr-staff');
+          updateGeneratedQR();
         });
       });
-
-      // QR Generator events
-      document.getElementById('generate-qr-btn')?.addEventListener('click', () => {
-        const base = document.getElementById('qr-base-url').value.trim();
-        const sel = document.getElementById('qr-officer-select');
-        const officer = sel.value;
-        const team = sel.options[sel.selectedIndex]?.dataset.team || '';
-        const ticket = document.getElementById('qr-ticket-input').value.trim();
-        const qs = new URLSearchParams({ staff: officer, service: team, ...(ticket ? { ticket } : {}) }).toString();
-        const fullUrl = `${base}?${qs}`;
-        state.baseUrl = base;
-        saveState();
-        document.getElementById('generated-qr-url').textContent = fullUrl;
-        renderQRCode('generated-qr-box', fullUrl, 160);
-        showToast('Customer QR generated!', 'success');
-      });
-
-      document.getElementById('copy-qr-url-btn')?.addEventListener('click', () => {
-        const url = document.getElementById('generated-qr-url').textContent;
-        if (!url || url === '--') return;
-        const ta = document.createElement('textarea');
-        ta.value = url;
-        document.body.appendChild(ta);
-        ta.select();
+      document.getElementById('copy-qr-url-btn').addEventListener('click', () => {
+        const inp = document.getElementById('generated-qr-url');
+        inp.select();
         document.execCommand('copy');
-        ta.remove();
-        showToast('Link copied to clipboard!', 'success');
+        showToast('QR link copied!', 'success');
+      });
+      document.getElementById('open-qr-url-btn').addEventListener('click', () => {
+        const url = document.getElementById('generated-qr-url').value;
+        if (url) window.open(url, '_blank');
       });
 
-      // Settings events
-      document.getElementById('save-settings-btn')?.addEventListener('click', () => {
-        state.execUrl = document.getElementById('settings-exec-url').value.trim();
+      // Executive & Settings events
+      document.getElementById('refresh-exec-btn').addEventListener('click', renderExecutiveDashboard);
+      document.getElementById('save-cfg-btn').addEventListener('click', () => {
+        state.scriptUrl = document.getElementById('cfg-script-url').value.trim();
+        state.baseUrl = document.getElementById('cfg-base-url').value.trim();
         saveState();
-        showToast('Configuration saved!', 'success');
+        showToast('Configuration saved.', 'success');
       });
-      document.getElementById('toggle-2fa')?.addEventListener('change', (e) => { state.require2FA = e.target.checked; saveState(); });
-      document.getElementById('toggle-reset')?.addEventListener('change', (e) => { state.allowReset = e.target.checked; saveState(); });
-      document.getElementById('register-biometric-btn')?.addEventListener('click', enrollBiometric);
-      document.getElementById('csv-import-input')?.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
+      document.getElementById('toggle-2fa-feature').addEventListener('change', e => {
+        state.require2FA = e.target.checked;
+        saveState();
+      });
+      document.getElementById('settings-enroll-bio-btn').addEventListener('click', () => {
+        const s = getActiveSession();
+        enrollBiometric(s ? s.email : '');
+      });
+      document.getElementById('csv-import-input').addEventListener('change', e => {
+        const file = e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
         reader.onload = () => importTeamsFromCSV(String(reader.result || ''));
         reader.readAsText(file);
       });
+
+      // Boot gate
+      updateGlobalLoginGate();
     });
   </script>
 </body>

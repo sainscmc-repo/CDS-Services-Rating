@@ -24,7 +24,9 @@
   <style>
     body { font-family: 'Inter', system-ui, sans-serif; }
     .tab-btn.active { background: linear-gradient(135deg, #2563eb, #4f46e5); color: #ffffff; }
-    .star-btn.active svg { color: #facc15; fill: #facc15; transform: scale(1.1); }
+    .emoji-btn { transition: transform 0.15s ease, filter 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease; filter: grayscale(0.45); opacity: 0.72; }
+    .emoji-btn:hover { transform: scale(1.12); filter: grayscale(0); opacity: 1; }
+    .emoji-btn.active { transform: scale(1.18); filter: grayscale(0); opacity: 1; background-color: rgba(59, 130, 246, 0.18); box-shadow: 0 0 0 2px #3b82f6; }
     .glass { backdrop-filter: blur(12px); }
     /* Toast animation */
     @keyframes slideUp { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
@@ -55,17 +57,17 @@
       <!-- VIEW 1: SIGN IN -->
       <div id="auth-view-login" class="space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Work Email <span class="font-normal text-slate-400">(optional if using Master PIN)</span></label>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Work Email (optional if using Master PIN)</label>
           <input id="login-email" type="email" placeholder="you@sains.com.my" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Password / Master PIN</label>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Password / Master PIN *</label>
           <input id="login-password" type="password" placeholder="Enter password or PIN (2026)" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
         <div id="login-2fa-wrap" class="hidden">
           <div class="flex items-center justify-between mb-1">
             <label class="block text-xs font-semibold text-emerald-600 dark:text-emerald-400">2FA Code (Google Authenticator) *</label>
-            <button type="button" id="toggle-login-2fa-setup" class="text-[11px] font-medium text-blue-500 hover:underline">First time? Show 2FA QR</button>
+            <button type="button" id="toggle-login-2fa-setup" class="text-[11px] text-blue-600 dark:text-blue-400 hover:underline font-medium">First time? Show 2FA Setup QR</button>
           </div>
           <input id="login-totp-code" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit code" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm text-center tracking-[0.4em] font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           <div id="login-2fa-qr-box" class="hidden mt-3 p-3 rounded-xl bg-white text-center border border-slate-200">
@@ -234,17 +236,17 @@
             <p id="rate-ticket-lock-note" class="hidden text-[11px] text-amber-600 dark:text-amber-400 mt-1 font-medium">🔒 Locked by shared QR code and cannot be modified.</p>
           </div>
 
-          <!-- Star Rating -->
+          <!-- Emoji Rating -->
           <div class="pt-1">
             <label class="block text-xs font-semibold text-center mb-2">Overall Rating *</label>
             <div id="star-container" class="flex items-center justify-center gap-2 sm:gap-3">
-              <button type="button" data-star="1" class="star-btn p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition"><svg class="w-9 h-9 text-slate-300 dark:text-slate-600 transition" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></button>
-              <button type="button" data-star="2" class="star-btn p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition"><svg class="w-9 h-9 text-slate-300 dark:text-slate-600 transition" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></button>
-              <button type="button" data-star="3" class="star-btn p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition"><svg class="w-9 h-9 text-slate-300 dark:text-slate-600 transition" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></button>
-              <button type="button" data-star="4" class="star-btn p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition"><svg class="w-9 h-9 text-slate-300 dark:text-slate-600 transition" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></button>
-              <button type="button" data-star="5" class="star-btn p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition"><svg class="w-9 h-9 text-slate-300 dark:text-slate-600 transition" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></button>
+              <button type="button" data-star="1" title="Very Dissatisfied" class="emoji-btn w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-2xl sm:text-3xl">😡</button>
+              <button type="button" data-star="2" title="Dissatisfied" class="emoji-btn w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-2xl sm:text-3xl">😞</button>
+              <button type="button" data-star="3" title="Neutral" class="emoji-btn w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-2xl sm:text-3xl">😐</button>
+              <button type="button" data-star="4" title="Satisfied" class="emoji-btn w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-2xl sm:text-3xl">😊</button>
+              <button type="button" data-star="5" title="Very Satisfied" class="emoji-btn w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-2xl sm:text-3xl">🤩</button>
             </div>
-            <p id="rating-label" class="text-center text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">Select a star rating (1–5)</p>
+            <p id="rating-label" class="text-center text-xs font-semibold text-slate-500 dark:text-slate-400 mt-2">Select an emoji rating (1–5)</p>
           </div>
 
           <!-- Compulsory Feedback Category -->
@@ -555,15 +557,23 @@
         showToast('Biometric authentication is not supported on this browser.', 'error');
         return false;
       }
+      if (!window.isSecureContext) {
+        showToast('Thumbprint requires HTTPS (open via your live GitHub Pages link).', 'error');
+        return false;
+      }
       try {
         const challenge = new Uint8Array(32);
         crypto.getRandomValues(challenge);
         const userId = new Uint8Array(16);
         crypto.getRandomValues(userId);
+        const rpConfig = { name: 'OSS Service Rating' };
+        if (window.location.hostname && window.location.hostname !== 'localhost') {
+          rpConfig.id = window.location.hostname;
+        }
         const cred = await navigator.credentials.create({
           publicKey: {
             challenge,
-            rp: { name: 'OSS Service Rating' },
+            rp: rpConfig,
             user: {
               id: userId,
               name: emailForAccount || 'oss-user@local',
@@ -590,6 +600,14 @@
     }
 
     async function verifyBiometricLogin() {
+      if (!window.PublicKeyCredential) {
+        showToast('Biometric login is not supported on this browser.', 'error');
+        return;
+      }
+      if (!window.isSecureContext) {
+        showToast('Thumbprint login requires HTTPS (use your live GitHub Pages URL).', 'error');
+        return;
+      }
       const email = (document.getElementById('login-email').value || '').trim().toLowerCase();
       const acc = email ? state.accounts[email] : null;
       const credId = (acc && acc.biometricCredId) || state.biometricCredId;
@@ -600,14 +618,16 @@
       try {
         const challenge = new Uint8Array(32);
         crypto.getRandomValues(challenge);
-        await navigator.credentials.get({
-          publicKey: {
-            challenge,
-            allowCredentials: [{ id: base64UrlToBuf(credId), type: 'public-key' }],
-            userVerification: 'required',
-            timeout: 60000
-          }
-        });
+        const getOpts = {
+          challenge,
+          allowCredentials: [{ id: base64UrlToBuf(credId), type: 'public-key' }],
+          userVerification: 'required',
+          timeout: 60000
+        };
+        if (window.location.hostname && window.location.hostname !== 'localhost') {
+          getOpts.rpId = window.location.hostname;
+        }
+        await navigator.credentials.get({ publicKey: getOpts });
         const sessionUser = acc
           ? { name: acc.name, email, role: acc.role || 'user' }
           : (getActiveSession() || { name: 'Biometric User', email: 'device@local', role: 'user' });
@@ -755,14 +775,14 @@
     // =========================================================
     // RATING FORM LOGIC
     // =========================================================
-    const RATING_LABELS = ['', 'Very Dissatisfied (1/5)', 'Dissatisfied (2/5)', 'Neutral (3/5)', 'Satisfied (4/5)', 'Very Satisfied (5/5)'];
+    const RATING_LABELS = ['', '😡 Very Dissatisfied (1/5)', '😞 Dissatisfied (2/5)', '😐 Neutral (3/5)', '😊 Satisfied (4/5)', '🤩 Very Satisfied (5/5)'];
 
     function setRating(val) {
       selectedRating = val;
-      document.querySelectorAll('.star-btn').forEach(btn => {
-        btn.classList.toggle('active', Number(btn.dataset.star) <= val);
+      document.querySelectorAll('.emoji-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.star) === val);
       });
-      document.getElementById('rating-label').textContent = RATING_LABELS[val] || 'Select a star rating';
+      document.getElementById('rating-label').textContent = RATING_LABELS[val] || 'Select an emoji rating (1–5)';
       updateClarificationVisibility();
     }
 
@@ -1003,8 +1023,9 @@
       document.getElementById('back-to-login-from-reset').addEventListener('click', () => switchAuthView('login'));
 
       // 2FA QR toggle on login
-      document.getElementById('toggle-login-2fa-setup').addEventListener('click', () => {
+      document.getElementById('toggle-login-2fa-setup')?.addEventListener('click', () => {
         const box = document.getElementById('login-2fa-qr-box');
+        if (!box) return;
         box.classList.toggle('hidden');
         if (!box.classList.contains('hidden')) {
           const qrDiv = document.getElementById('login-2fa-qr');
@@ -1017,9 +1038,8 @@
 
       // Login handler
       function attemptLogin() {
-        const email = document.getElementById('login-email').value.trim().toLowerCase();
-        const pw = document.getElementById('login-password').value.trim();
-
+        const email = (document.getElementById('login-email')?.value || '').trim().toLowerCase();
+        const pw = (document.getElementById('login-password')?.value || '').trim();
         if (pw === '2026') {
           setActiveSession({ name: email ? email.split('@')[0] : 'System Admin', email: email || 'admin@local', role: 'system_admin' });
           updateGlobalLoginGate();
@@ -1041,9 +1061,9 @@
         showToast(`Welcome back, ${acc.name}!`, 'success');
       }
 
-      document.getElementById('global-login-btn').addEventListener('click', attemptLogin);
+      document.getElementById('global-login-btn')?.addEventListener('click', attemptLogin);
       ['login-email', 'login-password'].forEach(id => {
-        document.getElementById(id).addEventListener('keydown', e => {
+        document.getElementById(id)?.addEventListener('keydown', e => {
           if (e.key === 'Enter') {
             e.preventDefault();
             attemptLogin();
@@ -1111,7 +1131,7 @@
 
       // Rating form events
       document.getElementById('rate-team').addEventListener('change', () => populateStaffDropdown('rate-team', 'rate-staff'));
-      document.querySelectorAll('.star-btn').forEach(btn => {
+      document.querySelectorAll('.emoji-btn').forEach(btn => {
         btn.addEventListener('click', () => setRating(Number(btn.dataset.star)));
       });
       document.getElementById('rate-category').addEventListener('change', updateClarificationVisibility);
